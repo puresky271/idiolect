@@ -9,6 +9,7 @@ Environment overrides:
 from __future__ import annotations
 
 import os
+from importlib.util import find_spec
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,7 +46,17 @@ def data_dir(pack_id: str = "mygo") -> Path:
     if override:
         return Path(override)
     pack_data = ROOT / "packs" / pack_id / "data"
-    return pack_data if pack_data.exists() else ROOT / "data"
+    if pack_data.is_dir():
+        return pack_data
+    if pack_id == "mygo":
+        # 独立 wheel 把派生统计装在 stats；显式加载的源码包把 data 放在包目录旁。
+        spec = find_spec("idiolect_pack_mygo")
+        if spec and spec.origin:
+            package = Path(spec.origin).parent
+            for candidate in (package / "stats", package.parent / "data"):
+                if candidate.is_dir():
+                    return candidate
+    return ROOT / "data"
 
 
 CORPUS_DIR = corpus_dir()
@@ -63,9 +74,9 @@ def load_mygo():
         return load_pack_dir(ROOT / "packs" / "mygo")
 
 
-def corpus_file(lang: str = "cn") -> Path:
+def corpus_file(lang: str = "cn", *, directory: Path | None = None) -> Path:
     """Return the path to a corpus JSONL file or raise FileNotFoundError."""
-    path = corpus_dir() / f"{lang}.jsonl"
+    path = (corpus_dir() if directory is None else directory) / f"{lang}.jsonl"
     if not path.exists():
         raise FileNotFoundError(
             f"Corpus file not found: {path}. Set IDIOLECT_CORPUS_DIR to a local corpus directory "
@@ -74,17 +85,16 @@ def corpus_file(lang: str = "cn") -> Path:
     return path
 
 
-def require_corpus(lang: str = "cn", *, min_lines: int = 1) -> Path:
+def require_corpus(lang: str = "cn", *, min_lines: int = 1, directory: Path | None = None) -> Path:
     """Fail fast with exit code 1 if the requested corpus file is missing or empty."""
     try:
-        path = corpus_file(lang)
+        path = corpus_file(lang, directory=directory)
     except FileNotFoundError as exc:
         raise SystemExit(f"[stop] {exc}") from None
     count = sum(1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
     if count < min_lines:
         raise SystemExit(
-            f"[stop] Corpus {path} has {count} non-empty lines (requires >= {min_lines}). "
-            "Refusing to overwrite derived statistics with empty data."
+            f"[stop] 语料 {path} 有 {count} 行非空内容，至少需要 {min_lines} 行。拒绝用空数据覆盖派生统计。"
         )
     return path
 

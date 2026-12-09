@@ -106,9 +106,24 @@ def _main(argv: list[str] | None = None) -> int:
     commands = {
         "doctor": "gates.doctor",
         "clock": "clock",
-        "gate": {"style": "style_gate", "meta": "meta_gate", "oob": "oob_check",
-                 "evidence": "evidence_check", "accept": "accept_check"},
-        "dump": {"prompt": "dump", "workspace": "dump_workspace"},
+        "gate": {"style": "gates.style_gate", "meta": "gates.meta_gate", "oob": "gates.oob_check",
+                 "evidence": "gates.evidence_check", "accept": "gates.accept_check"},
+        "dump": {"prompt": "gates.dump", "workspace": "gates.dump_workspace"},
+        "distill": {
+            "targets": "distill.export_targets", "scene-targets": "distill.export_scene_targets",
+            "profiles": "distill.export_profiles", "baseline": "distill.scene_char_baseline",
+            "tics": "distill.tic_profile", "stats": "distill.scene_stats",
+            "analyze": "distill.analyze_corpus", "verify-triggers": "distill.verify_triggers",
+        },
+        "probe": {
+            "run": "probe.probe_runner", "oob": "probe.oob_probe", "multiturn": "probe.multiturn_probe",
+            "fixtures": "probe.make_fixtures", "coverage": "probe.scene_coverage",
+        },
+        "score": {
+            "report": "score.probe_report", "distill": "score.scene_distill", "html": "score.report_html",
+            "blind": "score.ab_blind", "power": "score.power_calc", "pool": "score._pool_arms",
+            "copy-audit": "score._copy_audit", "repeat-rate": "score._repeat_rate",
+        },
     }
     for command, target in commands.items():
         group = sub.add_parser(command)
@@ -117,7 +132,7 @@ def _main(argv: list[str] | None = None) -> int:
             for action, module in target.items():
                 actions.add_parser(action)
                 if argv[:2] == [command, action]:
-                    return import_module(f".gates.{module}", __package__).main(argv[2:])
+                    return import_module(f".{module}", __package__).main(argv[2:])
         elif argv[:1] == [command]:
             return import_module(f".{target}", __package__).main(argv[1:])
 
