@@ -8,10 +8,15 @@ import {
   simulateWorkspaceLocal,
 } from "../engine/simulator";
 import type {
+  AdjudicationAnswer,
+  AdjudicationQueue,
   BridgeMode,
   HealthResponse,
   IrrMetrics,
+  MountedQueueItem,
   PragmaticsAnalysisResponse,
+  ReviewDocument,
+  ReviewIdentity,
   SelftestResult,
   SimulateRequest,
   SimulateResponse,
@@ -267,6 +272,51 @@ export class DataBridge {
     };
   }
 
+  async fetchAdjudicationQueue(): Promise<AdjudicationQueue | null> {
+    if (this.mode === "static") return null;
+    const response = await fetch(`${this.baseUrl}/api/adjudication/queue`, { cache: "no-store" });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`GET /api/adjudication/queue (HTTP ${response.status})`);
+    const queue = await response.json();
+    if (!queue || typeof queue.run_id !== "string" || !queue.run_id || !Array.isArray(queue.items)) {
+      throw new Error("Invalid adjudication queue");
+    }
+    const ids = new Set<string>();
+    const items = queue.items.map((item: MountedQueueItem) => {
+      if (!item || ![item.id, item.task_id, item.check, item.actor, item.suite, item.user, item.reply]
+        .every((field) => typeof field === "string") || !/^[a-f0-9]{64}$/.test(item.raw_sha256) ||
+        !Array.isArray(item.evidence_summary) || ids.has(item.id)) {
+        throw new Error("Invalid adjudication queue item");
+      }
+      ids.add(item.id);
+      const { id, task_id, check, actor, suite, user, reply, raw_sha256, evidence_summary } = item;
+      return { id, task_id, check, actor, suite, user, reply, raw_sha256, evidence_summary };
+    });
+    return { run_id: queue.run_id, items };
+  }
+
+  private async postReview<T>(path: string, payload: unknown): Promise<T> {
+    if (this.mode !== "live") throw new Error("A live adjudication server is required");
+    const response = await fetch(this.baseUrl + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(`${path} (HTTP ${response.status}): ${error.error || response.statusText}`);
+    }
+    return response.json();
+  }
+
+  revealAdjudicationAnswer(payload: ReviewIdentity & { task_id: string; check: string }) {
+    return this.postReview<AdjudicationAnswer>("/api/adjudication/reveal", payload);
+  }
+
+  saveLabels(payload: ReviewIdentity & { labels: ReviewDocument }) {
+    return this.postReview<{ saved_path: string; count: number; sha256: string }>("/api/labels/save", payload);
+  }
+
   async saveAdjudication(
     labelsDocument: Record<string, unknown>,
     autoVerdicts: Record<string, string>,
@@ -291,6 +341,11 @@ export class DataBridge {
       const data = await res.json();
       return { mode: "live", saved_path: data.saved_path, sha256: data.sha256 };
     }
+    this.downloadLabels(labelsDocument, filename);
+    return { mode: "static" };
+  }
+
+  downloadLabels(labelsDocument: Record<string, unknown>, filename = "labels.json"): void {
     if (typeof window !== "undefined") {
       const blob = new Blob([JSON.stringify(labelsDocument, null, 2) + "\n"], {
         type: "application/json",
@@ -302,6 +357,5 @@ export class DataBridge {
       a.click();
       URL.revokeObjectURL(url);
     }
-    return { mode: "static" };
   }
 }

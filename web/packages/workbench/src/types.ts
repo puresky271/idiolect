@@ -199,7 +199,7 @@ export interface PragmaticsAnalysisResponse {
   };
 }
 
-export interface AdjudicationItem {
+export interface QueueItem {
   id: string;
   task_id: string;
   check: string;
@@ -208,6 +208,47 @@ export interface AdjudicationItem {
   user: string;
   evidence_summary: Array<{ id: string; status: EpistemicStatus; text: string }>;
   reply: string;
+}
+
+export interface MountedQueueItem extends QueueItem {
+  raw_sha256: string;
+}
+
+export interface AdjudicationQueue {
+  run_id: string;
+  items: MountedQueueItem[];
+}
+
+export interface AdjudicationAnswer {
+  auto_verdict: string;
+  reason: string;
+  expect: unknown;
+}
+
+export interface ReviewIdentity {
+  run_id: string;
+  rater_id: string;
+}
+
+export interface ReviewLabel {
+  task_id: string;
+  check: string;
+  status: "pass" | "fail";
+  note: string;
+  raw_sha256: string;
+  first_vote_locked: true;
+  revealed_before_vote: boolean;
+  blind: boolean;
+}
+
+export interface ReviewDocument {
+  schema_version: "labels/v1";
+  labeler: string;
+  blind: boolean;
+  labels: ReviewLabel[];
+}
+
+export interface AdjudicationItem extends QueueItem {
   auto_verdict: "pass" | "fail" | "needs_review";
   oracle_note: string;
   oracle_note_zh: string;

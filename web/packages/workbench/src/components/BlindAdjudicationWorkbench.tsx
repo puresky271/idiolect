@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Download, Eye, EyeOff, Save, X } from "lucide-react";
 import type { DataBridge } from "../bridge/DataBridge";
 import { ADJUDICATION_QUEUE, BLIND_AB_PAIRS } from "../data/fixtures";
 import { detectPragmaticsLocal } from "../engine/simulator";
 import { DICTIONARIES } from "../i18n";
-import type { BridgeMode, HumanDecision, IrrMetrics, Lang } from "../types";
+import type { AdjudicationAnswer, AdjudicationQueue, BridgeMode, IrrMetrics, Lang, ReviewLabel } from "../types";
 import { SegmentedControl } from "./SegmentedControl";
 import { StatusCell } from "./StatusCell";
 
@@ -18,22 +18,96 @@ interface BlindAdjudicationWorkbenchProps {
 
 type AdjTab = "queue" | "blind" | "irr";
 
-const INITIAL_DECISIONS: Record<string, HumanDecision> = {};
+interface Vote {
+  status: "pass" | "fail" | "deferred";
+  note: string;
+  early: boolean;
+  saved: boolean;
+  raw_sha256?: string;
+}
+
+const emptyVote: Vote = { status: "deferred", note: "", early: false, saved: false };
+
+function validRater(id: string) {
+  const reserved = /^(con|prn|aux|nul|(?:com|lpt)[1-9¹²³])(?:\.|$)/i;
+  return id.length <= 250 && /^[\p{L}\p{N}_-][\p{L}\p{N}_.-]*$/u.test(id) &&
+    !id.endsWith(".") && !reserved.test(id);
+}
+
+function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
+}
 
 function fmtStat(val: number | null): string {
   return val === null || Number.isNaN(val) ? "N/A" : val.toFixed(3);
 }
 
-export function BlindAdjudicationWorkbench({ bridge, mode, lang }: BlindAdjudicationWorkbenchProps) {
+export function BlindAdjudicationWorkbench(props: BlindAdjudicationWorkbenchProps) {
+  const { bridge, mode, lang } = props;
+  const [queue, setQueue] = useState<AdjudicationQueue | null>();
+  const [loadError, setLoadError] = useState("");
+  const [rater, setRater] = useState("rater-1");
+  useEffect(() => {
+    let active = true;
+    setLoadError("");
+    setQueue(undefined);
+    if (mode === "live") {
+      bridge.fetchAdjudicationQueue().then(
+        (result) => { if (active) setQueue(result); },
+        (error) => { if (active) setLoadError(errorMessage(error)); }
+      );
+    }
+    return () => { active = false; };
+  }, [bridge, mode]);
+
+  if (mode === "live") {
+    if (loadError) return <p role="alert">{loadError}</p>;
+    if (queue === undefined) return <p role="status">{lang === "zh" ? "正在加载盲评队列…" : "Loading review queue…"}</p>;
+    if (queue && !queue.items.length) {
+      return <p role="status">{queue.run_id} · {lang === "zh" ? "没有可盲评的条目" : "No reviewable items"}</p>;
+    }
+  }
+
+  const mounted = mode === "live" ? queue ?? null : null;
+  return <ReviewSession key={JSON.stringify([mode, mounted?.run_id, rater])} {...props}
+    queue={mounted} rater={rater} switchRater={setRater} />;
+}
+
+function ReviewSession({ bridge, mode, lang, queue, rater, switchRater }: BlindAdjudicationWorkbenchProps & {
+  queue: AdjudicationQueue | null;
+  rater: string;
+  switchRater: (id: string) => void;
+}) {
   const t = DICTIONARIES[lang].adjudicate;
   const [subTab, setSubTab] = useState<AdjTab>("queue");
 
   // Queue state
   const [activeIdx, setActiveIdx] = useState(0);
-  const [decisions, setDecisions] = useState<Record<string, HumanDecision>>(INITIAL_DECISIONS);
+  const items = queue?.items ?? ADJUDICATION_QUEUE;
+  const storageKey = queue && `idiolect:review:${JSON.stringify([queue.run_id, rater])}`;
+  const [decisions, setDecisions] = useState<Record<string, Vote>>(() => {
+    if (!queue || !storageKey) return {};
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(storageKey) ?? "{}");
+      return Object.fromEntries(queue.items.filter((item) => draft[item.id]?.raw_sha256 === item.raw_sha256)
+        .map((item) => [item.id, draft[item.id]]));
+    } catch {
+      return {};
+    }
+  });
+  useEffect(() => {
+    if (storageKey) {
+      try { sessionStorage.setItem(storageKey, JSON.stringify(decisions)); }
+      catch { /* The server still enforces first-vote provenance without browser storage. */ }
+    }
+  }, [storageKey, decisions]);
+  const [raterInput, setRaterInput] = useState(rater);
+  const validIdentity = !queue || (validRater(raterInput) && raterInput === rater);
+  const [answers, setAnswers] = useState<Record<string, AdjudicationAnswer>>({});
   const [oracleOpen, setOracleOpen] = useState<Record<string, boolean>>({});
-  const [oracleEverRevealed, setOracleEverRevealed] = useState<Record<string, boolean>>({});
-  const [saveNotice, setSaveNotice] = useState<string>("");
+  const [saveNotice, setSaveNotice] = useState("");
+  const busyRef = useRef(false);
+  const [busy, setBusy] = useState(false);
 
   // Blind A/B state
   const [abPicks, setAbPicks] = useState<Record<string, "left" | "right" | "tie">>({});
@@ -44,65 +118,128 @@ export function BlindAdjudicationWorkbench({ bridge, mode, lang }: BlindAdjudica
   const [irrError, setIrrError] = useState<string | null>(null);
   const [saveTone, setSaveTone] = useState<"pass" | "fail">("pass");
 
-  const currentItem = ADJUDICATION_QUEUE[activeIdx] ?? ADJUDICATION_QUEUE[0];
+  const currentItem = items[activeIdx];
   const currentDecision = decisions[currentItem.id];
   const currentDecided = currentDecision?.status === "pass" || currentDecision?.status === "fail";
+  const currentAnswer = answers[currentItem.id];
+  const resolvedCount = Object.values(decisions).filter((vote) => vote.status !== "deferred").length;
+  const hasUnsaved = Object.values(decisions).some((vote) => vote.status !== "deferred" && !vote.saved);
+  const allBlind = !!queue && !Object.values(decisions).some((vote) => vote.early);
 
-  const resolvedCount = useMemo(
-    () =>
-      Object.values(decisions).filter((d) => d.status === "pass" || d.status === "fail").length,
-    [decisions]
-  );
-
-  const recordDecision = useCallback(
-    (status: "pass" | "fail" | "deferred") => {
-      const itemId = currentItem.id;
-      setDecisions((prev) => ({
-        ...prev,
-        [itemId]: {
-          status,
-          note: prev[itemId]?.note ?? "",
-          oracle_revealed: Boolean(oracleEverRevealed[itemId]),
-          timestamp: new Date().toISOString(),
-        },
-      }));
-      if (activeIdx < ADJUDICATION_QUEUE.length - 1) {
-        setActiveIdx((i) => Math.min(ADJUDICATION_QUEUE.length - 1, i + 1));
-      }
-    },
-    [currentItem.id, oracleEverRevealed, activeIdx]
-  );
-
-  const updateNote = (note: string) => {
-    const itemId = currentItem.id;
+  const updateVote = (changes: Partial<Vote>) => {
     setDecisions((prev) => ({
       ...prev,
-      [itemId]: {
-        status: prev[itemId]?.status ?? "deferred",
-        note,
-        oracle_revealed: Boolean(oracleEverRevealed[itemId]),
-        timestamp: new Date().toISOString(),
+      [currentItem.id]: {
+        ...(prev[currentItem.id] ?? emptyVote),
+        ...("raw_sha256" in currentItem ? { raw_sha256: currentItem.raw_sha256 } : {}),
+        ...changes,
       },
     }));
   };
 
-  const toggleOracle = () => {
-    const itemId = currentItem.id;
-    const nextOpen = !oracleOpen[itemId];
-    setOracleOpen((prev) => ({ ...prev, [itemId]: nextOpen }));
-    if (nextOpen) {
-      setOracleEverRevealed((prev) => ({ ...prev, [itemId]: true }));
-      setDecisions((prev) =>
-        prev[itemId] ? { ...prev, [itemId]: { ...prev[itemId], oracle_revealed: true } } : prev
-      );
+  const recordDecision = useCallback((status: Vote["status"]) => {
+    if (!validIdentity || busyRef.current || currentDecided) return;
+    setDecisions((prev) => {
+      const vote = prev[currentItem.id] ?? emptyVote;
+      if (vote.status !== "deferred") return prev;
+      return {
+        ...prev,
+        [currentItem.id]: {
+          ...vote,
+          status,
+          raw_sha256: "raw_sha256" in currentItem ? currentItem.raw_sha256 : undefined,
+        },
+      };
+    });
+    setActiveIdx((i) => Math.min(items.length - 1, i + 1));
+  }, [currentItem, currentDecided, items.length, validIdentity]);
+
+  async function perform(action: () => Promise<void>) {
+    if (busyRef.current || !validIdentity) return;
+    busyRef.current = true;
+    setBusy(true);
+    if (saveTone === "fail") setSaveNotice("");
+    try {
+      await action();
+    } catch (error) {
+      setSaveTone("fail");
+      setSaveNotice(errorMessage(error));
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
     }
-  };
+  }
+
+  async function savePending() {
+    if (!queue) return;
+    const pending = queue.items.filter(({ id }) => {
+      const vote = decisions[id];
+      return vote && vote.status !== "deferred" && !vote.saved;
+    });
+    // The server merges at most 500 labels per atomic save. Keep confirmed chunks on retry.
+    for (let offset = 0; offset < pending.length; offset += 500) {
+      const chunk = pending.slice(offset, offset + 500);
+      const labels: ReviewLabel[] = chunk.map((item) => {
+        const vote = decisions[item.id];
+        if (vote.status === "deferred") throw new Error("Missing first vote");
+        return {
+          task_id: item.task_id,
+          check: item.check,
+          raw_sha256: item.raw_sha256,
+          status: vote.status,
+          note: vote.note,
+          first_vote_locked: true,
+          revealed_before_vote: vote.early,
+          blind: !vote.early,
+        };
+      });
+      const receipt = await bridge.saveLabels({
+        run_id: queue.run_id,
+        rater_id: rater,
+        labels: { schema_version: "labels/v1", labeler: rater, blind: allBlind, labels },
+      });
+      setDecisions((prev) => {
+        const next = { ...prev };
+        for (const { id } of chunk) next[id] = { ...prev[id], saved: true };
+        return next;
+      });
+      setSaveTone("pass");
+      setSaveNotice(`${receipt.saved_path} · count=${receipt.count} · sha256=${receipt.sha256.slice(0, 12)}`);
+    }
+  }
+
+  const toggleOracle = () => perform(async () => {
+    const id = currentItem.id;
+    if (oracleOpen[id]) {
+      setOracleOpen((prev) => ({ ...prev, [id]: false }));
+      return;
+    }
+    if (!answers[id]) {
+      // A post-vote reveal must reach the server *after* it has durably recorded the first vote.
+      await savePending();
+      let answer: AdjudicationAnswer;
+      if (queue) {
+        answer = await bridge.revealAdjudicationAnswer({
+          run_id: queue.run_id,
+          rater_id: rater,
+          task_id: currentItem.task_id,
+          check: currentItem.check,
+        });
+      } else {
+        answer = { auto_verdict: ADJUDICATION_QUEUE[activeIdx].auto_verdict, reason: "", expect: null };
+      }
+      if (!currentDecided) updateVote({ early: true });
+      setAnswers((prev) => ({ ...prev, [id]: answer }));
+    }
+    setOracleOpen((prev) => ({ ...prev, [id]: true }));
+  });
 
   // Keyboard shortcuts (active only on queue tab and outside text inputs)
   useEffect(() => {
     if (subTab !== "queue") return;
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
+      if (e.repeat || busyRef.current || !validIdentity) return;
       if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") return;
       if (e.key === "1") {
         e.preventDefault();
@@ -115,7 +252,7 @@ export function BlindAdjudicationWorkbench({ bridge, mode, lang }: BlindAdjudica
         recordDecision("deferred");
       } else if (e.key.toLowerCase() === "j") {
         e.preventDefault();
-        setActiveIdx((i) => Math.min(ADJUDICATION_QUEUE.length - 1, i + 1));
+        setActiveIdx((i) => Math.min(items.length - 1, i + 1));
       } else if (e.key.toLowerCase() === "k") {
         e.preventDefault();
         setActiveIdx((i) => Math.max(0, i - 1));
@@ -123,10 +260,11 @@ export function BlindAdjudicationWorkbench({ bridge, mode, lang }: BlindAdjudica
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [subTab, recordDecision]);
+  }, [subTab, recordDecision, validIdentity, items.length]);
 
   // Recompute IRR & EvalGen alignment whenever decisions change
   useEffect(() => {
+    if (subTab !== "irr") return;
     let cancelled = false;
     const raterA: string[] = [];
     const raterB: string[] = [];
@@ -137,22 +275,24 @@ export function BlindAdjudicationWorkbench({ bridge, mode, lang }: BlindAdjudica
     const humanMap: Record<string, string> = {};
     const autoMap: Record<string, string> = {};
 
-    for (const item of ADJUDICATION_QUEUE) {
+    for (const item of items) {
       const key = `${item.task_id}:${item.check}`;
-      autoMap[key] = item.auto_verdict;
+      const fixture = "rater_b_verdict" in item ? item : null;
+      const auto = fixture?.auto_verdict ?? answers[item.id]?.auto_verdict;
+      if (auto) autoMap[key] = auto;
       const dec = decisions[item.id];
       const valA = dec && (dec.status === "pass" || dec.status === "fail") ? dec.status : null;
       if (valA) {
         humanMap[key] = valA;
-        raterA.push(valA);
-        raterB.push(item.rater_b_verdict);
-        if (item.rater_c_verdict) {
-          completeTriplets.push([valA, item.rater_b_verdict, item.rater_c_verdict]);
+        if (fixture) {
+          raterA.push(valA);
+          raterB.push(fixture.rater_b_verdict);
+          if (fixture.rater_c_verdict) completeTriplets.push([valA, fixture.rater_b_verdict, fixture.rater_c_verdict]);
         }
       }
       rowA.push(valA);
-      rowB.push(item.rater_b_verdict);
-      rowC.push(item.rater_c_verdict);
+      rowB.push(fixture?.rater_b_verdict ?? null);
+      rowC.push(fixture?.rater_c_verdict ?? null);
     }
 
     bridge
@@ -172,50 +312,27 @@ export function BlindAdjudicationWorkbench({ bridge, mode, lang }: BlindAdjudica
     return () => {
       cancelled = true;
     };
-  }, [bridge, decisions]);
+  }, [bridge, decisions, items, answers, subTab]);
 
-  const handleSaveLabels = async () => {
+  const handleSaveLabels = () => perform(async () => {
+    if (queue) return savePending();
     const labels = ADJUDICATION_QUEUE.flatMap((item) => {
-      const d = decisions[item.id];
-      if (!d || (d.status !== "pass" && d.status !== "fail")) return [];
-      return [
-        {
-          task_id: item.task_id,
-          check: item.check,
-          status: d.status,
-          note: d.note,
-          oracle_revealed: d.oracle_revealed,
-        },
-      ];
+      const vote = decisions[item.id];
+      if (!vote || vote.status === "deferred") return [];
+      return [{ task_id: item.task_id, check: item.check, status: vote.status, note: vote.note,
+        oracle_revealed: !!answers[item.id], first_vote_locked: true, revealed_before_vote: vote.early, blind: false }];
     });
-    if (labels.length === 0) return;
+    bridge.downloadLabels({ schema_version: "labels/v1", labeler: "studio-auditor", blind: false, labels });
+    setSaveTone("pass");
+    setSaveNotice(`${t.exportedStaticMsg} (blind=false)`);
+  });
 
-    const autoVerdicts: Record<string, string> = {};
-    for (const item of ADJUDICATION_QUEUE) {
-      autoVerdicts[`${item.task_id}:${item.check}`] = item.auto_verdict;
-    }
-
-    const allBlind = labels.every((l) => !l.oracle_revealed);
-    const doc = {
-      schema_version: "labels/v1",
-      labeler: "studio-auditor",
-      blind: allBlind,
-      labels,
-    };
-
-    try {
-      const res = await bridge.saveAdjudication(doc, autoVerdicts, "studio-review", "labels.json");
-      setSaveTone("pass");
-      if (res.mode === "live" && res.saved_path) {
-        setSaveNotice(`${t.savedLiveMsg} ${res.saved_path} (blind=${String(allBlind)})`);
-      } else {
-        setSaveNotice(`${t.exportedStaticMsg} (blind=${String(allBlind)})`);
-      }
-    } catch (err) {
-      setSaveTone("fail");
-      setSaveNotice(err instanceof Error ? err.message : String(err));
-    }
-  };
+  function visibleVerdict(item: typeof currentItem) {
+    if (answers[item.id]) return answers[item.id].auto_verdict;
+    const status = decisions[item.id]?.status;
+    if ("auto_verdict" in item && (status === "pass" || status === "fail")) return item.auto_verdict;
+  }
+  const currentAuto = visibleVerdict(currentItem);
 
   return (
     <div>
@@ -241,23 +358,39 @@ export function BlindAdjudicationWorkbench({ bridge, mode, lang }: BlindAdjudica
           <div className="id-controls-bar" style={{ justifyContent: "space-between" }}>
             <div style={{ display: "flex", gap: "1.25rem", alignItems: "center", flexWrap: "wrap" }}>
               <span className="id-mono" style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}>
-                {t.queueProgress}: {resolvedCount} / {ADJUDICATION_QUEUE.length}
+                {t.queueProgress}: {resolvedCount} / {items.length}
               </span>
               <span style={{ fontSize: "var(--text-sm)", color: "var(--ink-muted)" }}>
                 {t.shortcutsHint}
               </span>
             </div>
+            {queue && (
+              <label>
+                {queue.run_id} · rater_id{" "}
+                <input className="id-input" value={raterInput} disabled={busy}
+                  aria-label="rater_id" aria-invalid={!validRater(raterInput)}
+                  onChange={(e) => setRaterInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+                  onBlur={() => { if (validRater(raterInput)) switchRater(raterInput); }} />
+                {!validRater(raterInput) && (lang === "zh" ? "请输入有效的评审员 ID" : "Enter a valid rater ID")}
+              </label>
+            )}
             <button
               type="button"
               className="id-btn id-btn-primary"
-              disabled={resolvedCount === 0}
+              disabled={busy || !validIdentity || (queue ? !hasUnsaved : resolvedCount === 0)}
               onClick={handleSaveLabels}
             >
-              {mode === "live" ? <Save size={14} aria-hidden="true" /> : <Download size={14} aria-hidden="true" />}
-              {mode === "live" ? t.saveLabelsBtn : t.exportLabelsBtn}
+              {queue ? <Save size={14} aria-hidden="true" /> : <Download size={14} aria-hidden="true" />}
+              {queue ? t.saveLabelsBtn : t.exportLabelsBtn}
             </button>
           </div>
 
+          {mode === "live" && !queue && (
+            <p role="status">{lang === "zh"
+              ? "当前为演示夹具队列，传 `--results <results.json>` 可挂载真实运行"
+              : "Demo fixture queue. Pass --results <results.json> to mount a real run."}</p>
+          )}
           {saveNotice && (
             <div style={{ padding: "0.75rem 1.5rem", borderBottom: "1px solid var(--border)" }}>
               <div className="id-banner" data-tone={saveTone}>
@@ -283,9 +416,10 @@ export function BlindAdjudicationWorkbench({ bridge, mode, lang }: BlindAdjudica
                     </tr>
                   </thead>
                   <tbody>
-                    {ADJUDICATION_QUEUE.map((item, idx) => {
+                    {items.map((item, idx) => {
                       const dec = decisions[item.id];
                       const active = idx === activeIdx;
+                      const auto = visibleVerdict(item);
                       return (
                         <tr
                           key={item.id}
@@ -302,17 +436,17 @@ export function BlindAdjudicationWorkbench({ bridge, mode, lang }: BlindAdjudica
                             {item.check}
                           </td>
                           <td>
-                            {dec && (dec.status === "pass" || dec.status === "fail") ? (
+                            {auto ? (
                               <StatusCell
                                 tone={
-                                  item.auto_verdict === "pass"
+                                  auto === "pass"
                                     ? "pass"
-                                    : item.auto_verdict === "fail"
+                                    : auto === "fail"
                                       ? "fail"
                                       : "warn"
                                 }
                               >
-                                {item.auto_verdict}
+                                {auto}
                               </StatusCell>
                             ) : (
                               <StatusCell tone="na">
@@ -353,17 +487,17 @@ export function BlindAdjudicationWorkbench({ bridge, mode, lang }: BlindAdjudica
                 <span className="id-mono">
                   {currentItem.task_id} / {currentItem.check}
                 </span>
-                {currentDecided ? (
+                {currentAuto ? (
                   <StatusCell
                     tone={
-                      currentItem.auto_verdict === "pass"
+                      currentAuto === "pass"
                         ? "pass"
-                        : currentItem.auto_verdict === "fail"
+                        : currentAuto === "fail"
                           ? "fail"
                           : "warn"
                     }
                   >
-                    {lang === "zh" ? "机械裁决" : "Auto"}: {currentItem.auto_verdict}
+                    {lang === "zh" ? "机械裁决" : "Auto"}: {currentAuto}
                   </StatusCell>
                 ) : (
                   <StatusCell tone="na">
@@ -442,16 +576,21 @@ export function BlindAdjudicationWorkbench({ bridge, mode, lang }: BlindAdjudica
                   }}
                 >
                   <span style={{ fontSize: "var(--text-sm)", color: "var(--ink-muted)" }}>
-                    {oracleEverRevealed[currentItem.id] ? t.oracleRevealedWarning : t.oracleHiddenNote}
+                    {currentDecision?.early
+                      ? (lang === "zh" ? "本题已提前请求揭示，将记录为非盲。" : "Early reveal requested. This vote is non-blind.")
+                      : currentAnswer ? (lang === "zh" ? "首判已锁定" : "First vote locked") : t.oracleHiddenNote}
                   </span>
-                  <button type="button" className="id-btn" onClick={toggleOracle}>
+                  <button type="button" className="id-btn" disabled={busy || !validIdentity} onClick={toggleOracle}>
                     {oracleOpen[currentItem.id] ? <EyeOff size={14} /> : <Eye size={14} />}
-                    {oracleOpen[currentItem.id] ? t.oracleHideBtn : t.oracleRevealBtn}
+                    {oracleOpen[currentItem.id] ? t.oracleHideBtn : currentDecided ? t.oracleRevealBtn :
+                      (lang === "zh" ? "提前揭示（将标记为非盲）" : "Reveal early (marks vote non-blind)")}
                   </button>
                 </div>
-                {oracleOpen[currentItem.id] && (
+                {oracleOpen[currentItem.id] && currentAnswer && (
                   <div className="id-banner" data-tone="warn" style={{ marginTop: "0.65rem" }}>
-                    <span>{lang === "zh" ? currentItem.oracle_note_zh : currentItem.oracle_note}</span>
+                    <span>{"oracle_note" in currentItem
+                      ? (lang === "zh" ? currentItem.oracle_note_zh : currentItem.oracle_note)
+                      : [currentAnswer.reason, JSON.stringify(currentAnswer.expect)].filter(Boolean).join(" · ")}</span>
                   </div>
                 )}
               </div>
@@ -463,20 +602,21 @@ export function BlindAdjudicationWorkbench({ bridge, mode, lang }: BlindAdjudica
                   rows={2}
                   placeholder={t.notePlaceholder}
                   value={currentDecision?.note ?? ""}
-                  onChange={(e) => updateNote(e.target.value)}
+                  disabled={busy || !validIdentity || currentDecision?.saved}
+                  onChange={(e) => updateVote({ note: e.target.value })}
                 />
               </div>
 
               <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
-                <button type="button" className="id-btn id-btn-pass" onClick={() => recordDecision("pass")}>
+                <button type="button" className="id-btn id-btn-pass" disabled={busy || !validIdentity || currentDecided} onClick={() => recordDecision("pass")}>
                   <Check size={14} />
                   {t.passBtn}
                 </button>
-                <button type="button" className="id-btn id-btn-fail" onClick={() => recordDecision("fail")}>
+                <button type="button" className="id-btn id-btn-fail" disabled={busy || !validIdentity || currentDecided} onClick={() => recordDecision("fail")}>
                   <X size={14} />
                   {t.failBtn}
                 </button>
-                <button type="button" className="id-btn" onClick={() => recordDecision("deferred")}>
+                <button type="button" className="id-btn" disabled={busy || !validIdentity || currentDecided} onClick={() => recordDecision("deferred")}>
                   {t.deferBtn}
                 </button>
               </div>

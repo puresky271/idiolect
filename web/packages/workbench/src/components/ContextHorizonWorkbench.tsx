@@ -444,7 +444,9 @@ export function ContextHorizonWorkbench({
           <h3 className="id-pane-title">
             <span>{t.evidenceHeading}</span>
             <StatusCell tone={evidenceEvicted ? "fail" : "pass"}>
-              {evidenceEvicted ? "ASSEMBLY FAULT" : "BOUNDARY PASS"}
+              {result ? (evidenceEvicted
+                ? (lang === "zh" ? "证据层已裁剪" : "Evidence evicted")
+                : (lang === "zh" ? "证据层未裁剪" : "No evidence eviction")) : "…"}
             </StatusCell>
           </h3>
 
