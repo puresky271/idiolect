@@ -29,7 +29,7 @@ ELLIPSIS_CHARS = "…⋯"
 SENT_END = "。！？!?！？"
 QUOTE_CHARS = "「」『』（）()\"'“”"
 
-RE_SENT_SPLIT = re.compile(rf"[{re.escape(SENT_END)}]+")
+RE_SENT_SPLIT = re.compile(r"[。!！?？]+|(?<!\d)\.+|\.+(?!\d)")
 RE_CLAUSE_SPLIT = re.compile(r"[、，,]")
 RE_ALNUM = re.compile(r"[0-9A-Za-z]")
 RE_CJK = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff々〆ヵヶ]")
@@ -192,6 +192,12 @@ class TurnFeatures:
     filler_hits: list[str] = field(default_factory=list)
 
 
+def voice_sentences(text: str) -> list[str]:
+    """Split bilingual turns while preserving decimals and the width of ellipses."""
+    text = re.sub(r"\.{3,}", lambda match: "…" * len(match[0]), text)
+    return [part for part in RE_SENT_SPLIT.split(text) if part.strip()]
+
+
 def turn_features(text: str, lang: str = "jp") -> TurnFeatures:
     """提取单轮台词的长度、句末和语气等特征。"""
     f = TurnFeatures(text=text)
@@ -202,7 +208,7 @@ def turn_features(text: str, lang: str = "jp") -> TurnFeatures:
     f.length_core = len(core)
     f.silent = bool(RE_SILENT.match(text)) and len(text.strip()) > 0
 
-    sents = [s for s in RE_SENT_SPLIT.split(text) if s.strip()]
+    sents = voice_sentences(text)
     f.n_sent = len(sents)
     clauses = [c for c in RE_CLAUSE_SPLIT.split(text) if c.strip()]
     f.n_clause = len(clauses)

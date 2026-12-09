@@ -8,6 +8,7 @@ Environment overrides:
 """
 from __future__ import annotations
 
+import hashlib
 import os
 from importlib.util import find_spec
 from pathlib import Path
@@ -18,6 +19,14 @@ ROOT = Path(__file__).resolve().parents[1]
 def _env_path(name: str, default: Path) -> Path:
     raw = str(os.environ.get(name, "") or "").strip()
     return Path(raw) if raw else default
+
+
+def file_sha256(path: Path) -> str:
+    """Hash text inputs with LF line endings and binary inputs byte for byte."""
+    data = path.read_bytes()
+    if path.suffix.lower() in {".py", ".json", ".jsonl", ".html", ".toml", ".txt", ".md", ".yaml", ".yml"}:
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def repo_root() -> Path:

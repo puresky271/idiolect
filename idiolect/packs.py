@@ -15,6 +15,8 @@ from pathlib import Path
 from threading import RLock
 from typing import Any, Protocol, runtime_checkable
 
+from .paths import file_sha256
+
 LAYER_ORDER = ("canon", "voice", "style_target", "turn_logic")
 
 
@@ -53,7 +55,7 @@ def digest_files(root: Path, files: Iterable[Path]) -> str:
     digest = hashlib.sha256()
     for path in sorted(files, key=lambda p: p.relative_to(root).as_posix()):
         digest.update(path.relative_to(root).as_posix().encode() + b"\0")
-        digest.update(hashlib.sha256(path.read_bytes()).digest())
+        digest.update(bytes.fromhex(file_sha256(path)))
     return digest.hexdigest()
 
 

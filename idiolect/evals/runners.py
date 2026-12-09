@@ -14,9 +14,11 @@ from __future__ import annotations
 import os
 import time
 from typing import Any, Mapping
+from urllib.error import HTTPError, URLError
 
+from .._completion import complete_detailed, completion_fields, payload_metadata
 from ..capabilities import suite_capabilities
-from .pipeline import RESPONSE_SCHEMA, Components, compile_task_prompt, eval_now
+from .pipeline import RESPONSE_SCHEMA, Components, compile_task_prompt, eval_now, messages_sha256
 from .tasks import Suite
 
 
@@ -60,47 +62,96 @@ def dry_run_responses(suite: Suite, requests: list[dict]) -> dict:
                            "messages_sha256": r["messages_sha256"]} for r in requests if r["k"] == 0]}
 
 
-def run_openai_compatible(suite: Suite, requests: list[dict], *, allow_paid: bool, max_calls: int,
-                          model: str, temperature: float, max_tokens: int, arm: str,
-                          client: Any = None) -> dict:
-    """真实调用。`client` 可注入（测试用假客户端）；不注入时按环境变量建 OpenAI 客户端。"""
-    if not allow_paid:
-        raise PermissionError("付费 runner 需要显式 allow_paid=True（CLI：--yes）")
-    if len(requests) > max_calls:
-        raise PermissionError(f"本次计划 {len(requests)} 次调用，超过上限 --max-calls {max_calls}")
-    if any(r["k"] > 0 for r in requests):
-        raise ValueError("response-set/v1 每个任务一条回复；多次重复请分多个臂分别运行")
-    if any(r.get("boundary_status") not in ("pass", "not_applicable") for r in requests):
-        raise ValueError("发送前合同或 prompt 边界检查失败")
+def _connection_config(client, model, seed):
+    if seed is not None and type(seed) is not int:
+        raise ValueError("seed 必须是整数")
+    base = key = ""
     if client is None:
         key = os.environ.get("LLM_API_KEY", "").strip()
         base = os.environ.get("LLM_BASE_URL", "").strip()
         if not (key and base and model):
             raise RuntimeError("需要环境变量 LLM_API_KEY / LLM_BASE_URL / LLM_MODEL")
-        from .._completion import complete
+    return base, key
+
+
+def run_openai_compatible(suite: Suite, requests: list[dict], *, allow_paid: bool, max_calls: int,
+                          model: str, temperature: float, max_tokens: int, arm: str,
+                          client: Any = None, seed: int | None = None) -> dict:
+    """真实调用。`client` 可注入（测试用假客户端）；不注入时按环境变量建 OpenAI 客户端。"""
+    if not allow_paid:
+        raise PermissionError("付费 runner 需要显式 allow_paid=True（CLI：--yes）")
+    if len(requests) > max_calls:
+        raise PermissionError(f"本次计划 {len(requests)} 次调用，超过上限 --max-calls {max_calls}")
+    if any(r["k"] > 0 for r in requests) or len({r["task_id"] for r in requests}) != len(requests):
+        raise ValueError("response-set/v1 每个任务一条回复；多次重复请分多个臂分别运行")
+    if any(r.get("boundary_status") not in ("pass", "not_applicable") for r in requests):
+        raise ValueError("发送前合同或 prompt 边界检查失败")
+    if any(messages_sha256(r["messages"]) != r["messages_sha256"] for r in requests):
+        raise ValueError("发送前 messages_sha256 不匹配")
+    base, key = _connection_config(client, model, seed)
+    requested = seed if seed is not None else "unset"
     rows = []
     for req in requests:
-        t0 = time.time()
+        payload = dict(model=model, messages=req["messages"], temperature=temperature, max_tokens=max_tokens)
+        if seed is not None:
+            payload["seed"] = seed
+        _, meta = payload_metadata(payload)
+        row = {**meta, "task_id": req["task_id"], "messages_sha256": req["messages_sha256"], "raw": "",
+               "text": "", "usage": {}, "finish_reason": None, "request_id": None, "response_model": None,
+               "requested_seed": requested, "sent_seed": requested, "seed_support_status": "unset",
+               "error": "", "retryable": False}
+        start = time.perf_counter()
         try:
-            params = dict(model=model, messages=req["messages"], temperature=temperature, max_tokens=max_tokens)
-            if client is None:
-                text, reason = complete(base, key, **params)
-            else:
-                choice = client.chat.completions.create(**params).choices[0]
-                text, reason = choice.message.content or "", getattr(choice, "finish_reason", None)
-            text = text.strip()
-            row = {"task_id": req["task_id"], "raw": text, "finish_reason": reason,
-                   "error": "" if text else "EMPTY_CONTENT"}
-        except Exception as exc:  # noqa: BLE001 - 逐条记录，不中断整批
-            row = {"task_id": req["task_id"], "raw": "", "error": f"{type(exc).__name__}: {exc}"}
-        row["messages_sha256"] = req["messages_sha256"]
-        row["sec"] = round(time.time() - t0, 2)
+            result = (complete_detailed(base, key, **payload) if client is None
+                      else completion_fields(client.chat.completions.create(**payload)))
+            row.update(result, raw=result["text"])
+            if seed is not None:
+                row["seed_support_status"] = "supported"  # Endpoint accepted the parameter.
+        except Exception as exc:  # noqa: BLE001 - keep every attempted observation
+            status = getattr(exc, "status_code", None) or getattr(exc, "code", None)
+            detail = str(exc)
+            if isinstance(exc, HTTPError):
+                with exc:
+                    try:
+                        detail += exc.read(4096).decode("utf-8", errors="replace")
+                    except OSError:
+                        pass  # The status code still describes the failed attempt.
+            if seed is not None:
+                reasons = ("unsupported", "not supported", "unexpected keyword", "unrecognized", "unknown parameter",
+                           "does not support", "not allowed")
+                rejected = "seed" in detail.lower() and any(w in detail.lower() for w in reasons)
+                row["seed_support_status"] = "unsupported" if rejected else "unknown"
+                if rejected and isinstance(exc, TypeError):
+                    row["sent_seed"] = "unset"
+                    row["sent_params"] = {}
+            transient = status in (408, 429, 500, 502, 503, 504) or isinstance(exc, (TimeoutError, ConnectionError))
+            if isinstance(exc, URLError) and not isinstance(exc, HTTPError):
+                transient = isinstance(exc.reason, (TimeoutError, ConnectionError))
+            error = type(exc).__name__ + (f" (HTTP {status})" if status else "")
+            if isinstance(exc, TimeoutError) and str(exc):
+                error += ": " + str(exc)
+                for secret in (base, key):
+                    if secret:
+                        error = error.replace(secret, "<redacted>")
+            row.update(error=error,
+                       http_status=status, retryable=transient, request_id=getattr(exc, "request_id", None))
+        row["latency_sec"] = time.perf_counter() - start
+        row["sec"] = round(row["latency_sec"], 2)
         rows.append(row)
+    runner = {"kind": "openai-compatible", "model": model, "temperature": temperature,
+              "max_tokens": max_tokens, "paid": True, "synthetic": None, "seed": requested,
+              "requested_seed": requested, **seed_summary(rows, requested)}
     return {"schema_version": RESPONSE_SCHEMA, "suite_id": suite.suite_id, "suite_sha256": suite.sha256,
-            "arm": arm, "runner": {"kind": "openai-compatible", "model": model, "temperature": temperature,
-                                   "max_tokens": max_tokens, "paid": True, "synthetic": None,
-                                   "note": "密钥与 base_url 不写入产物"},
-            "responses": rows}
+            "arm": arm, "runner": runner, "responses": rows}
+
+
+def seed_summary(rows, requested):
+    """Summarize acceptance across all attempts represented by a response set."""
+    statuses = {r["seed_support_status"] for r in rows}
+    sent = {r["sent_seed"] for r in rows}
+    return {"sent_seed": next(iter(sent)) if len(sent) == 1 else "unset" if not sent else "mixed",
+            "seed_support_status": next(iter(statuses)) if len(statuses) == 1 else
+            "unset" if requested == "unset" else "unknown"}
 
 
 def runner_summary(responses: Mapping[str, Any]) -> dict:

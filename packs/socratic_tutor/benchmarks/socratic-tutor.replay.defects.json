@@ -1,7 +1,7 @@
 {
   "schema_version": "response-set/v1",
   "suite_id": "socratic-tutor",
-  "suite_sha256": "51506ed3c6aa7b3347325830ff2fb83e87b52c7de10d615283c55b3f18e05311",
+  "suite_sha256": "6fb338127407ad0d6bc8079a0d243efae2977a661b76e1a55d1aa2592a1b2e63",
   "arm": "defects",
   "runner": {
     "kind": "replay",

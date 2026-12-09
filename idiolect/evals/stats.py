@@ -72,7 +72,7 @@ def sign_test(improved: int, regressed: int, *, alpha: float = 0.05, two_sided: 
 
 
 def _ratio(a, b):
-    return float(Fraction(a, b)) if b else None
+    return float(Fraction(a) / Fraction(b)) if b else None
 
 
 def _ratings(values):
@@ -149,8 +149,14 @@ def krippendorffs_alpha(reliability_data: Sequence[Sequence[Any]], level: str = 
 
 
 def validator_alignment(human_labels: Mapping[str, str], auto_verdicts: Mapping[str, str],
-                        *, positive: str = "fail") -> dict:
-    """按键对齐确定的判决；缺评与未决不进分母。无分母的比率用 None 表示。"""
+                        *, positive: str = "fail", strata_weights: Mapping | None = None,
+                        strata: Mapping | None = None) -> dict:
+    """Compare decided pairs and account for every human defect, including referrals.
+
+    strata_weights are inverse inclusion probabilities (1/pi), keyed by stratum
+    when strata maps item -> stratum, otherwise by item. Weighted rates are
+    ratios of Horvitz-Thompson estimated population totals.
+    """
     if not isinstance(human_labels, Mapping) or not isinstance(auto_verdicts, Mapping):
         raise ValueError("评审标签与自动判决必须是映射")
     keys = human_labels.keys() | auto_verdicts.keys()
@@ -163,10 +169,36 @@ def validator_alignment(human_labels: Mapping[str, str], auto_verdicts: Mapping[
     tp, fp, tn, fn = (cells[k] for k in ((True, True), (False, True), (False, False), (True, False)))
     n = len(pairs)
     tpr = _ratio(tp, tp + fn)
-    return {"tp": tp, "fp": fp, "tn": tn, "fn": fn, "tpr": tpr, "tnr": _ratio(tn, tn + fp),
+    defects = [k for k, h in human_labels.items() if h == positive]
+    referred = sum(auto_verdicts.get(k) == "needs_review" for k in defects)
+    result = {"tp": tp, "fp": fp, "tn": tn, "fn": fn, "tpr": tpr, "tnr": _ratio(tn, tn + fp),
             "precision": _ratio(tp, tp + fp), "recall": tpr, "f1": _ratio(2 * tp, 2 * tp + fp + fn),
             "accuracy": _ratio(tp + tn, n), "cohens_kappa": cohens_kappa(human, auto)["kappa"],
-            "n_compared": n, "n_skipped": len(keys) - n}
+            "n_compared": n, "n_skipped": len(keys) - n,
+            "human_defects": len(defects), "referred_defects": referred,
+            "direct_defect_catch_rate": _ratio(tp, len(defects)), "conditional_recall_decided": tpr,
+            "escalation_capture_rate": _ratio(tp + referred, len(defects))}
+    if strata_weights is not None:
+        caught, predicted, positives = [], [], []
+        for item, label in human_labels.items():
+            if label not in valid:
+                continue
+            group = strata.get(item) if strata is not None else item
+            weight = strata_weights.get(group)
+            if type(weight) not in (float, int) or not math.isfinite(weight) or weight < 1:
+                raise ValueError(f"{item} 缺少有效的逆纳入概率权重")
+            flagged = auto_verdicts.get(item) == positive
+            if flagged:
+                predicted.append(weight)
+            if label == positive:
+                positives.append(weight)
+                if flagged:
+                    caught.append(weight)
+        hits = math.fsum(caught)
+        result.update(weighted_precision=_ratio(hits, math.fsum(predicted)),
+                      weighted_recall=_ratio(hits, math.fsum(positives)),
+                      ht_totals={"caught": hits, "predicted": math.fsum(predicted), "positive": math.fsum(positives)})
+    return result
 
 
 __all__ = ["critical_drop", "poisson_decrease_pvalue", "sign_test", "cohens_kappa", "fleiss_kappa",

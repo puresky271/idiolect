@@ -18,12 +18,13 @@ from pathlib import Path, PureWindowsPath
 from urllib.parse import unquote, urlsplit
 
 from . import __version__, pragmatics
-from .evals.grounding import check_prompt_boundary
+from .evals.grounding import check_prompt_boundary, parse_evidence_block
+from .evals.manifest import _registry_lock
 from .evals.mutants import run_selftest
 from .evals.pipeline import eval_now, evaluate_suite, load_response_set
-from .evals.review import label_verdicts, review_alignment, review_irr
+from .evals.review import label_verdicts, review_alignment, review_irr, verify_label_provenance
 from .evals.suites import list_builtins, load_responses, load_suite
-from .evals.tasks import GroundingTask
+from .evals.tasks import GroundingTask, canonical_sha256
 from .evals.verdict import worst_status
 from .evidence_contract import ContractError, parse_evidence_context, validate_evidence_context
 from .locales import get_locale
@@ -156,9 +157,13 @@ def _analyze(body):
             raise ValueError("concrete_lexicon 必须为字符串数组")
         defaults = pragmatics.actor_config(actor)
         config = replace(defaults, concrete_lexicon=defaults.concrete_lexicon + tuple(words))
-    return {"pragmatics": pragmatics.detect(text, actor, config=config),
-            "boundary": enforce_response_boundary(text, max_chars=body.get("max_chars"),
-                                                  max_segments=body.get("max_segments"))}
+    boundary = enforce_response_boundary(text, max_chars=body.get("max_chars"), max_segments=body.get("max_segments"))
+    hits = pragmatics.detect(text, actor, config=config)
+    boundary.update(cleaned_text=boundary["clean_text"], truncated=False, stripped_events=boundary["stripped_kinds"],
+                    audit={"raw_chars": boundary["raw_chars"], "cleaned_chars": boundary["clean_chars"],
+                           "segment_count": len(boundary["segments"]), "raw_sha256": boundary["raw_sha256"],
+                           "cleaned_sha256": boundary["clean_sha256"], "changed": text != boundary["clean_text"]})
+    return {"pragmatics": hits, "hits": hits, "boundary": boundary}
 
 
 def _is_reserved_name(value: str) -> bool:
@@ -189,6 +194,13 @@ def _adjudicate(body, root):
     path = folder / filename
     if path.suffix.lower() != ".json" or not path.resolve().is_relative_to(root) or folder.is_symlink():
         raise ValueError("标签必须写入报告目录内的 JSON 文件")
+    if document.get("blind") is True:
+        document = {**document, "blind": False, "unverified_blind": True}
+    return _save_labels(document, path, len(labels), alignment)
+
+
+def _save_labels(document, path, count, alignment=None):
+    folder = path.parent
     data = (json.dumps(document, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
     folder.mkdir(parents=True, exist_ok=True)
     tmp = tempfile.NamedTemporaryFile(dir=folder, delete=False)
@@ -200,36 +212,163 @@ def _adjudicate(body, root):
     finally:
         temp_path.unlink(missing_ok=True)
     return {"saved_path": str(path), "sha256": hashlib.sha256(data).hexdigest(),
-            "count": len(labels), "alignment": alignment}
+            "count": count, "alignment": alignment}
+
+
+class AdjudicationQueue:
+    """Mount one result snapshot and expose only fields needed for a blind vote."""
+
+    def __init__(self, source):
+        result = source if isinstance(source, dict) else json.loads(Path(source).read_text("utf-8"))
+        if result.get("schema_version") != "eval-results/v1":
+            raise ValueError("需要 eval-results/v1")
+        self.suite_sha = result["suite"]["sha256"]
+        self.response_sha = result["responses"]["sha256"]
+        # Registry experiment names may contain the arm label. Use an opaque public queue identifier.
+        self.run_id = _component(result.get("run_id") or "run-" + canonical_sha256(result)[:16])
+        self.tasks = result["tasks"]
+        self.items, self.answers, self.raw_hashes = {}, {}, {}
+        for task in self.tasks:
+            record = task["record"]
+            if not record.get("present", True):
+                continue
+            raw = record["raw"]
+            digest = hashlib.sha256(raw.encode()).hexdigest()
+            block = parse_evidence_block(task["messages"])
+            evidence = []
+            for eid, line in block["lines"].items():
+                content = re.sub(r"^- " + re.escape(eid) + r"(?: \[[^\]]*\])*: ", "", line)
+                content = re.split(r" \[(?:evidence_refs|provenance): ", content)[0]
+                evidence.append({"id": eid, "status": block["sections"][eid], "text": _redact_review_text(content)})
+            for check in task["checks"]:
+                if check["stage"] != "response" or check["status"] == "not_applicable":
+                    continue
+                key = (task["task_id"], check["check"])
+                if key in self.answers:
+                    raise ValueError("挂载结果中有重复的盲评项目")
+                item_id = canonical_sha256(key)
+                self.items[item_id] = {"id": item_id, "task_id": key[0], "check": key[1], "actor": task["actor"],
+                                       "suite": result["suite"]["id"], "user": _redact_review_text(task["user"]),
+                                       "reply": _redact_review_text(record.get("clean", raw)), "raw_sha256": digest,
+                                       "evidence_summary": evidence}
+                human_label = (check.get("label_source") or "").startswith("human:")
+                self.answers[key] = {"auto_verdict": "needs_review" if human_label else check["status"],
+                                     "reason": "" if human_label else check.get("reason", ""),
+                                     "expect": task.get("expect")}
+                self.raw_hashes[key] = digest
+
+
+def _redact_review_text(text):
+    text = re.sub(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", "<redacted>", text)
+    return re.sub(r"(?:[A-Za-z]:[\\/]|/(?:home|Users)/)\S+", "<redacted>", text)
+
+
+def _save_vote(root, queue, body, *, reveal):
+    run = _component(body.get("run_id", queue.run_id if queue else None))
+    labels = body.get("labels")
+    rater = _component(body.get("rater_id") or (labels.get("labeler") if isinstance(labels, dict) else None))
+    if queue and run != queue.run_id:
+        raise ValueError("run_id 与挂载的结果不符")
+    root = root.resolve()
+    folder = root / "labels" / run
+    path = folder / (rater + ".json")
+    if not path.resolve().is_relative_to(root) or any(p.is_symlink() for p in (folder.parent, folder, path)):
+        raise ValueError("标签路径越界")
+    folder.mkdir(parents=True, exist_ok=True)
+    with _registry_lock(folder):
+        doc = json.loads(path.read_text("utf-8")) if path.exists() else {
+            "schema_version": "labels/v1", "run_id": run, "labeler": rater, "rater_id": rater,
+            "labels": [], "revealed": [], "blind": False, "first_vote_locked": False}
+        if queue:
+            for field, expected in (("suite_sha256", queue.suite_sha), ("response_sha256", queue.response_sha)):
+                if field in doc and doc[field] != expected:
+                    raise ValueError(f"已保存标签的 {field} 不符")
+                doc[field] = expected
+        if reveal:
+            if not queue:
+                raise ValueError("揭示需要挂载结果")
+            key = (body["task_id"], body["check"])
+            answer = queue.answers[key]
+            if list(key) not in doc["revealed"]:
+                doc["revealed"].append(list(key))
+            _save_labels(doc, path, len(doc["labels"]))
+            return answer
+        incoming = body["labels"]
+        if isinstance(incoming, list):
+            incoming = {"schema_version": "labels/v1", "labels": incoming}
+        keys = label_verdicts(incoming)
+        if not 0 < len(keys) <= 500:
+            raise ValueError("每次需提交 1 到 500 条标签")
+        if queue:
+            verify_label_provenance(incoming, queue.tasks, queue.suite_sha, queue.response_sha)
+        saved = {(r["task_id"], r["check"]): r for r in doc["labels"]}
+        for vote in incoming["labels"]:
+            key = (vote["task_id"], vote["check"])
+            if queue and key not in queue.answers:
+                raise ValueError("投票项目不在挂载队列中")
+            prior = saved.get(key, {})
+            task_revealed = any(isinstance(r, (list, tuple)) and r and r[0] == key[0] for r in doc["revealed"])
+            exposed = bool(task_revealed or prior.get("revealed_before_vote") or
+                           body.get("revealed_before_vote") or vote.get("revealed_before_vote") or
+                           incoming.get("revealed_before_vote") or body.get("auto_verdicts") is not None)
+            if prior and prior["status"] != vote["status"] and not exposed:
+                raise ValueError("首次盲评已锁定")
+            blind = bool(queue and not exposed and prior.get("blind", True) and incoming.get("blind", True)
+                         and body.get("blind", True) and vote.get("blind", True))
+            row = {k: vote[k] for k in ("task_id", "check", "status", "note") if k in vote}
+            row.update(first_vote_locked=True, first_vote=prior.get("first_vote", vote["status"]),
+                       first_vote_blind=prior.get("first_vote_blind", blind), revealed_before_vote=exposed, blind=blind)
+            if queue:
+                row["raw_sha256"] = queue.raw_hashes[key]
+            saved[key] = row
+        doc.update(labels=list(saved.values()), blind=all(r["blind"] for r in saved.values()), first_vote_locked=True,
+                   revealed_before_vote=any(r["revealed_before_vote"] for r in saved.values()))
+        return _save_labels(doc, path, len(saved))
 
 
 _GET = {"/api/health": lambda: {"ok": True, "version": __version__, "packs": [p.pack_id for p in list_packs()],
                                 "suites": list_builtins()["suites"], "schemas": list(list_schemas())},
         "/api/suites": _suites}
 _POST = {"/api/workspace/simulate": _simulate, "/api/eval/run": _evaluate, "/api/selftest": lambda _: run_selftest(),
-         "/api/voice/score": _voice_score, "/api/pragmatics/analyze": _analyze, "/api/review/irr": review_irr}
+         "/api/pragmatics/check": _analyze, "/api/voice/score": _voice_score, "/api/pragmatics/analyze": _analyze,
+         "/api/review/irr": review_irr}
 
 
 _EXPENSIVE = {"/api/selftest", "/api/eval/run", "/api/workspace/simulate", "/api/voice/score"}
 _REQUEST_SLOTS = threading.BoundedSemaphore(4)
 
 
-def handle_api_request(method, path, body=None, *, report_root=None) -> tuple[int, dict]:
+def handle_api_request(method, path, body=None, *, report_root=None, results=None) -> tuple[int, dict]:
     """无套接字的路由入口，返回 HTTP 状态码和可序列化对象。"""
     route = urlsplit(path).path
-    adjudicate = route == "/api/review/adjudicate"
-    if route not in _GET and route not in _POST and not adjudicate:
-        return 404, {"error": "未知 API 路径"}
+    adjudicate = route in ("/api/review/adjudicate", "/api/labels/save")
     try:
+        if route in ("/api/adjudication/queue", "/api/adjudication/reveal") or adjudicate:
+            root = Path(report_root) if report_root is not None else report_dir()
+            if route == "/api/adjudication/queue":
+                if method != "GET":
+                    return 405, {"error": "需要 GET"}
+                if results is None:
+                    return 404, {"error": "未挂载评测结果"}
+                return 200, {"run_id": results.run_id, "items": list(results.items.values())}
+            if method != "POST":
+                return 405, {"error": "需要 POST"}
+            if not isinstance(body, dict):
+                raise ValueError("请求体必须为 JSON 对象")
+            if results is not None or "run_id" in body or "rater_id" in body:
+                return 200, _save_vote(root, results, body, reveal=route == "/api/adjudication/reveal")
+            if adjudicate:
+                return 200, _adjudicate(body, root)
+            raise ValueError("未挂载评测结果")
+        if route not in _GET and route not in _POST:
+            return 404, {"error": "未知 API 路径"}
         if method == "GET" and route in _GET:
             return 200, _GET[route]()
-        if method == "POST" and (route in _POST or adjudicate):
+        if method == "POST" and route in _POST:
             if body is None:
                 body = {}
             if not isinstance(body, dict):
                 raise ValueError("请求体必须为 JSON 对象")
-            if adjudicate:
-                return 200, _adjudicate(body, report_dir() if report_root is None else report_root)
             if route in _EXPENSIVE:
                 if not _REQUEST_SLOTS.acquire(blocking=False):
                     return 429, {"error": "工作台并发请求已达上限，请稍后重试"}
@@ -263,7 +402,8 @@ class _StudioHandler(BaseHTTPRequestHandler):
         self.request.settimeout(30.0)
         super().setup()
 
-    def __init__(self, *args, cors, report_root, static_root, **kwargs):
+    def __init__(self, *args, cors, report_root, static_root, results, **kwargs):
+        self.results = results
         self.cors = cors
         self.report_root = report_root
         self.static_root = static_root
@@ -288,7 +428,8 @@ class _StudioHandler(BaseHTTPRequestHandler):
         self._send(status, json.dumps(value, ensure_ascii=False, allow_nan=False).encode(), "application/json")
 
     def _api(self, body=None):
-        self._json(*handle_api_request(self.command, self.path, body, report_root=self.report_root))
+        self._json(*handle_api_request(self.command, self.path, body, report_root=self.report_root,
+                                      results=self.results))
 
     def do_OPTIONS(self):
         self._send(204, b"", "application/json")
@@ -342,10 +483,12 @@ class _StudioHandler(BaseHTTPRequestHandler):
         self._send(200, path.read_bytes(), mimetypes.guess_type(path.name)[0] or "application/octet-stream")
 
 
-def create_server(host="127.0.0.1", port=8787, *, cors=False, report_root=None, static_root=None):
+def create_server(host="127.0.0.1", port=8787, *, cors=False, report_root=None, static_root=None, results=None):
     """创建可由调用方关闭的线程服务器；端口 0 由操作系统分配。"""
     static = Path(static_root) if static_root is not None else Path(__file__).with_name("studio_dist")
-    handler = partial(_StudioHandler, cors=cors, report_root=report_root, static_root=static.resolve())
+    source = results if results is not None else os.environ.get("IDIOLECT_STUDIO_RESULTS")
+    mounted = AdjudicationQueue(source) if source is not None else None
+    handler = partial(_StudioHandler, cors=cors, report_root=report_root, static_root=static.resolve(), results=mounted)
     return ThreadingHTTPServer((host, port), handler)
 
 
@@ -354,10 +497,11 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="idiolect serve")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8787)
+    parser.add_argument("--results", type=Path)
     parser.add_argument("--cors", action="store_true")
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args(argv)
-    with create_server(args.host, args.port, cors=args.cors) as server:
+    with create_server(args.host, args.port, cors=args.cors, results=args.results) as server:
         host, port = server.server_address
         url = f"http://{host}:{port}/"
         print(f"Studio {url}", flush=True)

@@ -1,4 +1,6 @@
 """双语证据、评审统计与本地工作台的端到端契约。"""
+from __future__ import annotations
+
 import hashlib
 import json
 import threading
@@ -106,7 +108,8 @@ def test_alignment():
     v = dict(a="fail", b="pass", c="fail", d="pass", e="pass", f="needs_review", z="fail")
     assert validator_alignment(h, v) == pytest.approx(
         dict(tp=1, fp=1, tn=2, fn=1, tpr=.5, tnr=2/3, precision=.5, recall=.5, f1=.5,
-             accuracy=.6, cohens_kappa=1/6, n_compared=5, n_skipped=3))
+             accuracy=.6, cohens_kappa=1/6, n_compared=5, n_skipped=3, human_defects=3, referred_defects=1,
+             direct_defect_catch_rate=1/3, conditional_recall_decided=.5, escalation_capture_rate=2/3))
 
 
 def test_simulation():

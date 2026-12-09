@@ -149,11 +149,17 @@ def _row(check: Check | Mapping[str, Any]) -> dict[str, Any]:
 def _record_view(record: Mapping[str, Any] | None) -> dict[str, Any]:
     if record is None:
         return {"present": False}
-    return {"present": True, "raw": str(record.get("raw", "") or ""),
-            "error": str(record.get("error", "") or ""),
+    raw, error = str(record.get("raw") or ""), str(record.get("error") or "")
+    # Earlier live runners represented an empty completion as a transport error.
+    legacy_empty = error == "EMPTY_CONTENT" and not raw.strip()
+    return {"present": True, "raw": raw, "error": "" if legacy_empty else error,
+            **({"original_error": error} if legacy_empty else {}),
             "finish_reason": record.get("finish_reason"),
             "synthetic": record.get("synthetic"),
-            "messages_sha256": record.get("messages_sha256")}
+            "messages_sha256": record.get("messages_sha256"),
+            **{k: record[k] for k in ("usage", "request_id", "response_model", "response_id", "latency_sec",
+                                      "payload_sha256", "sent_params", "requested_seed", "sent_seed",
+                                      "seed_support_status") if k in record}}
 
 
 @dataclass
@@ -419,12 +425,12 @@ def aggregate(task_results: Sequence[Mapping[str, Any]], *, min_families: int, v
                 statuses.append(c["status"])
             worst = worst_status(statuses)
             task_status[worst] += 1
-            family_status[r["family_id"]].append(worst)
+            family_status[r["family_id"]].append("fail" if worst == "empty" else worst)
         for c in batch:
             per_check[c["check"]][c["status"]] += 1
         checks = {}
         for name, counts in sorted(per_check.items()):
-            decided = counts["pass"] + counts["fail"]
+            decided = counts["pass"] + counts["fail"] + counts["empty"]
             checks[name] = {"counts": dict(counts), "numerator": counts["pass"], "denominator": decided,
                             "rate": (counts["pass"] / decided) if decided else None}
         fam = {f: worst_status(s) for f, s in family_status.items()}
@@ -525,18 +531,10 @@ def apply_labels(task_results: list[dict], labels: Mapping[str, Any] | None, *,
     if labels is None:
         return []
     applied = []
-    from .review import label_verdicts
+    from .review import label_verdicts, verify_label_provenance
 
     label_verdicts(labels)
-    for key, expected in (("suite_sha256", suite_sha256), ("response_sha256", response_sha256)):
-        if key in labels and labels[key] != expected:
-            raise ValueError(f"标签绑定不符：{key}")
-    records = {r["task_id"]: r["record"] for r in task_results}
-    for row in labels.get("labels", []):
-        if "raw_sha256" in row:
-            record = records.get(row["task_id"], {})
-            if not record.get("present") or row["raw_sha256"] != sha256_text(record["raw"]):
-                raise ValueError(f"标签 raw_sha256 与任务 {row['task_id']} 不符")
+    verify_label_provenance(labels, task_results, suite_sha256, response_sha256)
     labeler = str(labels.get("labeler", "unknown"))
     by_key = {(row["task_id"], row["check"]): row for row in labels.get("labels", []) or []}
     judges = defaultdict(list)

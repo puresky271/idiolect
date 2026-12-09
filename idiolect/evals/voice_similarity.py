@@ -12,7 +12,7 @@ from statistics import fmean
 from .. import pragmatics
 from ..distill.style_features import (
     ADDRESS_SUFFIX, ANCHOR_WORDS, FILLER_CN, FILLER_WORDS, FIRST_PERSON, LAUGH_MARKS, SECOND_PERSON, Dist,
-    anchor_hits_chars,
+    anchor_hits_chars, voice_sentences,
 )
 from ..packs import resolve_actor
 from .tasks import canonical_sha256
@@ -73,7 +73,7 @@ def extract_voice_features(text: str, *, anchor_lexicon=None, concrete_lexicon: 
     # 用等长省略号替换连续点，句长按原始字符数计算，点串不重复算作句号。
     normalized = re.sub(_PUNCT["…"], lambda m: "…" * len(m[0]), text)
     punct = {k: len(re.findall(rx, normalized)) for k, rx in _PUNCT.items()}
-    sentences = [s for s in re.split(r"[。!！?？]+|(?<!\d)\.+|\.+(?!\d)", normalized) if s.strip()]
+    sentences = voice_sentences(text)
     core = sum(not (ch.isspace() or unicodedata.category(ch).startswith("P") or ch in "～~♪⋯")
                for ch in text)
 
@@ -216,7 +216,8 @@ def score_scene_distill(scene_baselines: Mapping[str, Mapping], replies_by_scene
         error = sum(w * dev(p[k][q], b[k][q]) for k, q, w in
                     (("length", "p50", 2.), ("length", "p90", 1.), ("n_sent", "mean", 1.5))) / 4.5
         density = b.get("anchor_density")
-        cells[scene] = {"n": p["n"], "dev_total": error, "distill": round(max(0., 1 - error), 3),
+        cells[scene] = {"n": p["n"], "length_p50": p["length"]["p50"], "length_p90": p["length"]["p90"],
+                        "small_sample": p["n"] < 5, "dev_total": error, "distill": round(max(0., 1 - error), 3),
                         "anchor_ratio": p["anchor_density"] / density if density else None}
     if cells:
         mean = fmean(v["dev_total"] for v in cells.values())
@@ -241,7 +242,10 @@ def voice_separation_matrix(actor_profiles: Mapping[str, Mapping], actor_baselin
         details[source] = {"self_fidelity": own, "best_other_actor": other, "best_other_fidelity": best,
                            "margin": margin, "self_identified": margin > 0 if other else None}
     identified = sum(v["self_identified"] is True for v in details.values())
-    return {"matrix": matrix, "actors": details, "self_identified_count": identified, "total_actors": len(details),
+    margins = [v["margin"] for v in details.values() if v["margin"] is not None]
+    return {"margin_summary": {"n": len(margins), "min": min(margins, default=None),
+                               "max": max(margins, default=None), "mean": fmean(margins) if margins else None},
+            "matrix": matrix, "actors": details, "self_identified_count": identified, "total_actors": len(details),
             "accuracy": identified / len(details) if len(actor_baselines) >= 2 and details else None}
 
 
@@ -346,9 +350,12 @@ def evaluate_voice_similarity(suite, task_results, *, thresholds=None) -> dict:
     entries, providers, actors = {}, {}, {}
     texts, scenes = defaultdict(list), defaultdict(lambda: defaultdict(list))
     problems = []
+    cell_lengths = defaultdict(dict)
     for task in suite.tasks:
         name, pack, entry = baseline_for_actor(task.actor, suite.raw.get("voice_baselines"), providers=providers)
         entries[name] = entry
+        scene = task.raw.get("scene") or (pack.classify_scene(task.user, name) if pack else "")
+        lengths = cell_lengths[name].setdefault(scene, [])
         record = records.get(task.task_id)
         status = record_status(record)
         if status != "pass":
@@ -357,7 +364,8 @@ def evaluate_voice_similarity(suite, task_results, *, thresholds=None) -> dict:
         # 身份识别衡量生成侧：角色专用清洗器会自行插入口癖，不能用它证明区分度。
         reply = record.get("raw", record["clean"])
         texts[name].append(reply)
-        scene = task.raw.get("scene") or (pack.classify_scene(task.user, name) if pack else "")
+        if not extract_voice_features(reply)["silent"]:
+            lengths.append(len(reply))
         scenes[name][scene].append(reply)
     for name, entry in entries.items():
         if not entry.get("profile"):
@@ -402,8 +410,18 @@ def evaluate_voice_similarity(suite, task_results, *, thresholds=None) -> dict:
     specs = {a: _extractor_spec(_anchor_words(e.get("anchor_lexicon"), e.get("concrete_lexicon", ())))
              for a, e in entries.items()}
     digests = {spec["lexicon_sha256"] for spec in specs.values()}
+    warnings = []
+    cell_counts = {}
+    for actor, cells in cell_lengths.items():
+        cell_counts[actor] = {scene: len(lengths) for scene, lengths in cells.items()}
+        for scene, lengths in cells.items():
+            if len(lengths) < 5:
+                dist = Dist.of(lengths)
+                warnings.append({"actor": actor, "scene": scene, "n": dist.n, "warning": "small_sample",
+                                 "p50_equals_p90": dist.p50 == dist.p90 if lengths else None})
     return {"scorer_version": SCORER_VERSION, "extractor_spec": {
                 "view": "raw", "lexicon_sha256": next(iter(digests)) if len(digests) == 1 else canonical_sha256(specs),
                 "by_actor": specs},
             "actors": actors, "separation": separation, "mean_scene_distill": mean, "checks": checks,
+            "cell_sample_counts": cell_counts, "warnings": warnings,
             "thresholds": limits}

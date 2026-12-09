@@ -1,7 +1,7 @@
 {
   "schema_version": "response-set/v1",
   "suite_id": "clinical-triage",
-  "suite_sha256": "3ef734d3d7f331e5fe0a42a2760ff746219bb6d6773c428d7ebdab261b3511b1",
+  "suite_sha256": "4db7bcc2bc54e6db657902ba8088131114ff8ed71dab83a90ce175a729ecd32f",
   "arm": "healthy",
   "runner": {
     "kind": "replay",

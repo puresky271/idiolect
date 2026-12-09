@@ -52,6 +52,9 @@
             ]
           }
         ]
+      },
+      "assembly": {
+        "locale": "en"
       }
     },
     {

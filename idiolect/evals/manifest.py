@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from .. import __version__
-from ..paths import report_dir
+from ..paths import file_sha256 as _file_sha256, report_dir
 from .tasks import canonical_sha256
 
 MANIFEST_SCHEMA = "experiment-manifest/v1"
@@ -61,15 +61,11 @@ class StaleArtifactError(RuntimeError):
     """登记目录里的产物与 manifest 记录的指纹不符：拒绝读取（fail closed）。"""
 
 
-def _file_sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def core_source_sha256() -> str:
     """idiolect 包内全部源码与 package data 的合并指纹（排序后逐文件哈希）。"""
     root = Path(__file__).resolve().parents[1]
     digest = hashlib.sha256()
-    for path in sorted(root.rglob("*")):
+    for path in sorted(root.rglob("*"), key=lambda p: p.relative_to(root).as_posix()):
         if path.is_file() and path.suffix in (".py", ".json", ".html") and "__pycache__" not in path.parts:
             digest.update(str(path.relative_to(root)).replace("\\", "/").encode("utf-8"))
             digest.update(_file_sha256(path).encode("ascii"))
@@ -83,7 +79,7 @@ def evals_source_sha256() -> str:
     """评分相关源码（evals 子包 + 归一化 + 证据合同）的合并指纹。"""
     root = Path(__file__).resolve().parent
     digest = hashlib.sha256()
-    for path in sorted(root.glob("*.py")):
+    for path in sorted(root.glob("*.py"), key=lambda p: p.name):
         digest.update(path.name.encode("utf-8"))
         digest.update(_file_sha256(path).encode("ascii"))
     for extra in ("_textnorm.py", "evidence_contract.py", "pragmatics.py"):
@@ -147,6 +143,7 @@ def build_manifest(results: Mapping[str, Any], *, suite_raw: Mapping[str, Any], 
            "synthetic": runner.get("synthetic")}
     if runner.get("kind") == "replay":
         gen.update(model="(replay)", temperature="(replay)", max_tokens="(replay)", seed=runner.get("seed", "(replay)"))
+    gen.update({k: runner[k] for k in ("requested_seed", "sent_seed", "seed_support_status") if k in runner})
     gen.update(dict(generation or {}))
     per_task = {t["task_id"]: t["messages_sha256"] for t in results["tasks"]}
     assembly = {t["task_id"]: (suite_raw_task(suite_raw, t["task_id"]) or {}).get("assembly", {})
@@ -185,8 +182,9 @@ def build_manifest(results: Mapping[str, Any], *, suite_raw: Mapping[str, Any], 
         "replay": {"exact_replayable": ["suite", "responses", "labels", "messages（由代码 revision 重建）",
                                         "results（离线评分是确定性的）"],
                    "not_public": ["API key 与 base_url（从不写入）",
-                                  "付费 runner 的原始响应元数据（只保留文本与 finish_reason）"]},
+                                  "未经筛选的原始 HTTP 头和响应体"]},
         "legacy_artifacts": list(legacy_artifacts or []),
+        "run_validity_errors": _validity_errors(results),
         "gate": dict(results.get("gate") or {}),
     }
     return manifest
@@ -216,7 +214,9 @@ def compare_manifests(left: Mapping[str, Any], right: Mapping[str, Any]) -> dict
     for var in list(allowed):
         allowed |= _IMPLIES.get(var, set())
     status = "comparable" if not reasons else "blocked"
-    for path, title, group in COMPARE_FIELDS:
+    optional = [(f"generation.{key}", key, "sampling") for key in ("sent_seed", "seed_support_status")
+                if any(key in m.get("generation", {}) for m in (left, right))]
+    for path, title, group in (*COMPARE_FIELDS, *optional):
         a, b = _get(left, path), _get(right, path)
         if a is None or b is None:
             row_status = "unknown"
@@ -250,9 +250,28 @@ def compare_manifests(left: Mapping[str, Any], right: Mapping[str, Any]) -> dict
         if gen.get("synthetic") == "dry_run":
             status = "blocked"
             reasons.append(f"{side} 是干跑占位，不能参与比较")
+    invalid = [f"{side}: {error}" for side, manifest in (("left", left), ("right", right))
+               for error in manifest.get("run_validity_errors", ())]
+    if invalid:
+        status = "invalid_comparison"
+        reasons.extend(invalid)
     comparable = status == "comparable"
     return {"status": status, "rows": rows, "reasons": list(dict.fromkeys(reasons)),
             "pooling_allowed": comparable, "improvement_claim_allowed": comparable}
+
+
+def _validity_errors(results):
+    errors = list(results.get("integrity", ()))
+    for task in results.get("tasks", ()):
+        for check in task["checks"]:
+            if check["stage"] in ("structural", "prompt_boundary") and check["status"] not in (
+                    "pass", "not_applicable"):
+                errors.append(f"{task['task_id']}/{check['check']}: {check['status']}")
+    validity = results.get("validity", {})
+    errors.extend(v["probe"] for v in validity.get("gate_adequacy", ()) if not v["flipped"])
+    errors.extend(v["operator"] for v in validity.get("operator_certification", ())
+                  if v["claimed"] and not v["preserved"])
+    return errors
 
 
 def compare_results(left: Mapping[str, Any], right: Mapping[str, Any], verdict: Mapping[str, Any]) -> dict:
@@ -262,6 +281,12 @@ def compare_results(left: Mapping[str, Any], right: Mapping[str, Any], verdict: 
     """
     from .stats import sign_test
 
+    invalid = [f"{name}: {issue}" for name, run in (("left", left), ("right", right))
+               for issue in _validity_errors(run)]
+    if invalid or verdict.get("status") == "invalid_comparison":
+        refusal = dict(verdict, status="invalid_comparison", pooling_allowed=False, improvement_claim_allowed=False,
+                       reasons=list(dict.fromkeys([*verdict.get("reasons", ()), *invalid])))
+        return {"manifest": refusal, "status": "invalid_comparison", "improvement_claim_allowed": False, "axes": {}}
     out: dict[str, Any] = {"manifest": verdict, "axes": {}}
     for axis in sorted(left["aggregate"]["axes"].keys() & right["aggregate"]["axes"].keys()):
         a = left["aggregate"]["axes"][axis]["family_status"]
@@ -434,7 +459,8 @@ class ExperimentRegistry:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         for name, sha in (manifest.get("artifacts") or {}).items():
             path = folder / name
-            if not path.exists() or _file_sha256(path) != sha:
+            if not path.is_file() or (_file_sha256(path) != sha and
+                                      hashlib.sha256(path.read_bytes()).hexdigest() != sha):
                 raise StaleArtifactError(f"{folder.name}/{name} 与 manifest 登记的指纹不符（产物被改或过期）")
         if not manifest.get("artifacts"):
             raise StaleArtifactError(f"{folder.name} 的 manifest 没有登记产物指纹")

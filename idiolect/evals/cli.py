@@ -185,6 +185,15 @@ def cmd_bench(args: argparse.Namespace) -> int:
         print(f"[bench] {exc}", file=sys.stderr)
         return 2
     tasks = [t for t in suite.tasks if not args.task or t.task_id == args.task]
+    if args.action == "audit":
+        from .preflight import audit_suite
+        report = audit_suite(suite, capabilities=_caps(args.capabilities) or None)
+        if args.json:
+            _print_json(report)
+        else:
+            for key, value in report.items():
+                print(f"{key}: {json.dumps(value, ensure_ascii=False)}")
+        return 0
     if args.messages or args.meter:
         from .longctx import measure
         from .pipeline import Components, evaluate_task, eval_now
@@ -330,7 +339,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         model = args.model or os.environ.get("LLM_MODEL", "").strip()
         try:
             data = run_openai_compatible(suite, requests, allow_paid=True, max_calls=args.max_calls,
-                                         model=model, temperature=args.temperature,
+                                         model=model, temperature=args.temperature, seed=args.seed,
                                          max_tokens=args.max_tokens, arm=args.arm or f"live:{model}")
         except (PermissionError, RuntimeError, ValueError) as exc:
             print(f"[run] 拒绝执行：{exc}", file=sys.stderr)
@@ -364,6 +373,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
         return 1
     verdict = compare_manifests(lm, rm)
     result = compare_results(left, right, verdict)
+    verdict = result["manifest"]
     if args.json:
         _print_json(result)
     else:
@@ -504,7 +514,7 @@ def cmd_review(args: argparse.Namespace) -> int:
 
     try:
         output = (review_irr(read(args.ratings)) if args.action == "irr"
-                  else review_alignment(read(args.human), read(args.results)))
+                  else review_alignment(read(args.human), read(args.results), strict_sha=args.strict_sha))
     except (TypeError, AttributeError, IndexError) as exc:
         raise ValueError(f"评分输入无效：{exc}") from exc
     _print_json(output)
@@ -529,6 +539,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     actions = review.add_subparsers(dest="action", required=True)
     actions.add_parser("irr").add_argument("ratings")
     align = actions.add_parser("align")
+    align.add_argument("--strict-sha", action="store_true")
     align.add_argument("--human", required=True)
     align.add_argument("--results", required=True)
 
@@ -542,7 +553,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--json", action="store_true")
 
     p = sub.add_parser("bench", help="列出 / 查看评测 suite")
-    p.add_argument("action", choices=("list", "inspect"))
+    p.add_argument("action", choices=("list", "inspect", "audit"))
     p.add_argument("suite", nargs="?", default="")
     p.add_argument("--task", default="")
     p.add_argument("--messages", action="store_true", help="打印模型可见 messages（同评测装配链）")
@@ -570,6 +581,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--yes", action="store_true", help="确认付费调用")
     p.add_argument("--max-calls", type=int, default=0, help="调用上限；计划超过上限直接拒绝")
     p.add_argument("--model", default="")
+    p.add_argument("--seed", type=int)
     p.add_argument("--temperature", type=float, default=0.75)
     p.add_argument("--max-tokens", type=int, default=420)
     p.add_argument("--arm", default="")

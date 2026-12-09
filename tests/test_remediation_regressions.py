@@ -327,7 +327,7 @@ def test_failed_live_run_keeps_artifact(tmp_path, monkeypatch, capsys):
         raise TimeoutError("offline stub")
     for k in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL"):
         monkeypatch.setenv(k, "fake")
-    monkeypatch.setattr("idiolect._completion.complete", fail)
+    monkeypatch.setattr("idiolect.evals.runners.complete_detailed", fail)
     out = tmp_path / "failed.json"
     assert main(["run", "--suite", "socratic-tutor", "--yes", "--max-calls", "99", "--out", str(out)]) == 1
     assert "全部" in capsys.readouterr().err

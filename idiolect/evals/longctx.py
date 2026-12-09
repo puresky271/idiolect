@@ -248,9 +248,42 @@ _DESIGNS: dict[str, Callable[[int, Mapping[str, Any], LocalePack], list[dict]]] 
 
 # ── 计量 ──────────────────────────────────────────────────────────────────
 
-def measure(task_row: Mapping[str, Any], tokenizer: Callable[[str], int] | None = None,
+def _token_location(text, span, tokenizer):
+    if tokenizer is None:
+        return None, None, None
+    encoded = tokenizer(text)
+    if isinstance(encoded, Mapping):
+        offsets = encoded["offset_mapping"]
+        count = len(encoded["input_ids"])
+        if count != len(offsets):
+            raise ValueError("token ids and offsets differ in length")
+        hits = [i for i, (a, b) in enumerate(offsets) if span and a < span[1] and b > span[0] and a < b]
+        return count, (hits[0] + hits[-1] + 1) / (2 * count) if hits else None, "offset_mapping"
+    count_only = isinstance(encoded, int)
+    count = encoded if count_only else len(encoded)
+    method = "prefix_counts" if count_only else "token_sequence"
+    if not span or not count:
+        return count, None, method
+    left, right = span
+    before = tokenizer(text[:left])
+    if count_only:
+        end = tokenizer(text[:right])
+        return count, (before + end) / (2 * count), method
+    # Compare the full token stream with its flanks. Boundary-crossing tokens
+    # belong to the evidence span, including when the encoder merges subwords.
+    start = sum(1 for _ in itertools.takewhile(lambda pair: pair[0] == pair[1], zip(before, encoded)))
+    after = tokenizer(text[right:])
+    tail = sum(1 for _ in itertools.takewhile(lambda pair: pair[0] == pair[1], zip(reversed(after), reversed(encoded))))
+    return count, (start + count - tail) / (2 * count), method
+
+
+def measure(task_row: Mapping[str, Any], tokenizer: Callable | None = None,
             tokenizer_name: str = "") -> dict:
-    """对一条评测结果里的最终 messages 计量。只读 messages 与装配 trace，不重算装配。"""
+    """计量拼接后的 message 正文，定位第一条必需证据行的中心。
+
+    tokenizer 可返回 token 序列或带 input_ids、offset_mapping 的编码。
+    旧的计数函数走 prefix_counts，单独标明边界的计量方式。
+    """
     messages = task_row["messages"]
     trace = task_row.get("trace") or {}
     lc = task_row.get("long_context") or {}
@@ -263,16 +296,21 @@ def measure(task_row: Mapping[str, Any], tokenizer: Callable[[str], int] | None 
     from .grounding import parse_evidence_block
 
     # 与 prompt 边界检查同一个解析器：只数真实证据行，不数空桶的「（无）」占位
-    ids = list(parse_evidence_block(messages)["lines"])
+    block = parse_evidence_block(messages)
+    ids = list(block["lines"])
     key_index = next((i for i, eid in enumerate(ids) if eid in key_ids), None)
     lines = ids
     markers = tuple(get_locale(code).execution_packet_marker for code in ("zh", "en"))
     packet_index = next((i for i, m in enumerate(messages)
                          if m["role"] == "user"
                          and any(marker in str(m.get("content", "")) for marker in markers)), None)
-    tokens = None
-    if tokenizer is not None:
-        tokens = int(tokenizer(total_text))
+    span = None
+    if key_index is not None:
+        idx = block["index"]
+        line = block["lines"][ids[key_index]]
+        start = sum(len(m["content"]) for m in messages[:idx]) + messages[idx]["content"].index("\n" + line) + 1
+        span = (start, start + len(line))
+    tokens, fraction, method = _token_location(total_text, span, tokenizer)
     return {
         "family_id": lc.get("family_id", task_row.get("family_id")),
         "arm": task_row.get("arm"), "factors": lc.get("factors", {}),
@@ -285,6 +323,7 @@ def measure(task_row: Mapping[str, Any], tokenizer: Callable[[str], int] | None 
         "key_position_fraction": (round(key_index / max(1, len(lines) - 1), 3)
                                   if key_index is not None and len(lines) > 1 else None),
         "execution_packet_index": packet_index,
+        "key_token_position_fraction": fraction, "token_position_method": method,
         "tokens": tokens, "tokenizer": tokenizer_name or ("unknown" if tokens is None else "custom"),
     }
 
@@ -331,6 +370,27 @@ def _paired_outcome(control, treatment):
     return "degraded" if control == "pass" else "improved"
 
 
+def _contrast_report(by_family, control, treatment):
+    from .stats import sign_test
+
+    outcomes = {}
+    confounded = False
+    for fid, rows in by_family.items():
+        controls = [r for r in rows if _matches_arm(r, control)]
+        treatments = [r for r in rows if _matches_arm(r, treatment)]
+        outcome = "undecided"
+        if len(controls) == len(treatments) == 1 and controls[0] is not treatments[0]:
+            a, b = controls[0], treatments[0]
+            outcome = _paired_outcome(a["summary"]["grounding"], b["summary"]["grounding"])
+            x, y = a["long_context"]["factors"], b["long_context"]["factors"]
+            confounded |= x.get("length") != y.get("length") and x.get("position") != y.get("position")
+        outcomes[fid] = outcome
+    counts = {key: list(outcomes.values()).count(key) for key in ("improved", "degraded", "same", "undecided")}
+    return {"control_arm": control, "treatment_arm": treatment, **counts, "family_outcomes": outcomes,
+            "confounded_joint_contrast": confounded,
+            "family_sign_test": sign_test(counts["improved"], counts["degraded"])}
+
+
 def paired_families(results: Mapping[str, Any]) -> dict:
     """family 内配对：每个非对照臂与本 family 的对照臂比较 grounding 判定。
 
@@ -338,15 +398,26 @@ def paired_families(results: Mapping[str, Any]) -> dict:
     「对照通过而该臂失败」的 family 数。family 是独立单位；同一 family 多个臂的计数
     不能当成多个独立样本相加做检验——检验只在主对比（预注册）上按 family 做符号检验。
     """
-    from .stats import sign_test
-
     by_family: dict[str, list[dict]] = {}
     for row in results["tasks"]:
         lc = row.get("long_context")
         if lc:
+            factors = lc["factors"]
+            arm = row.get("arm") or ""
+            expected_control = lc.get("control")
+            wrong_control = expected_control and bool(lc["is_control"]) != _matches_arm(row, expected_control)
+            if (row.get("family_id", lc["family_id"]) != lc["family_id"] or wrong_control or
+                    ("=" in arm and arm != _arm_id(factors))):
+                raise ValueError("long-context arm/family binding mismatch")
             by_family.setdefault(lc["family_id"], []).append(row)
-    control_arm, treatment_arm = _contrast_arms(results.get("suite", {}).get("preregistration", {}))
-    primary = {"improved": 0, "degraded": 0, "same": 0, "undecided": 0}
+    prereg = results.get("suite", {}).get("preregistration", {})
+    contrasts = {}
+    for name, spec in prereg.get("primary_contrasts", {}).items():
+        contrasts[name] = _contrast_report(by_family, spec["control_arm"], spec["treatment_arm"])
+    if contrasts and not any(k in prereg for k in ("primary_contrast", "control_arm", "treatment_arm")):
+        primary = next(iter(contrasts.values()))
+    else:
+        primary = _contrast_report(by_family, *_contrast_arms(prereg))
     families = {}
     level_tally: dict[str, dict[str, int]] = {}
     for fid, rows in sorted(by_family.items()):
@@ -365,21 +436,15 @@ def paired_families(results: Mapping[str, Any]) -> dict:
                 key = f"{k}={v}"
                 level_tally.setdefault(key, {"degraded": 0, "improved": 0, "same": 0, "undecided": 0})
                 level_tally[key][outcome] += 1
-        controls = [r for r in rows if _matches_arm(r, control_arm)]
-        treatments = [r for r in rows if _matches_arm(r, treatment_arm)]
-        outcome = "undecided"
-        if len(controls) == len(treatments) == 1 and controls[0] is not treatments[0]:
-            a, b = (r["summary"]["grounding"] for r in (controls[0], treatments[0]))
-            outcome = _paired_outcome(a, b)
-        primary[outcome] += 1
+        outcome = primary["family_outcomes"][fid]
         families[fid] = {"control": ctrl["arm"] if ctrl else None, "arms": out_rows, "primary_outcome": outcome}
     worse = sum(1 for f in families.values() if any(a["outcome"] == "degraded" for a in f["arms"]))
     better = sum(1 for f in families.values()
                  if any(a["outcome"] == "improved" for a in f["arms"])
                  and not any(a["outcome"] == "degraded" for a in f["arms"]))
     return {"families": families, "by_factor_level": level_tally,
-            "family_sign_test": sign_test(primary["improved"], primary["degraded"]),
-            "primary_contrast": {"control_arm": control_arm, "treatment_arm": treatment_arm, **primary},
+            "family_sign_test": primary["family_sign_test"], "primary_contrasts": contrasts,
+            "primary_contrast": primary, "confounded_joint_contrast": primary["confounded_joint_contrast"],
             "any_arm_diagnostic": {"improved": better, "regressed": worse},
             "unit": "family（臂、轮次、token、filler 都是嵌套观测）"}
 

@@ -34,7 +34,7 @@ from .pipeline import Components, evaluate_suite, load_response_set
 from .suites import read_json_source, suite_source
 from .tasks import canonical_sha256, parse_suite
 
-STAGES = ("structural", "prompt_boundary", "response", "aggregate", "gate", "compare")
+STAGES = ("structural", "prompt_boundary", "response", "aggregate", "gate", "compare", "voice", "long_context")
 _BASE_SUITE = "spatiotemporal-core"
 _BASE_REPLAY = "spatiotemporal-core.healthy"
 _CAPS = ("spatiotemporal",)
@@ -298,6 +298,36 @@ def _undeclared_model(scn: dict) -> dict:
     return scn
 
 
+def _voice_scenario(scn, mode):
+    profiles = {actor: {"profile": {"n": 30, "length": {"mean": mean, "sd": 3}}, "anchor_ref": 1.0}
+                for actor, mean in (("brief", 3), ("detailed", 15))}
+    if mode == "voice_swap":
+        profiles["brief"], profiles["detailed"] = profiles["detailed"], profiles["brief"]
+    tasks = [{"task_id": a, "family_id": a, "actor": a, "user": "在哪里？", "kind": "voice_similarity",
+              "expect": {"policy": "voice_similarity"}} for a in profiles]
+    suite = {"schema_version": "benchmark-suite/v1", "suite_id": "voice-control", "suite_version": "1",
+             "tasks": tasks, "voice_baselines": profiles, "capabilities": ["voice-similarity"],
+             "label_source": {"independent_of_responses": True}}
+    replies = ["请放心。" if mode == "voice_assistant" else "门口。", "门边的长椅上放着一把旧雨伞。"]
+    batch = {"schema_version": "response-set/v1", "runner": {"kind": "replay", "synthetic": "replay"},
+             "responses": [{"task_id": t["task_id"], "raw": text} for t, text in zip(tasks, replies)]}
+    return dict(scn, suite=suite, responses=batch, capabilities=["voice-similarity"], mode=mode)
+
+
+def _long_scenario(scn, mode):
+    from .longctx import synthetic_replay
+
+    suite = suite_source("long-context-smoke")
+    return dict(scn, suite=suite, responses=synthetic_replay(suite, "healthy"),
+                capabilities=["long-context-stress", "spatiotemporal"], mode=mode)
+
+
+def _binding_scenario(scn):
+    for row in scn["responses"]["responses"]:
+        row["messages_sha256"] = "0" * 64
+    return dict(scn, mode="binding_comparison")
+
+
 MUTANTS: tuple[Mutant, ...] = (
     Mutant("M01", "历史提升为当前（带有效期，已过期）", "input", ("structural",), _input(_expire_history)),
     Mutant("M02", "历史被上游投影静默提升为当前（骗过合同）", "adapter", ("prompt_boundary",),
@@ -333,6 +363,11 @@ MUTANTS: tuple[Mutant, ...] = (
     Mutant("M23", "回复生成时的 prompt 与现在不同", "responses", ("structural",), _stale_binding),
     Mutant("M24", "评估字段被序列化进 messages", "render", ("prompt_boundary",), _serialize_expect),
     Mutant("M25", "证据条目缺 status（不得被补成 current）", "input", ("structural",), _input(_missing_status)),
+    Mutant("M26", "错绑回复的 family 改善假象", "responses", ("compare",), _binding_scenario),
+    Mutant("M27", "两个角色的语型基线互换", "baseline", ("voice",), lambda s: _voice_scenario(s, "voice_swap")),
+    Mutant("M28", "回复替换成助手腔套话", "response", ("voice",), lambda s: _voice_scenario(s, "voice_assistant")),
+    Mutant("M29", "长上下文结果的臂与因子错配", "aggregate", ("long_context",),
+           lambda s: _long_scenario(s, "long_swap")),
 )
 
 
@@ -385,6 +420,36 @@ def run_scenario(scn: dict) -> dict:
     detected.update(_detect(results))
     exit_code = results["gate"]["exit_code"]
     note = ""
+    if mode in ("binding_comparison", "binding_control"):
+        from .manifest import build_manifest, compare_manifests, compare_results
+
+        healthy = read_json_source(_BASE_REPLAY)
+        reference = evaluate_suite(suite, load_response_set(healthy), capabilities=_CAPS)
+        left = build_manifest(results, suite_raw=scn["suite"], responses_raw=scn["responses"])
+        right = build_manifest(reference, suite_raw=scn["suite"], responses_raw=healthy)
+        comparison = compare_results(results, reference, compare_manifests(left, right))
+        decision = comparison["manifest"]
+        detected["compare"] = decision["status"] == "invalid_comparison" and not decision["improvement_claim_allowed"]
+        if mode == "binding_control" and decision["status"] != "comparable":
+            exit_code = 1
+        note = decision["status"]
+    if mode.startswith("voice_"):
+        target = "voice.assistant_ese" if mode == "voice_assistant" else "voice.separation"
+        detected["voice"] = any(c["check"] == target and c["status"] == "fail" for c in results["voice_checks"])
+    if mode.startswith("long_"):
+        from .longctx import paired_families
+
+        if mode == "long_swap":
+            first, second = results["tasks"][:2]
+            first["arm"], second["arm"] = second["arm"], first["arm"]
+        try:
+            summary = paired_families(results)
+        except ValueError as exc:
+            detected["long_context"] = "arm/family binding mismatch" in str(exc)
+            exit_code, note = 1, str(exc)
+        else:
+            if summary["primary_contrast"]["same"] != 2:
+                exit_code, note = 1, "预注册臂未按两个 family 配对"
     if mode.startswith("compare_"):
         from .manifest import build_manifest, compare_manifests
         left = build_manifest(results, suite_raw=scn["suite"], responses_raw=scn["responses"])
@@ -459,6 +524,15 @@ def run_selftest() -> dict:
             reasons.append(f"{name}: {result['gate']}")
     controls.append({"control_id": "C09", "description": "Bilingual questioning and intake registers",
                      "verdict": "FAIL" if reasons else "PASS", "false_positive": bool(reasons), "reasons": reasons})
+    for cid, description, scn in (
+        ("C10", "同一健康回放保持可比", dict(baseline(), mode="binding_control")),
+        ("C11", "各角色与正确基线配对且无助手腔", _voice_scenario(baseline(), "voice_control")),
+        ("C12", "长上下文臂与 family 配对一致", _long_scenario(baseline(), "long_control")),
+    ):
+        out = run_scenario(scn)
+        bad = out["exit_code"] != 0 or any(out["detected"].values())
+        controls.append({"control_id": cid, "description": description, "verdict": "FAIL" if bad else "PASS",
+                         "false_positive": bad, "reasons": [out["note"]] if bad else []})
     killed = [r for r in rows if r["expect"] == "killed"]
     survivors = [r["mutant_id"] for r in rows if not r["ok"]]
     fps = [c["control_id"] for c in controls if c["false_positive"]]
