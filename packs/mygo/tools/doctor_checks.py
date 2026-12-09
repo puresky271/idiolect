@@ -192,9 +192,9 @@ README_CAT_MSG = "你今天又想去哪找猫"           # 四层表注明的找
 
 # comfort 表的角色名拼写（三语各异）→ CHARKEY 的罗马字 key
 README_CHAR_NAMES = {
-    "README.md": {"爱音": "anon", "灯": "tomori", "立希": "taki", "素世": "soyo", "乐奈": "rana"},
-    "README.en.md": {"Anon": "anon", "Tomori": "tomori", "Taki": "taki", "Soyo": "soyo", "Rana": "rana"},
-    "README.ja.md": {"愛音": "anon", "燈": "tomori", "立希": "taki", "そよ": "soyo", "楽奈": "rana"},
+    "packs/mygo/README.zh-CN.md": {"爱音": "anon", "灯": "tomori", "立希": "taki", "素世": "soyo", "乐奈": "rana"},
+    "packs/mygo/README.md": {"Anon": "anon", "Tomori": "tomori", "Taki": "taki", "Soyo": "soyo", "Rana": "rana"},
+    "packs/mygo/README.ja.md": {"愛音": "anon", "燈": "tomori", "立希": "taki", "そよ": "soyo", "楽奈": "rana"},
 }
 
 

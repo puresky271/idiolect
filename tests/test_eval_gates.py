@@ -496,12 +496,20 @@ class ReadmeMetricNamingTests(unittest.TestCase):
     （docs/04 第 8 节已把那条列为常见误读，落地页与文档不得打架）。
     smoke 的 README 对账只管字数表，指标命名由这里守。"""
 
-    READMES = {"README.md": "对照", "README.en.md": "control", "README.ja.md": "対照"}
-    LIKENESS = {"README.md": "像不像", "README.en.md": "closest", "README.ja.md": "似ている"}
+    READMES = {
+        "packs/mygo/README.zh-CN.md": "对照",
+        "packs/mygo/README.md": "control",
+        "packs/mygo/README.ja.md": "対照",
+    }
+    LIKENESS = {
+        "packs/mygo/README.zh-CN.md": "像不像",
+        "packs/mygo/README.md": "closest",
+        "packs/mygo/README.ja.md": "似ている",
+    }
     HISTORICAL = {
-        "README.md": "## 📊 历史探针批次（仅作定性示例）",
-        "README.en.md": "## 📊 Historical probe batch (qualitative example only)",
-        "README.ja.md": "## 📊 過去の probe バッチ（定性的な例のみ）",
+        "packs/mygo/README.zh-CN.md": "## 📊 历史探针批次（仅作定性示例）",
+        "packs/mygo/README.md": "## 📊 Historical probe batch (qualitative example only)",
+        "packs/mygo/README.ja.md": "## 📊 過去の probe バッチ（定性的な例のみ）",
     }
 
     def test_headline_metric_is_composite(self):
@@ -537,7 +545,7 @@ class ReadmeNumericParityTests(unittest.TestCase):
     all zero/全为 0）。口径：全部数字 token 的**多重集合**逐语言相等
     （含徽章与表格），多一个少一个都立刻红。"""
 
-    READMES = ("README.md", "README.en.md", "README.ja.md")
+    READMES = ("README.md", "README.zh-CN.md")
 
     def test_numeric_tokens_identical_across_languages(self):
         import re

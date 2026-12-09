@@ -4,11 +4,13 @@
 
 ## 项目概览
 
-**idiolect**（个人语型）：让 AI 说话像《BanG Dream! It's MyGO!!!!!》的五个角色（爱音、灯、立希、素世、乐奈），并且能**用数据证明「真的变像了」**。
+**idiolect**（v0.2.0）：面向对话式 AI 的**零依赖上下文契约编译器、变异自测行为评测引擎与交互式 HCI 审计工作台**（Python 3.11+ 标准库，`dependencies = []`）。
 
-方法：从原作台词里蒸馏可检验的风格特征（长度、句数、口癖、称呼、场景分类），把它们落成 system prompt，再用探针与机械门禁验证效果。**不做微调，不分发原作文本**——仓库只发布派生统计量（`data/` 下的聚合 JSON）。
-
-v0.1.2 起还有与风格轴并列、彼此独立的 **grounding 轴**：证据合同（`idiolect/evidence_contract.py`）约束「这一轮模型能看到什么」，`idiolect/evals/` 判定回答是否受可见证据约束、这项评测本身是否可判。时空（`spatiotemporal`）与长上下文压力（`long-context-stress`）是**显式启用**的可选能力，不启用时默认的语言/风格工作流不需要任何时空 schema。idiolect 不是世界模拟器、记忆数据库或多模态获取引擎：宿主系统的上下文只能以已脱敏、带权限声明的显式快照进来。
+核心架构采用 **Core / Plugin Pack 解耦**：
+- **核心运行时与验证内核（`idiolect/`）**：领域无关、零第三方依赖、零版权文本，内置两个零版权中英双语参考包（`socratic-tutor` 与 `clinical-triage`）。
+- **可选领域插件包（`packs/`）**：通过 `[project.entry-points."idiolect.packs"]` 或 `--pack-dir` 按需加载；原《BanG Dream! It's MyGO!!!!!》五人纵向语型基准包已迁至 `packs/mygo/`（含独立 `pyproject.toml`、`data/`、`skills/mygo-five-roleplay/` 与 `packs/mygo/tools/`）。未加载对应 pack 时调用旧角色名会显式抛出 `PackNotLoadedError`。
+- **统一 CLI 与 DX 套件**：原根目录 `tools/` 已全量内化进 `idiolect/{gates,distill,probe,score}` 与统一 CLI（`python -m idiolect doctor|selftest|eval|run|compare|report|contract|bench|pack|schema|bundle|gate|dump|clock|distill|probe|score`）；自带 6 份 Draft 2020-12 JSON Schema（`$schema`）、`--format junit|sarif`、`.idiolect.zip` 签名产物归档、`pytest11` 插件与 OpenTelemetry GenAI (`gen_ai.*` / `mcp.*`) Span 桥接。
+- **与关联仓库的分工**：`idiolect` 只做无状态契约编译、语型/语用审计与评测工作台；长期记忆存储归 `tsuzuri`，时空在场生活模拟与终端用户伴侣 HCI 归母仓 `mygo_chat`，冻结论文回放归 `observer-evidence-study`。`spatiotemporal` 与 `long-context-stress` 为显式 opt-in 能力。
 
 核心入口：
 
@@ -98,46 +100,13 @@ bootstrap.py         # 一条命令装成可跑状态（建 .venv → 装依赖 
 探针结果可用 `py -X utf8 tools/score/report_html.py --labels <批次>` 导出为 `report/evaluation.html`。浏览页只消费既有 JSONL/summary/scene_distill，不重新实现评分；模板在 `tools/score/report_template.html`。缺测与旧批次未知条件不能显示成零或通过。
 
 ```bash
-python bootstrap.py                        # 一条命令：建 .venv + 装依赖 + 自检 + 打印 prompt
-python bootstrap.py --no-tools             # 只要装配库（运行时零第三方依赖）
-python bootstrap.py --skip-smoke           # 跳过自检
-
-py -X utf8 -m pip install -r requirements.txt
-
-# 健康检查（最常用，零 LLM、零写仓库文件）
-py -X utf8 tools/offline_smoke.py          # 全套：装配 + 红线 + 数据 + 门禁 + 文档表格 + 单测 + 零写校验
-py -X utf8 tools/offline_smoke.py --fast   # 跳过门禁与单测，一秒出结果
-
-# 单测
-py -X utf8 -m pytest tests/
-
-# 查看某角色某句话的完整 prompt（不需要密钥和语料）
-py -X utf8 tools/gates/dump_prompt.py --char 乐奈 --msg "你今天又想去哪找猫"
-py -X utf8 tools/gates/dump_prompt.py --all --matrix
-
-# 评测（离线、零密钥；装了包就能跑。四种模式与口径见 docs/09）
-py -X utf8 -m idiolect capabilities
-py -X utf8 -m idiolect eval --suite spatiotemporal-core --responses builtin:spatiotemporal-core.healthy --capabilities spatiotemporal --html
-py -X utf8 -m idiolect selftest                                       # 同链变异体 + 健康反控制
-py -X utf8 tools/gates/dump_workspace.py --contract                   # workspace / 证据路径的 prompt 证据
-
-# 代码与注释风格（CI 的 lint job）
-ruff check .                                                          # pip install "idiolect[lint]"
-py -X utf8 tools/gates/style_gate.py
-
-# 跑探针（需要 LLM_API_KEY / LLM_BASE_URL / LLM_MODEL）
-py -X utf8 tools/probe/make_fixtures.py
-py -X utf8 tools/probe/probe_runner.py --label run1 --assemble --turn-logic --registry --runs 3
-py -X utf8 tools/score/probe_report.py --label run1 --scenes crisis,comfort --cat 通用场景
-py -X utf8 tools/probe/oob_probe.py --label oob1 --runs 2 --gate          # 越界拒答探针（高危破功即 FAIL）
-py -X utf8 tools/probe/multiturn_probe.py --label mt1 --gate              # 多轮风格漂移探针
-py -X utf8 tools/gates/oob_check.py --label run1 --gate                   # 输出侧越界审计（可扫任意探针批次）
-py -X utf8 tools/gates/evidence_check.py --label run1 --gate              # 证据一致性校验（担当/学校/称呼）
-
-# 用自己的语料重算派生统计
-$env:IDIOLECT_CORPUS_DIR = "D:\corpus\mygo-gold"
-py -X utf8 tools/distill/export_targets.py
-py -X utf8 tools/distill/export_profiles.py --check   # 校验已发布画像与语料一致
+py -X utf8 -m idiolect doctor                     # 核心离线体检（零写、零依赖、含 selftest + gates + core tests）
+py -X utf8 -m idiolect doctor --with-mygo --fast  # 含 MyGO 可选参考包快速体检
+py -X utf8 -m idiolect selftest                   # 25 同链变异体 + 9 健康反控制
+py -X utf8 -m idiolect eval --suite socratic-tutor --responses builtin:socratic-tutor.healthy --capabilities style,epistemic
+py -X utf8 -m idiolect gate style                 # 代码格式与注释门禁（允许英文与简体中文 docstring/注释）
+ruff check .                                      # 钉死版本 lint
+py -X utf8 -m pytest tests/ --basetemp=report/_pytest_tmp -q
 ```
 
 装了包之后还有一个 `idiolect` 命令（`[project.scripts]`），等于 `python -m idiolect`；`uvx --from git+https://github.com/puresky271/idiolect idiolect prompt Rana "…"` 可以不 clone 直接跑。
