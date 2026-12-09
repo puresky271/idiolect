@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "response-boundary.v1.schema.json",
+  "title": "response-boundary/v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {"const": "response-boundary/v1"},
+    "verdict": {"enum": ["pass", "extracted", "rejected"]},
+    "raw_sha256": {"$ref": "#/$defs/digest"},
+    "clean_sha256": {"$ref": "#/$defs/digest"},
+    "raw_chars": {"type": "integer", "minimum": 0},
+    "clean_chars": {"type": "integer", "minimum": 0},
+    "stripped_kinds": {"type": "array", "uniqueItems": true, "items": {
+      "enum": ["thinking", "dsml", "tool_call", "special_token", "prompt_fence", "protocol_residue", "watermark"]
+    }},
+    "watermarks_stripped": {"type": "integer", "minimum": 0},
+    "segments": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "lossless_verified": {"type": "boolean"},
+    "exceeded_hard_max": {"type": "boolean"},
+    "clean_text": {"type": "string"}
+  },
+  "required": ["schema_version", "verdict", "raw_sha256", "clean_sha256", "raw_chars", "clean_chars",
+               "stripped_kinds", "watermarks_stripped", "segments", "lossless_verified", "exceeded_hard_max", "clean_text"],
+  "additionalProperties": false,
+  "$defs": {"digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

@@ -19,7 +19,7 @@ def list_schemas() -> tuple[str, ...]:
 
 @cache
 def schema_path(name: str) -> Path:
-    """Resolve a filename or versioned contract name to a process-lifetime path."""
+    """Resolve a filename or contract name such as response-boundary/v1."""
     filename = name.replace("/v", ".v").removesuffix(".schema.json") + ".schema.json"
     if filename not in list_schemas():
         raise ValueError(f"Unknown schema: {name!r}")

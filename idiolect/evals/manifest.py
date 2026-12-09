@@ -81,7 +81,7 @@ def evals_source_sha256() -> str:
     for path in sorted(root.glob("*.py")):
         digest.update(path.name.encode("utf-8"))
         digest.update(_file_sha256(path).encode("ascii"))
-    for extra in ("_textnorm.py", "evidence_contract.py"):
+    for extra in ("_textnorm.py", "evidence_contract.py", "pragmatics.py"):
         path = root.parent / extra
         digest.update(extra.encode("utf-8"))
         digest.update(_file_sha256(path).encode("ascii"))

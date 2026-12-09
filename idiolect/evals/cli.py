@@ -80,6 +80,20 @@ def _validate_any(raw: Any) -> tuple[str, Any]:
 
 def cmd_contract(args: argparse.Namespace) -> int:
     """校验合同文件（自动识别 schema），或把显式快照投影成证据上下文。"""
+    if args.action == "boundary":
+        from ..response_boundary import enforce_response_boundary
+
+        if args.more_files:
+            raise ValueError("Boundary extraction requires one file or quoted reply")
+        path = Path(args.file)
+        try:
+            is_file = path.is_file()
+        except (ValueError, OSError):
+            is_file = False
+        raw = path.read_bytes().decode("utf-8") if is_file else args.file
+        report = enforce_response_boundary(raw)
+        _print_json(report)
+        return int(report["verdict"] == "rejected")
     if args.action == "project" and args.more_files:
         raise ValueError("Projection requires exactly one snapshot")
     return max(_contract_file(args, file) for file in [args.file, *args.more_files])
@@ -460,7 +474,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--json", action="store_true")
 
     p = sub.add_parser("contract", help="校验合同文件，或把显式快照投影成证据上下文")
-    p.add_argument("action", choices=("validate", "project"))
+    p.add_argument("action", choices=("validate", "project", "boundary"))
     p.add_argument("file", help="JSON 文件路径或内置名（如 builtin:snapshot.example）")
     p.add_argument("more_files", nargs="*", help="Additional contracts to validate")
     p.add_argument("--json", action="store_true")

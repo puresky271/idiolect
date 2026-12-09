@@ -11,7 +11,7 @@ from .evals.pipeline import evaluate_suite, load_response_set
 from .evals.suites import load_responses, load_suite
 from .evals.tasks import parse_suite
 from .evidence_contract import validate_evidence_context
-from .tone import detect
+from .pragmatics import detect
 from .workspace import ContextWorkspace
 
 
@@ -49,6 +49,6 @@ def assert_grounded(suite_or_name, responses, *, capabilities=None) -> None:
 
 def assert_no_assistant_ese(text, *, actor="") -> None:
     """Report each pragmatic rule and its matched text spans."""
-    hits = detect(text, char=actor)
+    hits = detect(text, actor=actor)
     if hits:
         raise AssertionError(json.dumps(hits, ensure_ascii=False))

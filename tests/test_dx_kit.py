@@ -22,7 +22,8 @@ from idiolect.schemas import list_schemas, load_schema, schema_path
 from idiolect.workspace import ContextWorkspace
 
 BENCHMARKS = Path(__file__).resolve().parents[1] / "idiolect" / "benchmarks"
-NAMES = {"evidence-context", "explicit-snapshot", "benchmark-suite", "pack", "long-context-plan", "labels"}
+NAMES = {"evidence-context", "explicit-snapshot", "benchmark-suite", "pack", "long-context-plan", "labels",
+         "response-boundary"}
 NOW = "2026-12-09T00:00:00Z"
 
 

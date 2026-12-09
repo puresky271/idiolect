@@ -5,12 +5,12 @@ import re
 from typing import Mapping, Protocol
 
 from ..packs import resolve_actor
-from ..tone import detect
+from ..pragmatics import detect
 from .tasks import GroundingTask
 from .verdict import Check, na
 
 SCORER = "idiolect.style_axis"
-SCORER_VERSION = "2.0"
+SCORER_VERSION = "2.1"
 _CHECKS = ("style.length_cap", "style.sentence_cap", "style.leak", "style.register")
 _THINK = re.compile(r"<\s*/?\s*(?:think|thinking|analysis|reasoning)\b", re.I)
 _SENTENCE = re.compile(r"[。！？!?]+|(?<!\d)\.+|\.+(?!\d)|\n+")

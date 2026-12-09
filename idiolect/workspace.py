@@ -23,7 +23,7 @@ from __future__ import annotations
 import re
 import warnings
 from dataclasses import dataclass
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, Sequence
 
 from .packs import resolve_actor
 
@@ -311,6 +311,10 @@ class FactRecord:
     kind: str = "fact"
     channel: str = "turn_fact"
     created_at_ms: int = 0
+    canonical_key: str = ""
+    id: str = ""
+    pinned: bool = False
+    fatigue_exempt: bool = False
 
 
 def topic_tokens(value: str) -> set[str]:
@@ -379,6 +383,26 @@ def _norm_text(value: str) -> str:
     return re.sub(r"\W+", "", str(value or "").lower())
 
 
+def _canonical_priority(row: dict) -> tuple:
+    return row.get("kind") == "correction", int(row.get("recency_ts", row.get("created_at_ms")) or 0), row["score"]
+
+
+def _fatigue(row: dict, ledger: Mapping, shadow: Mapping) -> float:
+    if (row.get("pinned") or row.get("fatigue_exempt") or row.get("kind") == "correction"
+            or row.get("channel") in {"schedule_recall", "gossip"}):
+        return 1.0
+    identity = row["_id"]
+    usage = ledger.get(identity, {})
+    feedback = shadow.get(identity, {})
+    seen = int(usage.get("seen", usage.get("count", 0)))
+    consumed = max(int(usage.get("consumed", 0)), int(feedback.get("consumed", feedback.get("consumed_count", 0))))
+    if seen < 3 or consumed:
+        return 1.0
+    if seen >= 5 and row["_overlap"] < 3.0:
+        return 0.0
+    return 0.65 ** min(seen - 2, 6)
+
+
 def select_facts(
     query: str,
     records: list[FactRecord] | list[dict],
@@ -386,20 +410,23 @@ def select_facts(
     channel_bonus: Mapping[str, float] | None = None,
     max_records: int = 10,
     max_chars: int = 3200,
+    injection_ledger: Mapping[str, Mapping] | None = None,
+    consumption_shadow: Mapping[str, Mapping] | None = None,
+    topic_reopen: bool = False,
+    explicit_recall: bool = False,
+    fatigue_enabled: bool = True,
+    trace: dict | None = None,
 ) -> list[dict]:
-    """从候选事实里选出这一轮该注入的若干条。
+    """Rank factual candidates under count and character budgets.
 
-    流程：逐条打分（重叠 + 新近度 + 渠道/类型加权）→ 零重叠淘汰、弱重叠去权
-    → 降序 → 近去重 → 条数预算 → 字符预算。返回 `[{"text", "kind", "channel",
-    "score"}, ...]`，可直接拼进 `fact_workspace` 层。
+    Ledger keys use the fact id, falling back to its canonical key or full text.
+    Resolve canonical winners before filtering, even if the winner cannot be injected.
+    The canonical duplicate count measures explicit keys. Trace reasons also identify
+    legacy normalized-text duplicates. Optional diagnostics never enter selected facts.
     """
     rows: list[dict] = []
     for raw in records or []:
-        if isinstance(raw, FactRecord):
-            row = {"text": raw.text, "kind": raw.kind,
-                   "channel": raw.channel, "created_at_ms": raw.created_at_ms}
-        else:
-            row = dict(raw)
+        row = vars(raw).copy() if isinstance(raw, FactRecord) else dict(raw)
         row["text"] = str(row.get("text", "") or "").strip()
         if row["text"]:
             rows.append(row)
@@ -407,6 +434,7 @@ def select_facts(
     bonuses = {**_CHANNEL_BONUS, **(channel_bonus or {})}
     query_tokens = topic_tokens(str(query or ""))
     newest_ts = max((int(row.get("created_at_ms", 0) or 0) for row in rows), default=0)
+    winners = {}
     for row in rows:
         kind = str(row.get("kind", "") or "fact")
         channel = str(row.get("channel", "") or "turn_fact")
@@ -417,22 +445,45 @@ def select_facts(
             score += _KIND_BONUS.get(kind, 1.0) + bonuses.get(channel, 0.0)
         row["score"] = round(score, 3)
         row["_overlap"] = overlap
+        key = str(row.get("canonical_key") or "").strip()
+        row["canonical_key"] = key
+        row["_id"] = str(row.get("id") or key or row["text"])
+        row["_multiplier"] = 1.0
+        if len(key) >= 3 and (key not in winners or _canonical_priority(row) > _canonical_priority(winners[key])):
+            winners[key] = row
 
-    ranked = sorted(
-        (row for row in rows if row["_overlap"] > 0.0),
-        key=lambda row: row["score"], reverse=True)
+    decay = fatigue_enabled and injection_ledger is not None and not (topic_reopen or explicit_recall)
+    ranked = []
+    canonical_duplicates = 0
+    for row in rows:
+        if winners.get(row["canonical_key"], row) is not row:
+            row["_status"] = "canonical_dedup"
+            canonical_duplicates += 1
+        elif row["_overlap"] <= 0:
+            row["_status"] = "below_threshold"
+        else:
+            if decay:
+                row["_multiplier"] = _fatigue(row, injection_ledger, consumption_shadow or {})
+                row["score"] = round(row["score"] * row["_multiplier"], 3)
+            if row["_multiplier"] == 0:
+                row["_status"] = "fatigue_cooled"
+            else:
+                ranked.append(row)
+    ranked.sort(key=lambda row: row["score"], reverse=True)
 
     selected: list[dict] = []
     seen: set[str] = set()
     total_chars = 0
     for row in ranked:
         norm = _norm_text(row["text"])
-        if not norm or norm in seen:
+        if norm in seen:
+            row["_status"] = "canonical_dedup"
+            row["_reason"] = "normalized_text"
             continue
-        if len(selected) >= max_records:
-            break
-        if total_chars + len(row["text"]) > max_chars:
+        if len(selected) >= max_records or total_chars + len(row["text"]) > max_chars:
+            row["_status"] = "budget_dropped"
             continue
+        row["_status"] = "selected"
         seen.add(norm)
         total_chars += len(row["text"])
         selected.append({
@@ -440,7 +491,50 @@ def select_facts(
             "channel": str(row.get("channel", "") or "turn_fact"),
             "score": row["score"],
         })
+    if trace is not None:
+        facts = [{"id": r["_id"], "status": r["_status"], "score": r["score"],
+                  "fatigue_multiplier": r["_multiplier"], "canonical_key": r["canonical_key"],
+                  **({"reason": r["_reason"]} if r.get("_reason") else {})} for r in rows]
+        trace.update(candidate_count=len(rows), selected_count=len(selected),
+                     canonical_duplicate_count=canonical_duplicates,
+                     fatigue_decayed_count=sum(0 < r["_multiplier"] < 1 for r in rows),
+                     fatigue_cooled_count=sum(r["_status"] == "fatigue_cooled" for r in rows),
+                     budget_dropped_count=sum(r["_status"] == "budget_dropped" for r in rows), facts=facts)
     return selected
+
+
+def compute_dynamic_window_budget(
+    history: Sequence[Mapping], *, base_messages: int = 14, base_chars: int = 6000,
+    min_messages: int = 6, max_messages: int = 36, min_chars: int = 2000, max_chars: int = 9000,
+    prev_factor: float = 1.0, short_ack: bool = False, high_density: bool = False, topic_shift: bool = False,
+    enabled: bool = True,
+) -> dict:
+    """Scale both history budgets immediately on rising load and gradually on falling load."""
+    sizes = [len(text) for row in history if (text := str(row.get("content") or "").strip())]
+    avg = sum(sizes) / len(sizes) if sizes else 0.0
+    if not enabled:
+        return {"enabled": False, "factor": 1.0, "max_messages": base_messages, "max_chars": base_chars,
+                "avg_chars": avg, "reason": "disabled"}
+    raw = 1.0
+    reasons = []
+    if len(sizes) >= 6 and avg <= 90:
+        raw = min(2.8, max(1.0, 108.0 / max(24.0, avg)))
+        reasons.append("short_bubbles")
+    if high_density:
+        raw += 0.35
+        reasons.append("high_density")
+    if topic_shift:
+        raw -= 0.25
+        reasons.append("topic_shift")
+    factor = max(raw, prev_factor - 0.20)
+    if short_ack:
+        factor = prev_factor
+        reasons.append("short_ack")
+    elif factor > raw:
+        reasons.append("slow_decay")
+    return {"enabled": True, "factor": factor, "avg_chars": avg, "reason": ",".join(reasons) or "base",
+            "max_messages": min(max_messages, max(min_messages, round(base_messages * factor))),
+            "max_chars": min(max_chars, max(min_chars, round(base_chars * factor)))}
 
 
 __all__ = [
@@ -448,5 +542,5 @@ __all__ = [
     "TemporalEvidenceContext", "KnowledgeProjection",
     "coerce_temporal_evidence_context", "FactRecord",
     "build_workspace_messages", "overlap_score", "recency_score",
-    "select_facts", "topic_tokens",
+    "select_facts", "topic_tokens", "compute_dynamic_window_budget",
 ]
