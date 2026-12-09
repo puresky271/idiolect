@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from importlib import import_module
 import os
 import sys
 
@@ -101,6 +102,24 @@ def _main(argv: list[str] | None = None) -> int:
         load_pack_dir(path)
     parser.add_argument("--pack-dir", metavar="PATH", help="Load a domain pack (repeatable)")
     sub = parser.add_subparsers(dest="cmd")
+
+    commands = {
+        "doctor": "gates.doctor",
+        "clock": "clock",
+        "gate": {"style": "style_gate", "meta": "meta_gate", "oob": "oob_check",
+                 "evidence": "evidence_check", "accept": "accept_check"},
+        "dump": {"prompt": "dump", "workspace": "dump_workspace"},
+    }
+    for command, target in commands.items():
+        group = sub.add_parser(command)
+        if isinstance(target, dict):
+            actions = group.add_subparsers(dest="action", required=True)
+            for action, module in target.items():
+                actions.add_parser(action)
+                if argv[:2] == [command, action]:
+                    return import_module(f".gates.{module}", __package__).main(argv[2:])
+        elif argv[:1] == [command]:
+            return import_module(f".{target}", __package__).main(argv[1:])
 
     p_pack = sub.add_parser("pack", help="List, inspect or validate domain packs")
     actions = p_pack.add_subparsers(dest="action", required=True)

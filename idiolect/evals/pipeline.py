@@ -507,16 +507,12 @@ def evaluate_suite(suite: Suite, responses: ResponseSet | None, *, capabilities=
     }
 
 
-DEFAULT_EVAL_NOW = "2026-09-12T15:00:00+09:00"
+from ..clock import DEFAULT_EVAL_NOW, mock_now
 
 
 def eval_now():
-    """评测时钟：`IDIOLECT_MOCK_NOW` 优先，否则固定在与 tools/mock_clock 相同的默认时刻。"""
-    import os
-
-    from ..evidence_contract import _parse_time
-
-    return _parse_time(os.environ.get("IDIOLECT_MOCK_NOW", "").strip() or DEFAULT_EVAL_NOW)
+    """Return the active evaluation timestamp from the single clock SSOT."""
+    return mock_now()
 
 __all__ = ["DEFAULT_EVAL_NOW", "EXIT", "eval_now", "LABELS_SCHEMA", "RESPONSE_SCHEMA", "RESULTS_SCHEMA",
            "Components", "ResponseSet", "aggregate", "apply_labels", "assemble_task",
