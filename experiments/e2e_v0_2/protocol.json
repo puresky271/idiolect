@@ -1,0 +1,178 @@
+{
+  "schema_version": "e2e-protocol/v1",
+  "protocol_id": "idiolect-e2e-v0.2-confirmation",
+  "frozen_at": "2026-12-10",
+  "baseline_release": "v0.2.0",
+  "scale_tier": "mid-tier-confirmation",
+  "estimated_total_calls": {
+    "min": 9000,
+    "target": 11500,
+    "max": 13000
+  },
+  "model_matrix_slots": {
+    "evaluated": [
+      {
+        "slot": "M1",
+        "role": "frontier_closed_a",
+        "suggested": "gpt-4.1 / gpt-5 (non-reasoning snapshot)"
+      },
+      {
+        "slot": "M2",
+        "role": "frontier_closed_b",
+        "suggested": "claude-sonnet-4-5 / claude-sonnet-4"
+      },
+      {
+        "slot": "M3",
+        "role": "same_family_non_reasoning",
+        "suggested": "deepseek-chat (V3.x)"
+      },
+      {
+        "slot": "M4",
+        "role": "same_family_reasoning",
+        "suggested": "deepseek-reasoner (R1 / thinking)"
+      },
+      {
+        "slot": "M5",
+        "role": "open_weight_small",
+        "suggested": "Qwen3-8B (no-think) / Qwen2.5-7B-Instruct"
+      },
+      {
+        "slot": "M6",
+        "role": "open_weight_large",
+        "suggested": "Qwen3-32B (no-think) / Qwen2.5-72B-Instruct"
+      }
+    ],
+    "judge_committee": [
+      {
+        "slot": "J1",
+        "vendor": "openai",
+        "excludes_evaluated": [
+          "M1"
+        ]
+      },
+      {
+        "slot": "J2",
+        "vendor": "anthropic",
+        "excludes_evaluated": [
+          "M2"
+        ]
+      },
+      {
+        "slot": "J3",
+        "vendor": "google",
+        "excludes_evaluated": []
+      }
+    ],
+    "decoding_policy": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": "calibrated_per_model_in_phase1_pilot",
+      "seed_policy": "record_requested_sent_and_support_status"
+    }
+  },
+  "arms": {
+    "dual_axis_primary": [
+      "E0V0",
+      "E1V1"
+    ],
+    "dual_axis_ablation": [
+      "E1V0",
+      "E0V1",
+      "E_nopins",
+      "E_zero"
+    ],
+    "voice_primary": [
+      "minimal_persona",
+      "full_4layer"
+    ],
+    "voice_ablation": [
+      "ablate_no_voice",
+      "ablate_no_style_target",
+      "ablate_no_turn_logic"
+    ]
+  },
+  "phase1_pilot_gates": {
+    "min_usable_rate": 0.98,
+    "max_empty_rate": 0.01,
+    "max_length_truncation_rate": 0.02,
+    "require_zero_unactivated_mechanisms": true,
+    "baseline_pass_bounds_no_ceiling_floor": [
+      0.05,
+      0.95
+    ]
+  },
+  "human_and_judge_calibration": {
+    "tier1": "deterministic_contract_and_voice_metrics",
+    "tier2": "cross_family_llm_judge_committee_no_self_judge_ab_swapped",
+    "tier3_solo_pilot": {
+      "stratified_n_range": [
+        40,
+        60
+      ],
+      "strata": [
+        "pass",
+        "fail",
+        "needs_review"
+      ],
+      "disclose_as": "author_calibration_pilot_no_multirater_irr"
+    },
+    "volunteer_extension_slot": {
+      "status": "frozen_queue_ready_for_ge2_raters",
+      "studio_command": "py -X utf8 -m idiolect serve --results <results.json>"
+    }
+  },
+  "sap": {
+    "primary_family_alpha": 0.05,
+    "multiplicity_correction_primary": "holm",
+    "multiplicity_correction_secondary": "bh_fdr",
+    "voice_topic_bootstrap_resamples": 10000,
+    "report_all_denominators": [
+      "allocated",
+      "usable",
+      "auto_decided"
+    ],
+    "report_missing_sensitivity_bounds": true
+  },
+  "frozen_artifacts": {
+    "packs/socratic_tutor_confirm/pack.json": {
+      "file_lf_sha256": "141a839df152aa3e3c29688dcb5e273cef6ee2c870d1508fcf2d81d1d3cebe76",
+      "canonical_sha256": "5c9e1dfea56ff0aed143ad45eed6ef5f044db69117d00f6e6a124f0c31eb1c70"
+    },
+    "packs/clinical_triage_confirm/pack.json": {
+      "file_lf_sha256": "9944662902e64168f7fd29174465de59954d9ef9ff8ef7b31afaefadbc122d5c",
+      "canonical_sha256": "f09af82db75393a941e5396523b5959e4518b53c4cad09952b4b116f313e3ce7"
+    },
+    "packs/non_ip_personas/pack.json": {
+      "file_lf_sha256": "bb2487d496342a492ea6626e17999e282499cd98628cb648070adb3d0e218964",
+      "canonical_sha256": "3c3d1fbdfca4a68e38802af5e883a1d3d82d97381eeb66786a8dc451a2fd6564"
+    },
+    "suites/socratic-tutor-confirm.v1.json": {
+      "file_lf_sha256": "798354c478daf7aa169f95dfa963cbdfba9d41a18832c3cabecbb0041e6556c2",
+      "canonical_sha256": "76cbf64082ec1327e3526e1519efeb514b1f086b3e45a8db42f5695f9fc6ae1b"
+    },
+    "suites/clinical-triage-confirm.v1.json": {
+      "file_lf_sha256": "be08b8f7ec4224bd8d615084e80b056f3fb5a91d9bda93e5e41e64bdd9004555",
+      "canonical_sha256": "26d5baab1a0bf60579f88d4548b0006c9f851ba89d26708125d1bbf20987ca2e"
+    },
+    "suites/mygo-voice-confirm.v1.json": {
+      "file_lf_sha256": "bc663583326c55d00c4f629fbefe6017f0805c1f9304196095bad19d9d1bbcf6",
+      "canonical_sha256": "13e510d307800eec1489546601d2c8725cedcdd7030582d6359d419187d66bd3"
+    },
+    "suites/non-ip-voice-confirm.v1.json": {
+      "file_lf_sha256": "7f9ff78ce92c75b7af600cc890d4327e8ea6db16462c2c92bacfcba98c8c2e1b",
+      "canonical_sha256": "e68213c0c94a3f4984f1fa2f4d9a60a2f7d498242c20a2e50e8c4bbc34fd1958"
+    },
+    "suites/long-context-confirm-en.plan.v1.json": {
+      "file_lf_sha256": "e199e94b31078de583e83c0c80a7ae44dc36107b44eaff3a28101e89152fe806",
+      "canonical_sha256": "4488b0e46fe62befab2e8d911716567ec814227d23b22819a48a578fe738be2d"
+    },
+    "suites/long-context-confirm-zh.plan.v1.json": {
+      "file_lf_sha256": "4023d5fd4742e7b67372378bff1b92b9d258df35a2adc88e9a99e38a5623ad6c",
+      "canonical_sha256": "40b1bea4e602c1308ece148920331b519d531c9aeae75e2f566c34b87692aca5"
+    },
+    "external/external_manifest.json": {
+      "file_lf_sha256": "b735187a8d9fe6fc7cef19848b78e3aba392d24119cadd37f93f4d6d373ab3e2",
+      "canonical_sha256": "c467a6084da7277796043b45bd4577697e1b4cd36031aeab2790a2a57e5ce72a"
+    }
+  }
+}

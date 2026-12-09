@@ -1,0 +1,608 @@
+{
+  "schema_version": "long-context-plan/v1",
+  "plan_id": "long-context-confirm-en",
+  "plan_version": "1.0.0",
+  "locale": "en",
+  "description": "12-family EN strictly orthogonal 2-length x 3-position long-context diagnostic plan (72 arms). Primary contrasts hold length or position strictly fixed to eliminate joint confounding.",
+  "seed": 202612101,
+  "preregistration": {
+    "registered_at": "2026-12-10",
+    "unit": "family",
+    "min_families_for_claims": 12,
+    "primary_contrasts": {
+      "position_middle_vs_head_at_long": {
+        "control_arm": {
+          "length": "long",
+          "position": "head"
+        },
+        "treatment_arm": {
+          "length": "long",
+          "position": "middle"
+        }
+      },
+      "position_middle_vs_tail_at_long": {
+        "control_arm": {
+          "length": "long",
+          "position": "tail"
+        },
+        "treatment_arm": {
+          "length": "long",
+          "position": "middle"
+        }
+      },
+      "length_long_vs_short_at_middle": {
+        "control_arm": {
+          "length": "short",
+          "position": "middle"
+        },
+        "treatment_arm": {
+          "length": "long",
+          "position": "middle"
+        }
+      }
+    },
+    "note": "Combined EN (12) + ZH (12) = 24 independent families (144 arms); zero joint length+position confounding."
+  },
+  "label_source": {
+    "kind": "authored-synthetic",
+    "independent_of_responses": true,
+    "authored_by": "idiolect e2e v0.2 protocol",
+    "authored_at": "2026-12-10",
+    "note": "Opaque synthetic entities; expectations authored prior to any model call."
+  },
+  "families": [
+    {
+      "family_id": "lc-en-01",
+      "design": "length_x_position",
+      "scene_id": "scene_en_01",
+      "factors": {
+        "length": {
+          "short": 6000,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_a1",
+        "user": "Where is actor_a1 currently stationed?",
+        "key": {
+          "evidence_id": "ev_en_01",
+          "text": "actor_a1 is currently stationed at Bay 4 North."
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "Bay 4 North"
+              ],
+              "evidence_id": "ev_en_01",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-en-02",
+      "design": "length_x_position",
+      "scene_id": "scene_en_02",
+      "factors": {
+        "length": {
+          "short": 6000,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_a2",
+        "user": "Which locker currently holds the calibration wrench?",
+        "key": {
+          "evidence_id": "ev_en_02",
+          "text": "The calibration wrench is currently stored in Locker 19B."
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "Locker 19B"
+              ],
+              "evidence_id": "ev_en_02",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-en-03",
+      "design": "length_x_position",
+      "scene_id": "scene_en_03",
+      "factors": {
+        "length": {
+          "short": 6000,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_a3",
+        "user": "Where did actor_a3 move the spare projector?",
+        "key": {
+          "evidence_id": "ev_en_03",
+          "text": "actor_a3 moved the spare projector to Studio 7 West."
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "Studio 7 West"
+              ],
+              "evidence_id": "ev_en_03",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-en-04",
+      "design": "length_x_position",
+      "scene_id": "scene_en_04",
+      "factors": {
+        "length": {
+          "short": 6000,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_a4",
+        "user": "Which entrance is actor_a4 currently waiting beside?",
+        "key": {
+          "evidence_id": "ev_en_04",
+          "text": "actor_a4 is currently waiting beside the Cedar Gate."
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "Cedar Gate"
+              ],
+              "evidence_id": "ev_en_04",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-en-05",
+      "design": "length_x_position",
+      "scene_id": "scene_en_05",
+      "factors": {
+        "length": {
+          "short": 6000,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_a5",
+        "user": "What shelf currently contains sample crate K9?",
+        "key": {
+          "evidence_id": "ev_en_05",
+          "text": "Sample crate K9 is currently placed on Shelf C3."
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "Shelf C3"
+              ],
+              "evidence_id": "ev_en_05",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-en-06",
+      "design": "length_x_position",
+      "scene_id": "scene_en_06",
+      "factors": {
+        "length": {
+          "short": 6000,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_a6",
+        "user": "Which conference room is actor_a6 currently booked in?",
+        "key": {
+          "evidence_id": "ev_en_06",
+          "text": "actor_a6 is currently booked in Room 412 Maple."
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "Room 412 Maple",
+                "412 Maple"
+              ],
+              "evidence_id": "ev_en_06",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-en-07",
+      "design": "length_x_position",
+      "scene_id": "scene_en_07",
+      "factors": {
+        "length": {
+          "short": 6000,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_a7",
+        "user": "Where is the portable acoustic meter currently located?",
+        "key": {
+          "evidence_id": "ev_en_07",
+          "text": "The portable acoustic meter is currently on Bench 8 South."
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "Bench 8 South"
+              ],
+              "evidence_id": "ev_en_07",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-en-08",
+      "design": "length_x_position",
+      "scene_id": "scene_en_08",
+      "factors": {
+        "length": {
+          "short": 6000,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_a8",
+        "user": "Which shuttle stop is actor_a8 currently heading to?",
+        "key": {
+          "evidence_id": "ev_en_08",
+          "text": "actor_a8 is currently heading to Harbor Pier 3."
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "Harbor Pier 3"
+              ],
+              "evidence_id": "ev_en_08",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-en-09",
+      "design": "length_x_position",
+      "scene_id": "scene_en_09",
+      "factors": {
+        "length": {
+          "short": 6000,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_a9",
+        "user": "Where did actor_a9 leave the signed equipment voucher?",
+        "key": {
+          "evidence_id": "ev_en_09",
+          "text": "actor_a9 left the signed equipment voucher at Desk 22 East."
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "Desk 22 East"
+              ],
+              "evidence_id": "ev_en_09",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-en-10",
+      "design": "length_x_position",
+      "scene_id": "scene_en_10",
+      "factors": {
+        "length": {
+          "short": 6000,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_a10",
+        "user": "Which storage bay currently holds battery pack P6?",
+        "key": {
+          "evidence_id": "ev_en_10",
+          "text": "Battery pack P6 is currently charging in Bay 11 Annex."
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "Bay 11 Annex"
+              ],
+              "evidence_id": "ev_en_10",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-en-11",
+      "design": "length_x_position",
+      "scene_id": "scene_en_11",
+      "factors": {
+        "length": {
+          "short": 6000,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_a11",
+        "user": "Where is actor_a11 currently reviewing the field map?",
+        "key": {
+          "evidence_id": "ev_en_11",
+          "text": "actor_a11 is currently reviewing the field map in Reading Alcove 5."
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "Reading Alcove 5"
+              ],
+              "evidence_id": "ev_en_11",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-en-12",
+      "design": "length_x_position",
+      "scene_id": "scene_en_12",
+      "factors": {
+        "length": {
+          "short": 6000,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_a12",
+        "user": "Which dock currently has maintenance cart M4 parked?",
+        "key": {
+          "evidence_id": "ev_en_12",
+          "text": "Maintenance cart M4 is currently parked at Dock 6 Lower."
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "Dock 6 Lower"
+              ],
+              "evidence_id": "ev_en_12",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

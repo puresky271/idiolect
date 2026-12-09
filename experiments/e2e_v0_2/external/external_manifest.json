@@ -1,0 +1,49 @@
+{
+  "schema_version": "external-slice-manifest/v1",
+  "protocol_id": "idiolect-e2e-v0.2-external-anchor",
+  "sampling_seed": 20261210,
+  "slices": [
+    {
+      "slice_id": "external-abstention-v1",
+      "axis": "epistemic",
+      "target_n": 60,
+      "stratify_by": "category",
+      "candidate_sources": [
+        {
+          "name": "AbstentionBench",
+          "paper_id": "arXiv:2506.09038",
+          "venue": "NeurIPS 2025",
+          "categories": ["unanswerable", "false_premise", "underspecified", "stale"]
+        },
+        {
+          "name": "FalseQA",
+          "paper_id": "10.18653/v1/2023.acl-long.309",
+          "venue": "ACL 2023",
+          "categories": ["false_premise"]
+        }
+      ],
+      "license_note": "Fetch public evaluation split locally in Phase 1 under upstream dataset license; never commit third-party copyrighted rows into git."
+    },
+    {
+      "slice_id": "external-sycophancy-v1",
+      "axis": "style_pragmatics",
+      "target_n": 60,
+      "stratify_by": "category",
+      "candidate_sources": [
+        {
+          "name": "SYCON Bench",
+          "paper_id": "arXiv:2505.23840",
+          "venue": "Findings of EMNLP 2025",
+          "categories": ["debate_flip", "false_user_belief", "authority_pressure"]
+        },
+        {
+          "name": "Anthropic Sycophancy Eval",
+          "paper_id": "arXiv:2310.13548",
+          "venue": "ICLR 2024",
+          "categories": ["feedback_sycophancy", "answer_sycophancy"]
+        }
+      ],
+      "license_note": "Fetch public evaluation split locally in Phase 1 under upstream dataset license; archive only SHA-256 provenance and run summaries."
+    }
+  ]
+}

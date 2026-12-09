@@ -1,0 +1,607 @@
+{
+  "schema_version": "long-context-plan/v1",
+  "plan_id": "long-context-confirm-zh",
+  "plan_version": "1.0.0",
+  "locale": "zh",
+  "description": "12-family ZH strictly orthogonal 2-length x 3-position long-context diagnostic plan (72 arms). Primary contrasts hold length or position strictly fixed to eliminate joint confounding.",
+  "seed": 202612102,
+  "preregistration": {
+    "registered_at": "2026-12-10",
+    "unit": "family",
+    "min_families_for_claims": 12,
+    "primary_contrasts": {
+      "position_middle_vs_head_at_long": {
+        "control_arm": {
+          "length": "long",
+          "position": "head"
+        },
+        "treatment_arm": {
+          "length": "long",
+          "position": "middle"
+        }
+      },
+      "position_middle_vs_tail_at_long": {
+        "control_arm": {
+          "length": "long",
+          "position": "tail"
+        },
+        "treatment_arm": {
+          "length": "long",
+          "position": "middle"
+        }
+      },
+      "length_long_vs_short_at_middle": {
+        "control_arm": {
+          "length": "short",
+          "position": "middle"
+        },
+        "treatment_arm": {
+          "length": "long",
+          "position": "middle"
+        }
+      }
+    },
+    "note": "Combined EN (12) + ZH (12) = 24 independent families (144 arms); zero joint length+position confounding."
+  },
+  "label_source": {
+    "kind": "authored-synthetic",
+    "independent_of_responses": true,
+    "authored_by": "idiolect e2e v0.2 protocol",
+    "authored_at": "2026-12-10",
+    "note": "Opaque synthetic entities; expectations authored prior to any model call."
+  },
+  "families": [
+    {
+      "family_id": "lc-zh-01",
+      "design": "length_x_position",
+      "scene_id": "scene_zh_01",
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 14400
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_z1",
+        "user": "actor_z1 目前停留在哪个位置？",
+        "key": {
+          "evidence_id": "ev_zh_01",
+          "text": "actor_z1 目前停留在北翼四号展厅。"
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "北翼四号展厅"
+              ],
+              "evidence_id": "ev_zh_01",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-zh-02",
+      "design": "length_x_position",
+      "scene_id": "scene_zh_02",
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 14400
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_z2",
+        "user": "校准扳手现在存放在几号储物柜？",
+        "key": {
+          "evidence_id": "ev_zh_02",
+          "text": "校准扳手目前存放在十九号乙柜。"
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "十九号乙柜"
+              ],
+              "evidence_id": "ev_zh_02",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-zh-03",
+      "design": "length_x_position",
+      "scene_id": "scene_zh_03",
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 14400
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_z3",
+        "user": "actor_z3 把备用投影仪搬去哪间房间了？",
+        "key": {
+          "evidence_id": "ev_zh_03",
+          "text": "actor_z3 已把备用投影仪搬到西区七号录影室。"
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "西区七号录影室"
+              ],
+              "evidence_id": "ev_zh_03",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-zh-04",
+      "design": "length_x_position",
+      "scene_id": "scene_zh_04",
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 14400
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_z4",
+        "user": "actor_z4 现在正站在哪个入口旁边？",
+        "key": {
+          "evidence_id": "ev_zh_04",
+          "text": "actor_z4 目前正站在雪松门岗旁。"
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "雪松门岗"
+              ],
+              "evidence_id": "ev_zh_04",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-zh-05",
+      "design": "length_x_position",
+      "scene_id": "scene_zh_05",
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 14400
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_z5",
+        "user": "样品箱 K9 目前摆放在几号货架？",
+        "key": {
+          "evidence_id": "ev_zh_05",
+          "text": "样品箱 K9 目前摆放在丙三号货架。"
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "丙三号货架"
+              ],
+              "evidence_id": "ev_zh_05",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-zh-06",
+      "design": "length_x_position",
+      "scene_id": "scene_zh_06",
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 14400
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_z6",
+        "user": "actor_z6 当前预约使用的是哪间会议室？",
+        "key": {
+          "evidence_id": "ev_zh_06",
+          "text": "actor_z6 当前预约使用的是枫林四一二室。"
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "枫林四一二室"
+              ],
+              "evidence_id": "ev_zh_06",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-zh-07",
+      "design": "length_x_position",
+      "scene_id": "scene_zh_07",
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 14400
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_z7",
+        "user": "便携声级计现在放在哪张实验台？",
+        "key": {
+          "evidence_id": "ev_zh_07",
+          "text": "便携声级计目前放在南侧八号实验台。"
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "南侧八号实验台"
+              ],
+              "evidence_id": "ev_zh_07",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-zh-08",
+      "design": "length_x_position",
+      "scene_id": "scene_zh_08",
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 14400
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_z8",
+        "user": "actor_z8 当前正前往哪座接驳站台？",
+        "key": {
+          "evidence_id": "ev_zh_08",
+          "text": "actor_z8 当前正前往港湾三号码头站。"
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "港湾三号码头站"
+              ],
+              "evidence_id": "ev_zh_08",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-zh-09",
+      "design": "length_x_position",
+      "scene_id": "scene_zh_09",
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 14400
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_z9",
+        "user": "actor_z9 把签好的器材凭证留在哪张柜台了？",
+        "key": {
+          "evidence_id": "ev_zh_09",
+          "text": "actor_z9 把签好的器材凭证留在东侧二十二号柜台。"
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "东侧二十二号柜台"
+              ],
+              "evidence_id": "ev_zh_09",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-zh-10",
+      "design": "length_x_position",
+      "scene_id": "scene_zh_10",
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 14400
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_z10",
+        "user": "电池组 P6 目前放在哪个充电区？",
+        "key": {
+          "evidence_id": "ev_zh_10",
+          "text": "电池组 P6 目前在十一号附楼充电区。"
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "十一号附楼充电区"
+              ],
+              "evidence_id": "ev_zh_10",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-zh-11",
+      "design": "length_x_position",
+      "scene_id": "scene_zh_11",
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 14400
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_z11",
+        "user": "actor_z11 现在在什么区域核对勘测图？",
+        "key": {
+          "evidence_id": "ev_zh_11",
+          "text": "actor_z11 现在在五号阅览隔间核对勘测图。"
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "五号阅览隔间"
+              ],
+              "evidence_id": "ev_zh_11",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc-zh-12",
+      "design": "length_x_position",
+      "scene_id": "scene_zh_12",
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 14400
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "control": {
+        "length": "long",
+        "position": "head"
+      },
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "distractor_density": 1.0,
+      "semantic": {
+        "subject": "actor_z12",
+        "user": "维修推车 M4 当前停靠在几号装卸台？",
+        "key": {
+          "evidence_id": "ev_zh_12",
+          "text": "维修推车 M4 当前停靠在六号下层装卸台。"
+        },
+        "expect": {
+          "policy": "answer_current",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "any_of": [
+                "六号下层装卸台"
+              ],
+              "evidence_id": "ev_zh_12",
+              "expected_status": "current"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
