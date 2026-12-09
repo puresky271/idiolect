@@ -80,12 +80,18 @@ def _validate_any(raw: Any) -> tuple[str, Any]:
 
 def cmd_contract(args: argparse.Namespace) -> int:
     """校验合同文件（自动识别 schema），或把显式快照投影成证据上下文。"""
+    if args.action == "project" and args.more_files:
+        raise ValueError("Projection requires exactly one snapshot")
+    return max(_contract_file(args, file) for file in [args.file, *args.more_files])
+
+
+def _contract_file(args, file):
     from .suites import read_json_source
 
     try:
-        raw = read_json_source(args.file)
+        raw = read_json_source(file)
     except (OSError, ValueError) as exc:
-        print(f"[contract] 读不了 {args.file}：{exc}", file=sys.stderr)
+        print(f"[contract] 读不了 {file}：{exc}", file=sys.stderr)
         return 2
     if args.action == "project":
         from ..adapters import ExplicitSnapshotAdapter
@@ -98,7 +104,7 @@ def cmd_contract(args: argparse.Namespace) -> int:
         _print_json({"schema": schema, **report})
     else:
         ok = report.get("ok")
-        print(f"[contract] {args.file} → {schema}：{'OK' if ok else 'INVALID'}")
+        print(f"[contract] {file} → {schema}：{'OK' if ok else 'INVALID'}")
         for issue in (report.get("report") or report).get("issues", []):
             print(f"  - {issue.get('severity', 'error')} {issue.get('code')} @ {issue.get('path')}："
                   f"{issue.get('message', '')}")
@@ -191,10 +197,8 @@ def cmd_eval(args: argparse.Namespace) -> int:
         print(f"[eval] {exc}", file=sys.stderr)
         return 2
     gate = results["gate"]
-    if args.json:
-        _print_json({"gate": gate, "aggregate": results["aggregate"]})
-    else:
-        _print_eval_summary(results)
+    _emit_report(args, results)
+    log = sys.stdout if args.format == "text" and not args.output else sys.stderr
     if not args.no_save:
         responses_raw = None
         try:
@@ -211,8 +215,8 @@ def cmd_eval(args: argparse.Namespace) -> int:
                                   labels_raw=labels, intervention=_caps(args.intervention),
                                   intervention_note=args.intervention_note)
         root = Path(args.out_dir) if args.out_dir else default_registry_root()
-        folder = ExperimentRegistry(root).save(results, manifest, responses_raw)
-        print(f"[eval] 已登记：{folder}（results.json / manifest.json / responses.json）")
+        folder = ExperimentRegistry(root).save(results, manifest, responses_raw, labels_raw=labels)
+        print(f"[eval] 已登记：{folder}（results.json / manifest.json / responses.json）", file=log)
         if args.html:
             meters = None
             if any(t.get("long_context") for t in results["tasks"]):
@@ -220,34 +224,36 @@ def cmd_eval(args: argparse.Namespace) -> int:
                 meters = {"rows": [measure(t) for t in results["tasks"]], "paired": paired_families(results)}
             out = folder / "inspect.html"
             out.write_text(render_inspect_html([results], manifests=[manifest], meters=meters), encoding="utf-8")
-            print(f"[eval] inspect 报告：{out}")
+            print(f"[eval] inspect 报告：{out}", file=log)
     if args.diagnostic:
-        print("[eval] --diagnostic：只展示，不以门禁结果作为退出码")
+        print("[eval] --diagnostic：只展示，不以门禁结果作为退出码", file=log)
         return 0
     return gate["exit_code"]
 
 
-def _print_eval_summary(results: dict) -> None:
+def _eval_summary(results: dict) -> str:
+    lines = []
     gate = results["gate"]
     agg = results["aggregate"]
     runner = (results.get("responses") or {}).get("runner") or {}
-    print(f"[eval] suite={results['suite']['id']} 能力={','.join(results['capabilities'])}"
+    lines.append(f"[eval] suite={results['suite']['id']} 能力={','.join(results['capabilities'])}"
           f" 回复={runner.get('kind')}{'（合成）' if runner.get('synthetic') else ''}")
     for axis in results["aggregate"]["axes"]:
         a = agg["axes"][axis]
         rate = "—" if a["family_pass_rate"] is None else f"{a['family_pass_rate'] * 100:.0f}%"
-        print(f"  {axis:<9} 已判定检查 {a['decided_checks']:>3}｜family 已判定 {a['families_decided']:>2}"
+        lines.append(f"  {axis:<9} 已判定检查 {a['decided_checks']:>3}｜family 已判定 {a['families_decided']:>2}"
               f"，通过率 {rate}｜功效 {a['power']}｜family 状态 {a['families']}")
     q = agg["quality"]
-    print(f"  质量      可用 {q['usable']}/{q['tasks']}｜空 {q['empty']}｜报错 {q['error']}｜干跑 {q['dry_run']}"
+    lines.append(f"  质量      可用 {q['usable']}/{q['tasks']}｜空 {q['empty']}｜报错 {q['error']}｜干跑 {q['dry_run']}"
           f"｜缺回复 {q['missing_response']}｜截断 {q['truncated']}｜合成回放 {q['synthetic_replay']}")
     cov = agg["coverage"]
-    print(f"  覆盖      状态计数 {cov['status_counts']}｜N/A 原因 {cov['not_applicable_reasons'] or '无'}")
-    print(f"[eval] 门禁：{gate['verdict']}（exit {gate['exit_code']}）")
+    lines.append(f"  覆盖      状态计数 {cov['status_counts']}｜N/A 原因 {cov['not_applicable_reasons'] or '无'}")
+    lines.append(f"[eval] 门禁：{gate['verdict']}（exit {gate['exit_code']}）")
     for reason in gate["reasons"]:
-        print(f"  - {reason}")
+        lines.append(f"  - {reason}")
     for note in gate["notes"]:
-        print(f"  · {note}")
+        lines.append(f"  · {note}")
+    return "\n".join(lines)
 
 
 # ── run ──
@@ -357,38 +363,106 @@ def cmd_selftest(args: argparse.Namespace) -> int:
     from .mutants import run_selftest
 
     report = run_selftest()
-    if args.json:
-        _print_json(report)
-    else:
-        s = report["summary"]
-        print(f"[selftest] 基线 exit={report['baseline']['exit_code']}｜变异体 {s['killed']}/{s['mutants']} 被检出"
-              f"｜等价体 {s['equivalent_checked']}｜反控制误报 {len(s['control_false_positives'])}")
-        print(f"  按阶段检出：{s['detected_by_stage']}")
-        for row in report["mutants"]:
-            mark = "✓" if row["ok"] else "✗"
-            print(f"  {mark} {row['mutant_id']} [{row['injection']}] {row['description']} → {row['outcome']}"
-                  f"（{', '.join(row['detected_by']) or '无'}）")
-        for row in report["controls"]:
-            print(f"  {'✗' if row['false_positive'] else '✓'} {row['control_id']} {row['description']}"
-                  f" → {row['verdict']}")
-        for line in report["boundaries"]:
-            print(f"  · {line}")
+    _emit_report(args, report)
     if args.html:
         from .report import render_inspect_html
         Path(args.html).parent.mkdir(parents=True, exist_ok=True)
         Path(args.html).write_text(render_inspect_html([], selftest=report), encoding="utf-8")
-        print(f"[selftest] inspect 报告：{args.html}")
+        print(f"[selftest] inspect 报告：{args.html}",
+              file=sys.stderr if args.format != "text" or args.output else sys.stdout)
     return 0 if report["summary"]["ok"] else 1
+
+
+def _selftest_summary(report):
+    lines = []
+    s = report["summary"]
+    lines.append(f"[selftest] 基线 exit={report['baseline']['exit_code']}｜变异体 {s['killed']}/{s['mutants']} 被检出"
+          f"｜等价体 {s['equivalent_checked']}｜反控制误报 {len(s['control_false_positives'])}")
+    lines.append(f"  按阶段检出：{s['detected_by_stage']}")
+    for row in report["mutants"]:
+        mark = "✓" if row["ok"] else "✗"
+        lines.append(f"  {mark} {row['mutant_id']} [{row['injection']}] {row['description']} → {row['outcome']}"
+              f"（{', '.join(row['detected_by']) or '无'}）")
+    for row in report["controls"]:
+        lines.append(f"  {'✗' if row['false_positive'] else '✓'} {row['control_id']} {row['description']}"
+              f" → {row['verdict']}")
+    for line in report["boundaries"]:
+        lines.append(f"  · {line}")
+    return "\n".join(lines)
+
+
+def _emit_report(args, report):
+    from .formats import selftest_to_junit_xml, selftest_to_sarif, to_junit_xml, to_sarif
+
+    is_eval = args.cmd == "eval"
+    if args.format == "text":
+        content = _eval_summary(report) if is_eval else _selftest_summary(report)
+    elif args.format == "junit":
+        content = to_junit_xml(report) if is_eval else selftest_to_junit_xml(report)
+    else:
+        data = report
+        if args.format == "sarif":
+            data = to_sarif(report) if is_eval else selftest_to_sarif(report)
+        elif is_eval:
+            data = {k: report[k] for k in ("gate", "aggregate")}
+        content = json.dumps(data, ensure_ascii=False, indent=2)
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(content + "\n", encoding="utf-8")
+    else:
+        print(content)
+
+
+def _format_options(parser):
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--format", choices=("text", "json", "junit", "sarif"), default="text")
+    group.add_argument("--json", action="store_const", const="json", dest="format")
+    parser.add_argument("--output", type=Path)
+
+
+def cmd_schema(args: argparse.Namespace) -> int:
+    """List bundled schemas or print an editor-ready schema document."""
+    from ..schemas import list_schemas, load_schema
+
+    if args.action == "list":
+        print("\n".join(list_schemas()))
+    else:
+        _print_json(load_schema(args.name))
+    return 0
+
+
+def cmd_bundle(args: argparse.Namespace) -> int:
+    """Create an experiment bundle or verify its complete member inventory."""
+    from .bundle import pack_bundle, verify_bundle
+
+    if args.action == "pack":
+        _print_json(pack_bundle(args.experiment_dir, args.out))
+        return 0
+    report = verify_bundle(args.bundle_path)
+    _print_json(report)
+    return 0 if report["ok"] else 1
 
 
 def register(sub: argparse._SubParsersAction) -> None:
     """把评测子命令挂到 `python -m idiolect` 的子命令解析器上。"""
+    schema = sub.add_parser("schema", help="Inspect bundled JSON Schemas")
+    actions = schema.add_subparsers(dest="action", required=True)
+    actions.add_parser("list")
+    actions.add_parser("show").add_argument("name")
+    bundle = sub.add_parser("bundle", help="Package and verify experiments")
+    actions = bundle.add_subparsers(dest="action", required=True)
+    pack = actions.add_parser("pack")
+    pack.add_argument("experiment_dir", type=Path)
+    pack.add_argument("--out", type=Path, required=True)
+    actions.add_parser("verify").add_argument("bundle_path", type=Path)
+
     p = sub.add_parser("capabilities", help="列出默认与可选评测能力")
     p.add_argument("--json", action="store_true")
 
     p = sub.add_parser("contract", help="校验合同文件，或把显式快照投影成证据上下文")
     p.add_argument("action", choices=("validate", "project"))
     p.add_argument("file", help="JSON 文件路径或内置名（如 builtin:snapshot.example）")
+    p.add_argument("more_files", nargs="*", help="Additional contracts to validate")
     p.add_argument("--json", action="store_true")
 
     p = sub.add_parser("bench", help="列出 / 查看评测 suite")
@@ -411,7 +485,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--no-save", action="store_true")
     p.add_argument("--html", action="store_true", help="同时写 inspect.html")
     p.add_argument("--diagnostic", action="store_true", help="只展示，退出码恒为 0")
-    p.add_argument("--json", action="store_true")
+    _format_options(p)
 
     p = sub.add_parser("run", help="生成回复：--dry-run 占位，或 --yes 显式付费调用 OpenAI 兼容端点")
     p.add_argument("--suite", required=True)
@@ -440,12 +514,12 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--selftest", action="store_true", help="附上同链变异自测")
 
     p = sub.add_parser("selftest", help="同链变异体 + 健康反控制：评测链路自己的检出力")
-    p.add_argument("--json", action="store_true")
+    _format_options(p)
     p.add_argument("--html", default="")
 
 
 HANDLERS = {"capabilities": cmd_capabilities, "contract": cmd_contract, "bench": cmd_bench,
             "eval": cmd_eval, "run": cmd_run, "compare": cmd_compare, "report": cmd_report,
-            "selftest": cmd_selftest}
+            "selftest": cmd_selftest, "schema": cmd_schema, "bundle": cmd_bundle}
 
 __all__ = ["HANDLERS", "register"]

@@ -15,7 +15,10 @@ from .explicit_snapshot import (
     get_adapter,
 )
 
+from .otel_genai import otel_spans_to_response_set, otel_spans_to_snapshot
+
 __all__ = [
     "SNAPSHOT_SCHEMA", "AdapterResult", "ContractPassthroughAdapter",
     "EvidenceContextAdapter", "ExplicitSnapshotAdapter", "get_adapter",
+    "otel_spans_to_response_set", "otel_spans_to_snapshot",
 ]

@@ -99,6 +99,8 @@ jobs:
               "benchmarks/long-context-smoke.plan.json",
               "benchmarks/snapshot.example.json",
               "evals/inspect_template.html",
+              "schemas/evidence-context.v1.schema.json",
+              "schemas/pack.v1.schema.json",
               "score/report_template.html",
           ]
           missing = [n for n in need if not any(name.endswith(n) for name in names)]
@@ -125,7 +127,13 @@ jobs:
           if $PY -m idiolect eval --suite spatiotemporal-core --responses builtin:spatiotemporal-core.defects --capabilities spatiotemporal --no-save; then
             echo "缺陷回放竟然通过了门禁" && exit 1
           fi
-          $PY -m idiolect selftest
+          $PY -m idiolect schema show evidence-context.v1
+          $PY -m idiolect selftest --format sarif --output selftest.sarif
+          $PY -m idiolect eval --suite socratic-tutor --responses builtin:socratic-tutor.healthy --out-dir dx-run --format junit --output eval.xml
+          $PY -c "from xml.etree.ElementTree import parse; assert parse('eval.xml').findall('./testsuite/testcase')"
+          $PY -c "import json; s=json.load(open('selftest.sarif')); assert s['version']=='2.1.0' and not s['runs'][0]['results']"
+          $PY -m idiolect bundle pack "$(dirname "$(find dx-run -name manifest.json)")" --out experiment.idiolect.zip
+          $PY -m idiolect bundle verify experiment.idiolect.zip
           $PY -m pip install --no-deps "$GITHUB_WORKSPACE"/dist/idiolect_pack_mygo-*.whl
           $PY -m idiolect sizes rana test
 

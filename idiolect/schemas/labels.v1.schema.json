@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "labels.v1.schema.json",
+  "title": "labels/v1",
+  "type": "object",
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "labels/v1"},
+    "labeler": {"type": "string"},
+    "blind": {"type": "boolean"},
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "task_id": {"type": "string", "minLength": 1},
+          "check": {"type": "string", "minLength": 1},
+          "status": {"enum": ["pass", "fail"]},
+          "note": {"type": "string"}
+        },
+        "required": ["task_id", "check", "status"],
+        "additionalProperties": true
+      }
+    },
+    "judge": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "task_id": {"type": "string", "minLength": 1},
+          "judge_model": {"type": "string"},
+          "generator_model": {"type": "string"},
+          "verdict": {"type": "string"}
+        },
+        "required": ["task_id"],
+        "additionalProperties": true
+      }
+    }
+  },
+  "required": ["schema_version"],
+  "additionalProperties": true
+}

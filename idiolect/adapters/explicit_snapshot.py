@@ -36,7 +36,7 @@ from ..evidence_contract import (
 )
 
 SNAPSHOT_SCHEMA = "explicit-snapshot/v1"
-_SNAPSHOT_KEYS = {"schema_version", "snapshot_id", "producer", "exported_at", "as_of",
+_SNAPSHOT_KEYS = {"$schema", "schema_version", "snapshot_id", "producer", "exported_at", "as_of",
                   "scene_id", "redaction", "permissions", "records"}
 _RECORD_KEYS = {"record_id", "status", "text", "observed_at", "valid_until", "scene_id",
                 "modality", "locator", "visible_to", "supersedes", "provenance"}
@@ -122,6 +122,8 @@ class ExplicitSnapshotAdapter:
             err("schema_unknown", "$.schema_version",
                 f"需要 {SNAPSHOT_SCHEMA!r}，收到 {payload.get('schema_version')!r}")
             return self._fail(issues, sha)
+        if "$schema" in payload and not isinstance(payload["$schema"], str):
+            err("type_error", "$.$schema", "$schema must be a string")
         for key in payload:
             if any(bad in key.lower() for bad in _REFUSED_TOP_LEVEL):
                 err("evaluator_or_production_payload", f"$.{key}",

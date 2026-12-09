@@ -56,7 +56,7 @@ _PRIVATE_VALUE_RE = re.compile(
     re.I,
 )
 
-_CONTEXT_KEYS = {"schema_version", "context_id", "observer_id", "as_of", "scene_id",
+_CONTEXT_KEYS = {"$schema", "schema_version", "context_id", "observer_id", "as_of", "scene_id",
                  "permissions", "current", "history", "unknown"}
 _ITEM_KEYS = {"evidence_id", "status", "text", "as_of", "valid_until", "scene_id", "modality",
               "evidence_refs", "supersedes", "visible_to", "provenance"}
@@ -355,6 +355,8 @@ def validate_evidence_context(value: Any) -> ValidationReport:
         err("schema_unknown", "$.schema_version", f"不认识的版本 {version!r}；支持 {SUPPORTED_SCHEMAS}")
         return ValidationReport(str(version), tuple(issues))
 
+    if "$schema" in value and not isinstance(value["$schema"], str):
+        err("type_error", "$.$schema", "$schema must be a string")
     for key in value:
         if key not in _CONTEXT_KEYS:
             err("unknown_field", f"$.{key}", f"未知字段 {key!r}")

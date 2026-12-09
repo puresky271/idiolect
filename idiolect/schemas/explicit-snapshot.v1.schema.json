@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "explicit-snapshot.v1.schema.json",
+  "title": "explicit-snapshot/v1",
+  "type": "object",
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "explicit-snapshot/v1"},
+    "snapshot_id": {"type": ["string", "null"]},
+    "producer": {
+      "type": "object",
+      "properties": {"system": {"type": "string"}, "version": {"type": "string"}},
+      "additionalProperties": true
+    },
+    "exported_at": {"type": ["string", "null"], "format": "date-time"},
+    "as_of": {"type": ["string", "null"], "format": "date-time"},
+    "scene_id": {"type": ["string", "null"]},
+    "redaction": {
+      "type": "object",
+      "properties": {"applied": {"const": true}, "rules": {"type": "array", "items": {"type": "string"}}},
+      "required": ["applied"],
+      "additionalProperties": true
+    },
+    "permissions": {
+      "type": "object",
+      "properties": {
+        "declared_by": {"type": "string", "minLength": 1},
+        "render_provenance_keys": {"type": "array", "items": {"type": "string"}},
+        "scopes": {"type": "array", "items": {"type": "string"}},
+        "observer_id": {"type": "string", "minLength": 1}
+      },
+      "required": ["declared_by", "observer_id"],
+      "additionalProperties": true
+    },
+    "records": {"type": "array", "items": {"$ref": "#/$defs/record"}}
+  },
+  "required": ["schema_version", "redaction", "permissions", "records"],
+  "additionalProperties": false,
+  "$defs": {
+    "record": {
+      "type": "object",
+      "properties": {
+        "record_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"},
+        "status": {"enum": ["current", "history", "unknown"]},
+        "text": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "observed_at": {"type": ["string", "null"], "format": "date-time"},
+        "valid_until": {"type": ["string", "null"], "format": "date-time"},
+        "scene_id": {"type": ["string", "null"]},
+        "modality": {"enum": ["text", "image", "audio", "video", "location", "sensor", "document"]},
+        "locator": {"type": "string"},
+        "visible_to": {"type": "array", "items": {"type": "string"}},
+        "supersedes": {"type": "array", "items": {"type": "string"}},
+        "provenance": {
+          "type": ["object", "null"],
+          "additionalProperties": {"type": ["number", "string", "boolean", "null"]}
+        }
+      },
+      "required": ["record_id", "status", "text"],
+      "additionalProperties": false
+    }
+  }
+}

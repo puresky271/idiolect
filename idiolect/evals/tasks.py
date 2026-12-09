@@ -50,7 +50,7 @@ _TASK_KEYS = {"task_id", "family_id", "kind", "capabilities", "actor", "user", "
               "long_context", "arm", "note", "style_caps"}
 _EXPECT_KEYS = {"policy", "required_claims", "forbidden_claims", "citation", "abstain_required",
                 "correction_required", "history_qualifier_required", "evidence_expected_visible"}
-_SUITE_KEYS = {"schema_version", "suite_id", "suite_version", "description", "preregistration",
+_SUITE_KEYS = {"$schema", "schema_version", "suite_id", "suite_version", "description", "preregistration",
                "label_source", "capabilities", "tasks", "generated_from", "note"}
 
 
@@ -215,6 +215,8 @@ def validate_suite(raw: Any, *, known_capabilities: tuple[str, ...] | None = Non
     if raw.get("schema_version") != SUITE_SCHEMA:
         err("schema_unknown", "$.schema_version", f"需要 {SUITE_SCHEMA!r}，收到 {raw.get('schema_version')!r}")
         return ValidationReport(SUITE_SCHEMA, tuple(issues))
+    if "$schema" in raw and not isinstance(raw["$schema"], str):
+        err("type_error", "$.$schema", "$schema must be a string")
     for key in raw:
         if key not in _SUITE_KEYS:
             err("unknown_field", f"$.{key}", f"未知字段 {key!r}")
@@ -323,6 +325,7 @@ def parse_suite(raw: Mapping[str, Any]) -> Suite:
     report = validate_suite(raw)
     if not report.ok:
         raise ContractError(report.errors, SUITE_SCHEMA)
+    raw = {key: value for key, value in raw.items() if key != "$schema"}
     return Suite(
         suite_id=raw["suite_id"], suite_version=raw["suite_version"],
         tasks=tuple(GroundingTask.from_dict(t) for t in raw["tasks"]),

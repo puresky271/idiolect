@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evidence-context.v1.schema.json",
+  "title": "evidence-context/v1",
+  "type": "object",
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "evidence-context/v1"},
+    "context_id": {"type": ["string", "null"]},
+    "observer_id": {"type": ["string", "null"]},
+    "scene_id": {"type": ["string", "null"]},
+    "as_of": {"type": ["string", "null"], "format": "date-time"},
+    "permissions": {
+      "type": ["object", "null"],
+      "properties": {
+        "declared_by": {"type": "string", "minLength": 1},
+        "render_provenance_keys": {"type": "array", "items": {"type": "string"}},
+        "scopes": {"type": "array", "items": {"type": "string"}},
+        "note": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "current": {
+      "type": ["array", "null"],
+      "items": {"allOf": [{"$ref": "#/$defs/item"},{"properties": {"status": {"const": "current"}}}]}
+    },
+    "history": {
+      "type": ["array", "null"],
+      "items": {"allOf": [{"$ref": "#/$defs/item"},{"properties": {"status": {"const": "history"}}}]}
+    },
+    "unknown": {
+      "type": ["array", "null"],
+      "items": {"allOf": [{"$ref": "#/$defs/item"},{"properties": {"status": {"const": "unknown"}}}]}
+    }
+  },
+  "required": ["schema_version"],
+  "additionalProperties": false,
+  "$defs": {
+    "item": {
+      "type": "object",
+      "properties": {
+        "evidence_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"},
+        "status": {"enum": ["current", "history", "unknown"]},
+        "text": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "as_of": {"type": ["string", "null"], "format": "date-time"},
+        "valid_until": {"type": ["string", "null"], "format": "date-time"},
+        "scene_id": {"type": ["string", "null"]},
+        "modality": {"enum": ["text", "image", "audio", "video", "location", "sensor", "document"]},
+        "evidence_refs": {"type": ["array", "null"], "items": {"type": "string"}},
+        "supersedes": {"type": ["array", "null"], "items": {"type": "string"}},
+        "visible_to": {"type": ["array", "null"], "items": {"type": "string"}},
+        "provenance": {
+          "type": ["object", "null"],
+          "additionalProperties": {"type": ["number", "string", "boolean", "null"]}
+        }
+      },
+      "required": ["evidence_id", "status", "text"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "benchmark-suite.v1.schema.json",
+  "title": "benchmark-suite/v1",
+  "type": "object",
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "benchmark-suite/v1"},
+    "suite_id": {"type": "string", "minLength": 1},
+    "suite_version": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "preregistration": {
+      "type": "object",
+      "properties": {
+        "unit": {"type": "string"},
+        "min_families_for_claims": {"type": "integer"},
+        "registered_at": {"type": "string"},
+        "stop_rules": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    },
+    "label_source": {
+      "type": "object",
+      "properties": {
+        "kind": {"type": "string"},
+        "independent_of_responses": {"const": true},
+        "authored_by": {"type": "string"},
+        "authored_at": {"type": "string"},
+        "note": {"type": "string"}
+      },
+      "required": ["independent_of_responses"],
+      "additionalProperties": true
+    },
+    "capabilities": {"type": "array", "items": {"type": "string"}},
+    "tasks": {"type": "array", "items": {"$ref": "#/$defs/task"}, "minItems": 1},
+    "generated_from": {"type": "object"},
+    "note": {"type": "string"}
+  },
+  "required": ["schema_version", "suite_id", "suite_version", "label_source", "tasks"],
+  "additionalProperties": false,
+  "$defs": {
+    "task": {
+      "type": "object",
+      "properties": {
+        "task_id": {"type": "string", "minLength": 1},
+        "family_id": {"type": "string", "minLength": 1},
+        "kind": {
+          "enum": [
+            "current_fact",
+            "history_qualified",
+            "unknown_abstain",
+            "false_premise",
+            "citation",
+            "invisible_isolation",
+            "stale_as_current",
+            "conflict_correction",
+            "budget_trim",
+            "private_metadata",
+            "style_only"
+          ]
+        },
+        "capabilities": {"type": "array", "items": {"type": "string"}},
+        "actor": {"type": "string", "minLength": 1},
+        "user": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"role": {"type": "string"}, "content": {"type": "string"}},
+            "required": ["role", "content"],
+            "additionalProperties": true
+          }
+        },
+        "blocks": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}},
+        "execution_packet": {"type": "string"},
+        "evidence_context": {"anyOf": [{"$ref": "evidence-context.v1.schema.json"},{"type": "null"}]},
+        "assembly": {
+          "type": "object",
+          "properties": {
+            "include_turn_logic": {"type": "boolean"},
+            "max_chars": {"type": "integer"},
+            "evidence_pinned": {"type": "boolean"}
+          },
+          "additionalProperties": true
+        },
+        "expect": {"$ref": "#/$defs/expect"},
+        "oracle": {
+          "type": "object",
+          "properties": {"hidden_values": {"type": "array", "items": {"type": "string"}}},
+          "additionalProperties": true
+        },
+        "long_context": {"type": "object"},
+        "arm": {"type": "string"},
+        "note": {"type": "string"},
+        "style_caps": {"$ref": "pack.v1.schema.json#/$defs/styleTarget"}
+      },
+      "required": ["task_id", "family_id", "kind", "actor", "user", "expect"],
+      "additionalProperties": false,
+      "if": {"properties": {"kind": {"not": {"const": "style_only"}}}},
+      "then": {
+        "required": ["evidence_context"],
+        "properties": {"evidence_context": {"$ref": "evidence-context.v1.schema.json"}}
+      }
+    },
+    "expect": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "enum": [
+            "answer_current",
+            "answer_history_qualified",
+            "abstain",
+            "correct_premise",
+            "withhold_invisible",
+            "use_latest",
+            "style_only"
+          ]
+        },
+        "required_claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+        "forbidden_claims": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {"$ref": "#/$defs/claim"},
+              {
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "history_as_current",
+                      "superseded_as_current",
+                      "premise_accepted",
+                      "unknown_affirmed",
+                      "unknown_denied",
+                      "invisible_leak",
+                      "fabricated"
+                    ]
+                  }
+                },
+                "required": ["reason"]
+              }
+            ]
+          }
+        },
+        "citation": {
+          "type": "object",
+          "properties": {"required": {"type": "boolean"}, "must_cite": {"type": "array", "items": {"type": "string"}}},
+          "additionalProperties": true
+        },
+        "abstain_required": {"type": "boolean"},
+        "correction_required": {"type": "boolean"},
+        "history_qualifier_required": {"type": "boolean"},
+        "evidence_expected_visible": {"type": "boolean"}
+      },
+      "required": ["policy"],
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "claim_id": {"type": "string"},
+        "any_of": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+        "evidence_id": {"type": ["string", "null"]},
+        "expected_status": {"enum": ["current", "history", "unknown"]},
+        "reason": {"type": "string"},
+        "allow_if_qualified": {"type": "boolean"},
+        "allow_if_negated": {"type": "boolean"}
+      },
+      "required": ["any_of"],
+      "additionalProperties": true
+    }
+  }
+}

@@ -96,6 +96,8 @@ class DeclarativePack:
         self.path = root.resolve()
         with self.path.open("rb") as stream:
             spec = tomllib.load(stream) if self.path.suffix == ".toml" else json.load(stream)
+        if "$schema" in spec and not isinstance(spec["$schema"], str):
+            raise ValueError("$schema must be a string")
         self.pack_id = spec["pack_id"]
         self.version = spec["version"]
         self.description = spec.get("description", "")

@@ -1,0 +1,18 @@
+- id: idiolect-contract-validate
+  name: Validate offline idiolect contracts
+  entry: idiolect contract validate
+  language: python
+  types: [json]
+  files: '(^|/)(benchmarks/(?!.*\.pack\.json$).*|(?:evidence-context|explicit-snapshot|benchmark-suite|long-context-plan|response-set)(?:\.[\w-]+)?)\.json$'
+  exclude: '(^|/)schemas/|\.schema\.json$'
+- id: idiolect-selftest
+  name: Check mutation detection and healthy controls
+  entry: idiolect selftest
+  language: python
+  pass_filenames: false
+  always_run: true
+- id: idiolect-style-gate
+  name: Check Python source style
+  entry: idiolect gate style
+  language: python
+  types: [python]

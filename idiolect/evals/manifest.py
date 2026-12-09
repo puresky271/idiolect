@@ -312,13 +312,17 @@ class ExperimentRegistry:
     def __init__(self, root: Path | None = None) -> None:
         self.root = Path(root) if root else default_registry_root()
 
-    def save(self, results: dict, manifest: dict, responses_raw: Any) -> Path:
+    def save(self, results: dict, manifest: dict, responses_raw: Any, *, labels_raw: Any = None) -> Path:
         exp_id = results.get("experiment_id") or experiment_id_for(results)
+        if labels_raw is not None and not results.get("experiment_id"):
+            exp_id += "__labels-" + canonical_sha256(labels_raw)[:10]
         results["experiment_id"] = exp_id
         manifest["experiment_id"] = exp_id
         folder = self.root / exp_id
         folder.mkdir(parents=True, exist_ok=True)
         files = {"results.json": results, "responses.json": responses_raw}
+        if labels_raw is not None:
+            files["labels.json"] = labels_raw
         artifacts = {}
         for name, data in files.items():
             path = folder / name

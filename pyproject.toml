@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "idiolect"
 dynamic = ["version"]
-description = "把角色的说话方式蒸馏成可验证的 prompt 约束，并对证据 grounding 与长上下文做可预注册的离线评测"
+description = "Zero-dependency context contract compiler, mutation-tested evaluation harness, and interactive HCI audit workbench for conversational AI"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE.md"]
-keywords = ["prompt-engineering", "character-ai", "roleplay", "llm", "evaluation", "grounding",
-            "long-context", "mutation-testing"]
+keywords = ["context-engineering", "llm-evaluation", "mutation-testing", "epistemic-grounding",
+            "hci", "stylometry", "behavioral-testing", "ai-auditing"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -21,15 +21,20 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
-# 运行时零第三方依赖：idiolect/ 只用标准库。
-# 探针、评分等工具链见 extras 与 requirements*.txt。
+# Zero runtime third-party dependencies: core `idiolect` uses Python 3.11+ stdlib only.
+# Optional extras cover corpus distillation, full probe tooling, and pinned lint.
 dependencies = []
 
-# 装了包就有一个 `idiolect` 命令，等于 `python -m idiolect`。
-# 这样 `uvx --from git+https://github.com/<owner>/idiolect idiolect prompt Rana "…"`
-# 这种一行调用才成立（uv 会建一个临时环境，运行时零依赖）。
+[project.urls]
+Homepage = "https://puresky271.github.io/idiolect/"
+Repository = "https://github.com/puresky271/idiolect"
+Documentation = "https://github.com/puresky271/idiolect/tree/main/docs"
+
 [project.scripts]
 idiolect = "idiolect.__main__:main"
+
+[project.entry-points."pytest11"]
+idiolect = "idiolect.pytest_plugin"
 
 [project.optional-dependencies]
 llm = []
@@ -57,12 +62,11 @@ namespaces = false
 # 评测合同的内置 suite / 回放 / 长上下文计划 / 快照样例，以及离线 inspect 报告模板（v0.1.2）
 "idiolect.benchmarks" = ["*.json"]
 "idiolect.evals" = ["*.html"]
+"idiolect.schemas" = ["*.json"]
 "idiolect.score" = ["*.html"]
 
-# 代码风格门禁（CI 的 lint job；本地：pip install "idiolect[lint]" 后 ruff check .）。
-# 选的是「正确性 + 机械格式」规则，不是全量风格重排：E402 是 tools/ 有意的 sys.path 引导，
-# 导入排序与 pyupgrade 改写会在 prompt 模块里制造大面积无关 diff，所以不开。
-# 注释风格（中文 docstring、注释格式、繁体字、纯英文注释）由 tools/gates/style_gate.py 检查。
+# Style & correctness gate (CI lint job: `pip install "idiolect[lint]"` -> `ruff check .`).
+# Source encoding/docstring/comment checks run via `python -m idiolect gate style`.
 [tool.ruff]
 target-version = "py311"
 line-length = 120

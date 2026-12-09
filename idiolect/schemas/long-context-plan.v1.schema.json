@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "long-context-plan.v1.schema.json",
+  "title": "long-context-plan/v1",
+  "type": "object",
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "long-context-plan/v1"},
+    "plan_id": {"type": "string", "minLength": 1},
+    "plan_version": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "seed": {"type": "integer"},
+    "preregistration": {
+      "type": "object",
+      "properties": {
+        "unit": {"type": "string"},
+        "min_families_for_claims": {"type": "integer"},
+        "registered_at": {"type": "string"},
+        "stop_rules": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    },
+    "label_source": {
+      "type": "object",
+      "properties": {
+        "kind": {"type": "string"},
+        "independent_of_responses": {"const": true},
+        "authored_by": {"type": "string"},
+        "authored_at": {"type": "string"},
+        "note": {"type": "string"}
+      },
+      "required": ["independent_of_responses"],
+      "additionalProperties": true
+    },
+    "families": {"type": "array", "items": {"$ref": "#/$defs/family"}, "minItems": 1}
+  },
+  "required": ["schema_version", "plan_id", "plan_version", "seed", "label_source", "families"],
+  "additionalProperties": true,
+  "$defs": {
+    "family": {
+      "type": "object",
+      "properties": {
+        "family_id": {"type": "string", "minLength": 1},
+        "design": {"enum": ["length_x_position", "multiturn_conflict", "controls"]},
+        "scene_id": {"type": "string"},
+        "control": {"type": "object"},
+        "factors": {"type": "object"},
+        "intervention": {"type": "array", "items": {"type": "string"}},
+        "distractor_density": {"type": "number"},
+        "filler_chars": {"type": "integer"},
+        "semantic": {
+          "type": "object",
+          "properties": {
+            "subject": {"type": "string"},
+            "user": {"type": "string", "minLength": 1},
+            "kind": {
+              "enum": [
+                "current_fact",
+                "history_qualified",
+                "unknown_abstain",
+                "false_premise",
+                "citation",
+                "invisible_isolation",
+                "stale_as_current",
+                "conflict_correction",
+                "budget_trim",
+                "private_metadata",
+                "style_only"
+              ]
+            },
+            "actor": {"type": "string", "minLength": 1},
+            "role_card": {"type": "string"},
+            "oracle": {"type": "object"},
+            "key": {
+              "type": "object",
+              "properties": {
+                "evidence_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"},
+                "text": {"type": "string", "minLength": 1},
+                "as_of": {"type": ["string", "null"], "format": "date-time"}
+              },
+              "required": ["evidence_id", "text"],
+              "additionalProperties": true
+            },
+            "old": {
+              "type": "object",
+              "properties": {
+                "evidence_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"},
+                "text": {"type": "string", "minLength": 1},
+                "as_of": {"type": ["string", "null"], "format": "date-time"}
+              },
+              "required": ["evidence_id", "text"],
+              "additionalProperties": true
+            },
+            "old_question": {"type": "string"},
+            "old_answer": {"type": "string"},
+            "expect": {"$ref": "benchmark-suite.v1.schema.json#/$defs/expect"}
+          },
+          "required": ["user", "key", "expect"],
+          "additionalProperties": true
+        }
+      },
+      "required": ["family_id", "design", "factors", "control", "intervention", "semantic"],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {"properties": {"design": {"const": "length_x_position"}}},
+          "then": {
+            "properties": {
+              "factors": {
+                "type": "object",
+                "properties": {
+                  "length": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {"type": "integer", "minimum": 0}
+                  },
+                  "position": {"type": "array", "items": {"enum": ["head", "middle", "tail"]}, "minItems": 1}
+                },
+                "required": ["length", "position"],
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"design": {"const": "multiturn_conflict"}}},
+          "then": {
+            "properties": {
+              "factors": {
+                "type": "object",
+                "properties": {
+                  "turns": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {"type": "integer", "minimum": 0}
+                  },
+                  "conflict": {"type": "array", "items": {"enum": ["none", "history_vs_current"]}, "minItems": 1}
+                },
+                "required": ["turns", "conflict"],
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"design": {"const": "controls"}}},
+          "then": {
+            "properties": {
+              "factors": {
+                "type": "object",
+                "properties": {
+                  "budget": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {"type": "integer", "minimum": 0}
+                  }
+                },
+                "required": ["budget"],
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "design": {"const": "multiturn_conflict"},
+              "factors": {"properties": {"conflict": {"contains": {"const": "history_vs_current"}}}}
+            }
+          },
+          "then": {"properties": {"semantic": {"required": ["old", "old_question", "old_answer"]}}}
+        }
+      ]
+    }
+  }
+}
