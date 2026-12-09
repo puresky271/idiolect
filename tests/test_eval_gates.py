@@ -92,7 +92,7 @@ class ScoreArmCompositeTests(unittest.TestCase):
 
     def _gold_rana(self) -> dict:
         """随仓库发布的乐奈画像（anchor_ref 由 score_arm 内部统一派生，画像不参与）。"""
-        raw = json.loads((ROOT / "data" / "style_profiles.json").read_text(encoding="utf-8"))
+        raw = json.loads((ROOT / "packs" / "mygo" / "data" / "style_profiles.json").read_text(encoding="utf-8"))
         return dict(raw["rana"])
 
     def test_score_arm_has_composite_fields(self):
@@ -139,7 +139,7 @@ class ScoreArmCompositeTests(unittest.TestCase):
 
     def test_derive_anchor_ref_matches_weighted_mean(self):
         """派生口径：该角色各场景格按 n 加权的 anchor_density 均值。"""
-        base = json.loads((ROOT / "data" / "scene_char_baseline.json").read_text(encoding="utf-8"))
+        base = json.loads((ROOT / "packs" / "mygo" / "data" / "scene_char_baseline.json").read_text(encoding="utf-8"))
         cells = [c for k, c in base.items() if k.startswith("乐奈|")]
         want = sum(c["n"] * c["anchor_density"] for c in cells) / sum(c["n"] for c in cells)
         got = self.mod.derive_anchor_ref("乐奈")
@@ -189,7 +189,7 @@ class ExportProfilesAnchorTests(unittest.TestCase):
 
     def test_shipped_profiles_have_no_anchor_density(self):
         """随仓库发布的画像同样不含该字段（与导出口径一致）。"""
-        raw = json.loads((ROOT / "data" / "style_profiles.json").read_text(encoding="utf-8"))
+        raw = json.loads((ROOT / "packs" / "mygo" / "data" / "style_profiles.json").read_text(encoding="utf-8"))
         for key in ("anon", "tomori", "taki", "soyo", "rana"):
             with self.subTest(char=key):
                 self.assertNotIn("anchor_density", raw[key])

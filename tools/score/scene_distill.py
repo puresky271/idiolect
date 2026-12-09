@@ -35,6 +35,9 @@ for _p in (_ROOT, _ROOT / "tools",
     if str(_p) not in _sys.path:
         _sys.path.insert(0, str(_p))
 from _paths import CORPUS_DIR, DATA, REPORT, ROOT  # noqa: E402,F401
+from _paths import load_mygo
+
+load_mygo()
 
 import argparse
 import json
@@ -65,13 +68,13 @@ def global_baseline(char: str) -> dict | None:
     """scene 为空的夹具（生活化 / 个人钩子）用**角色全局基线**评分。
 
     26 场景体系里没有「日常闲聊」「canon 钩子」这类 key；但这两组夹具仍有观测价值，
-    所以退回 `idiolect.style_target.STYLE_TARGETS` 的角色全局中位/p90/句数。
+    所以退回 `idiolect_pack_mygo.style_target.STYLE_TARGETS` 的角色全局中位/p90/句数。
     anchor_density 用全语料实测均值 1.8 占位（诊断列，不进复合分）。
     """
     try:
         if str(ROOT) not in sys.path:
             sys.path.insert(0, str(ROOT))
-        from idiolect.style_target import STYLE_TARGETS  # noqa: PLC0415
+        from idiolect_pack_mygo.style_target import STYLE_TARGETS  # noqa: PLC0415
     except Exception:  # noqa: BLE001
         return None
     t = STYLE_TARGETS.get(char)

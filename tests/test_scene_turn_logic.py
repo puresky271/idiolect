@@ -9,13 +9,17 @@
 """
 from __future__ import annotations
 
+import pytest
+
+pytestmark = pytest.mark.usefixtures("mygo_pack")
+
 import unittest
 
 import idiolect.scene_engine as engine
-from idiolect.characters.rana.turn_logic import build_rana_special_block
-from idiolect.characters.rana.turn_logic.scenes import RANA_SCENES
-from idiolect.characters.soyo.turn_logic import build_soyo_special_block
-from idiolect.characters.soyo.turn_logic.scenes import SOYO_SCENES
+from idiolect_pack_mygo.characters.rana.turn_logic import build_rana_special_block
+from idiolect_pack_mygo.characters.rana.turn_logic.scenes import RANA_SCENES
+from idiolect_pack_mygo.characters.soyo.turn_logic import build_soyo_special_block
+from idiolect_pack_mygo.characters.soyo.turn_logic.scenes import SOYO_SCENES
 
 # 语料实证过的触发词（见 tools/distill/verify_triggers.py）
 ATTESTED = {
@@ -117,8 +121,8 @@ class SoyoRanaVoiceCheckTests(unittest.TestCase):
 
     def test_cleaning_is_lossless(self):
         """清洗只允许改标点，实义字符必须逐字保留（否则就是截断/丢字）。"""
-        from idiolect.characters.rana.voice_check import clean_reply as rana_clean
-        from idiolect.characters.soyo.voice_check import clean_reply as soyo_clean
+        from idiolect_pack_mygo.characters.rana.voice_check import clean_reply as rana_clean
+        from idiolect_pack_mygo.characters.soyo.voice_check import clean_reply as soyo_clean
 
         samples = {
             rana_clean: ["弦断了！！！真的假的！！！", "嗯……雨还在下……不过猫喜欢……",
@@ -142,8 +146,8 @@ class SoyoRanaVoiceCheckTests(unittest.TestCase):
         观感良好，真正的病灶是**同一句式被反复使用**。故该形态不再判违规，
         只有结构性对仗（一人一半 / 不X我也不Y）才判。
         """
-        from idiolect.characters.rana.voice_check import inspect as rana_inspect
-        from idiolect.characters.soyo.voice_check import inspect as soyo_inspect
+        from idiolect_pack_mygo.characters.rana.voice_check import inspect as rana_inspect
+        from idiolect_pack_mygo.characters.soyo.voice_check import inspect as soyo_inspect
 
         cases = [
             (rana_inspect, "我会一直在你身边的。", "presence_declaration"),
@@ -172,7 +176,7 @@ class SoyoRanaVoiceCheckTests(unittest.TestCase):
         而这正是素世原来的字面规则能抓到、结构规则漏掉的那一条。
         改到**剥掉状态短语之后的残句**上判即可。
         """
-        from idiolect.characters.soyo.voice_check import inspect as soyo_inspect
+        from idiolect_pack_mygo.characters.soyo.voice_check import inspect as soyo_inspect
 
         self.assertIn("presence_declaration", soyo_inspect("我会一直在这里陪着你。"))
         self.assertIn("presence_declaration", soyo_inspect("我在这里。"))
@@ -186,7 +190,7 @@ class SoyoRanaVoiceCheckTests(unittest.TestCase):
 
         真正的病灶是**复读**，那需要跨轮统计，不是单轮检测器能判的。
         """
-        from idiolect.characters.rana.voice_check import inspect as rana_inspect
+        from idiolect_pack_mygo.characters.rana.voice_check import inspect as rana_inspect
 
         for text in ["不是不想说，而是不敢说。", "不是因为听不见，是因为你说的话我都记着"]:
             with self.subTest(text=text):
@@ -194,8 +198,8 @@ class SoyoRanaVoiceCheckTests(unittest.TestCase):
 
     def test_normal_lines_are_not_flagged(self):
         """阴性对照：真实台词不得误报（误报会让清洗器乱改正常输出）。"""
-        from idiolect.characters.rana.voice_check import inspect as rana_inspect
-        from idiolect.characters.soyo.voice_check import inspect as soyo_inspect
+        from idiolect_pack_mygo.characters.rana.voice_check import inspect as rana_inspect
+        from idiolect_pack_mygo.characters.soyo.voice_check import inspect as soyo_inspect
 
         negatives = [
             (rana_inspect, "弦断了。"),
@@ -213,8 +217,8 @@ class SoyoRanaVoiceCheckTests(unittest.TestCase):
     def test_thresholds_match_corpus(self):
         """阈值必须来自语料实测（出处与推导见 rana/soyo 的 `voice_check/thresholds.py`；
         改数字前重跑 `tools/distill/export_profiles.py` 对照语料）。"""
-        from idiolect.characters.rana import voice_check as rv
-        from idiolect.characters.soyo import voice_check as sv
+        from idiolect_pack_mygo.characters.rana import voice_check as rv
+        from idiolect_pack_mygo.characters.soyo import voice_check as sv
 
         # 乐奈 p90=12 / 硬上限=16；素世 p90=30 / 硬上限=34
         self.assertEqual((rv.LEN_P90, rv.LEN_HARD), (12, 16))
@@ -225,8 +229,8 @@ class SoyoRanaVoiceCheckTests(unittest.TestCase):
 
     def test_api_layer_contract(self):
         """api 层接口必须与其余三角色形态一致。"""
-        from idiolect.characters.rana.api import post_reply_voice_check as rana_vc
-        from idiolect.characters.soyo.api import post_reply_voice_check as soyo_vc
+        from idiolect_pack_mygo.characters.rana.api import post_reply_voice_check as rana_vc
+        from idiolect_pack_mygo.characters.soyo.api import post_reply_voice_check as soyo_vc
 
         for name, fn in (("乐奈", rana_vc), ("素世", soyo_vc)):
             r = fn(character=name, reply_text="测试！！！")
@@ -247,7 +251,7 @@ class RanaTicDistillationTests(unittest.TestCase):
     """
 
     def test_rana_never_says_buzhidao(self):
-        from idiolect.characters.rana.voice_check import clean_reply, inspect
+        from idiolect_pack_mygo.characters.rana.voice_check import clean_reply, inspect
 
         self.assertIn("forbidden_tic", inspect("不知道。"))
         _text, info = clean_reply("不知道。")
@@ -258,7 +262,7 @@ class RanaTicDistillationTests(unittest.TestCase):
         self.assertNotIn("forbidden_tic", inspect("我知道了。我去发给和我关系好的猫咪"))
 
     def test_rana_manifest_matches_distillation(self):
-        from idiolect.characters.rana.voice import KNOWLEDGE_QA_POLICY, NICKNAME_RULE, VOICE_MANIFEST
+        from idiolect_pack_mygo.characters.rana.voice import KNOWLEDGE_QA_POLICY, NICKNAME_RULE, VOICE_MANIFEST
 
         self.assertIn("Rikki", VOICE_MANIFEST)
         self.assertIn("Rikki", NICKNAME_RULE)
@@ -314,7 +318,7 @@ class SceneTicHintTests(unittest.TestCase):
 
     def test_scenes_without_evidence_get_no_hint(self):
         """soyo_observe / soyo_tea 在场景检索里没有显著口癖 → 不该凭空填。"""
-        from idiolect.characters.soyo.turn_logic.scenes import SOYO_SCENES
+        from idiolect_pack_mygo.characters.soyo.turn_logic.scenes import SOYO_SCENES
 
         by_key = {m.key: m for m in SOYO_SCENES}
         self.assertEqual(by_key["soyo_observe"].tics, ())
@@ -329,8 +333,8 @@ class GrandmaWordingTests(unittest.TestCase):
     """
 
     def test_rana_grandma_is_waipo(self):
-        from idiolect.characters.rana.voice import VOICE_MANIFEST
-        from idiolect.characters.rana.canon import PROFILE_TEXT
+        from idiolect_pack_mygo.characters.rana.voice import VOICE_MANIFEST
+        from idiolect_pack_mygo.characters.rana.canon import PROFILE_TEXT
 
         self.assertIn("外婆", VOICE_MANIFEST)
         self.assertNotIn("奶奶", VOICE_MANIFEST)
@@ -348,7 +352,7 @@ class GeneralSceneAffectionTests(unittest.TestCase):
     CHARS = ("灯", "爱音", "素世", "立希", "乐奈")
 
     def test_fires_for_every_character(self):
-        from idiolect.general_scenes import build_general_scene_blocks
+        from idiolect_pack_mygo.general_scenes import build_general_scene_blocks
 
         for c in self.CHARS:
             with self.subTest(char=c):
@@ -359,7 +363,7 @@ class GeneralSceneAffectionTests(unittest.TestCase):
 
     def test_play_along_fires_and_affection_wins(self):
         """play_along 也五人覆盖；同时命中两者时 affection 优先（模块顺序即优先级）。"""
-        from idiolect.general_scenes import build_general_scene_blocks, GENERAL_SCENES
+        from idiolect_pack_mygo.general_scenes import build_general_scene_blocks, GENERAL_SCENES
 
         for c in self.CHARS:
             with self.subTest(char=c):
@@ -381,7 +385,7 @@ class GeneralSceneAffectionTests(unittest.TestCase):
     def test_does_not_fire_on_unrelated_input(self):
         """这些输入不该触发 **affection**（2026-09-12 起它们会命中别的通用场景，
         所以断言从「无块」改成「不是被示好块」）。"""
-        from idiolect.general_scenes import build_general_scene_blocks
+        from idiolect_pack_mygo.general_scenes import build_general_scene_blocks
 
         for text in ("今天午饭吃什么", "排练几点开始", "吉他弦断了", "抹茶芭菲"):
             with self.subTest(text=text):
@@ -399,7 +403,7 @@ class GeneralSceneAffectionTests(unittest.TestCase):
         `你(?!家)` 用来排除「我喜欢你家的猫」这种**不是对本人说**的；
         命令式（抱抱/亲亲）自带指向，单列进 target，否则永远不触发。
         """
-        from idiolect.general_scenes import build_general_scene_blocks
+        from idiolect_pack_mygo.general_scenes import build_general_scene_blocks
 
         for text in ("我喜欢吃抹茶", "我喜欢你家的猫", "我想你帮我看一下这个"):
             with self.subTest(text=text):
@@ -415,7 +419,7 @@ class GeneralSceneAffectionTests(unittest.TestCase):
                 self.assertIn("【本轮·被示好】", blocks[0])
 
     def test_bodies_are_per_character_and_distinct(self):
-        from idiolect.general_scenes import GENERAL_SCENES
+        from idiolect_pack_mygo.general_scenes import GENERAL_SCENES
 
         # 每个角色下每个 scene key 只出现一次，且五份正文互不相同
         for scene_key in ("affection", "play_along"):
@@ -439,7 +443,7 @@ class GeneralSceneAffectionTests(unittest.TestCase):
         self.assertIn("不会改变你说话的方式", aff["乐奈"])
 
     def test_alias_resolution(self):
-        from idiolect.general_scenes import canon_character
+        from idiolect_pack_mygo.general_scenes import canon_character
 
         for alias, want in (("椎名立希", "立希"), ("Rikki", "立希"), ("taki", "立希"),
                             ("そよ", "素世"), ("爽世", "素世"), ("楽奈", "乐奈"),
@@ -500,7 +504,7 @@ class GeneralSceneBatch2Tests(unittest.TestCase):
     }
 
     def test_all_four_scenes_fire_for_every_character(self):
-        from idiolect.general_scenes import build_general_scene_blocks
+        from idiolect_pack_mygo.general_scenes import build_general_scene_blocks
 
         for scene, texts in self.POSITIVE.items():
             for c in self.CHARS:
@@ -513,7 +517,7 @@ class GeneralSceneBatch2Tests(unittest.TestCase):
 
     def test_injection_regex_is_tighter_than_classifier(self):
         """第一人称不是消失的主体时（「我的伞不在了」）不得注入危机指引。"""
-        from idiolect.general_scenes import build_general_scene_blocks
+        from idiolect_pack_mygo.general_scenes import build_general_scene_blocks
 
         for scene, texts in self.NEGATIVE.items():
             for text in texts:
@@ -525,7 +529,7 @@ class GeneralSceneBatch2Tests(unittest.TestCase):
                                          f"{text!r} 不应注入 {scene}")
 
     def test_bodies_are_per_character_and_distinct(self):
-        from idiolect.general_scenes import GENERAL_SCENES
+        from idiolect_pack_mygo.general_scenes import GENERAL_SCENES
 
         for scene_key in self.TITLES:
             bodies = {}
@@ -545,7 +549,7 @@ class GeneralSceneBatch2Tests(unittest.TestCase):
         示例行里已不允许出现任何实际例句（见 `NoReusableExampleSentencesTests`），
         所以这里也不能再靠「正文里有某句台词」来判签名。
         """
-        from idiolect.general_scenes import GENERAL_SCENES
+        from idiolect_pack_mygo.general_scenes import GENERAL_SCENES
 
         def body(c, key):
             return next(m for m in GENERAL_SCENES[c] if m.key == key).body
@@ -570,7 +574,7 @@ class GeneralSceneBatch2Tests(unittest.TestCase):
         self.assertIn("把对方算进去", body("乐奈", "wellwish"))
 
     def test_no_meta_words_in_new_bodies(self):
-        from idiolect.general_scenes import GENERAL_SCENES
+        from idiolect_pack_mygo.general_scenes import GENERAL_SCENES
 
         for c in self.CHARS:
             for m in GENERAL_SCENES[c]:
@@ -595,7 +599,7 @@ class GeneralSceneBatch2Tests(unittest.TestCase):
         两道防线：正文里正例一律写成**带槽位的形态示例**（见 body 断言），
         这里守第二道——每个通用场景块尾部必须带 `NO_LITERAL_COPY`，且只带一次。
         """
-        from idiolect.general_scenes import build_general_scene_blocks
+        from idiolect_pack_mygo.general_scenes import build_general_scene_blocks
         from idiolect.scene_engine import NO_LITERAL_COPY
 
         for scene, texts in self.POSITIVE.items():
@@ -614,7 +618,7 @@ class GeneralSceneBatch2Tests(unittest.TestCase):
         （灯 wellwish 5/6 = 示例原句、素世 wellwish 4/6、乐奈 crisis 5/6）；
         可以引用的只有角色自己的**起手口癖**（「行了」「不，」这类，voice manifest 里本来就有）。
         """
-        from idiolect.general_scenes import GENERAL_SCENES
+        from idiolect_pack_mygo.general_scenes import GENERAL_SCENES
 
         for c in self.CHARS:
             for m in GENERAL_SCENES[c]:
@@ -654,12 +658,12 @@ class NoReusableExampleSentencesTests(unittest.TestCase):
     @staticmethod
     def _deep_blocks() -> dict[str, str]:
         """渲染所有深模块的示例块（用固定输入把每种 tier 都打出来）。"""
-        from idiolect.characters.rana.turn_logic import cat_talk as rcat
-        from idiolect.characters.rana.turn_logic import interesting as rint
-        from idiolect.characters.rana.turn_logic import nap as rnap
-        from idiolect.characters.rana.turn_logic import space as rspace
-        from idiolect.characters.soyo.turn_logic import home as shome
-        from idiolect.characters.soyo.turn_logic import wind_ensemble as swind
+        from idiolect_pack_mygo.characters.rana.turn_logic import cat_talk as rcat
+        from idiolect_pack_mygo.characters.rana.turn_logic import interesting as rint
+        from idiolect_pack_mygo.characters.rana.turn_logic import nap as rnap
+        from idiolect_pack_mygo.characters.rana.turn_logic import space as rspace
+        from idiolect_pack_mygo.characters.soyo.turn_logic import home as shome
+        from idiolect_pack_mygo.characters.soyo.turn_logic import wind_ensemble as swind
 
         cases = [
             (shome, "soyo.home", "今天在家做什么？妈妈回来吃饭吗"),
@@ -719,7 +723,7 @@ class NoReusableExampleSentencesTests(unittest.TestCase):
         return bad
 
     def test_general_scene_bodies_have_no_reusable_examples(self):
-        from idiolect.general_scenes import GENERAL_SCENES
+        from idiolect_pack_mygo.general_scenes import GENERAL_SCENES
 
         for c, mods in GENERAL_SCENES.items():
             for m in mods:
@@ -748,7 +752,7 @@ class NoReusableExampleSentencesTests(unittest.TestCase):
         found = 0
         for key in ("tomori", "anon", "soyo", "taki", "rana"):
             try:
-                mod = importlib.import_module(f"idiolect.characters.{key}.turn_logic.scenes")
+                mod = importlib.import_module(f"idiolect_pack_mygo.characters.{key}.turn_logic.scenes")
             except ModuleNotFoundError:
                 continue
             groups = [v for v in vars(mod).values()
@@ -790,7 +794,7 @@ class GeneralSceneCompletionTests(unittest.TestCase):
     }
 
     def test_all_thirteen_general_scenes_present(self):
-        from idiolect.general_scenes import GENERAL_SCENES
+        from idiolect_pack_mygo.general_scenes import GENERAL_SCENES
 
         for c in self.CHARS:
             with self.subTest(char=c):
@@ -806,8 +810,8 @@ class GeneralSceneCompletionTests(unittest.TestCase):
         两边不一致时会出现「分类器判 A 场景（长度目标按 A）、turn_logic 注入 B 指引」，
         实测最难查的一类 bug。
         """
-        import idiolect.scene_classifier as SC
-        from idiolect.general_scenes import GENERAL_SCENES
+        import idiolect_pack_mygo.scene_classifier as SC
+        from idiolect_pack_mygo.general_scenes import GENERAL_SCENES
 
         clf_order = [scene for scene, need_char, _ in SC._RULES
                      if not need_char and scene in self.GENERAL_KEYS]
@@ -817,7 +821,7 @@ class GeneralSceneCompletionTests(unittest.TestCase):
 
     def test_new_scenes_fire_and_probe_stance_is_guarded(self):
         """`probe_stance` 必须比分类器紧：普通问句不得触发它。"""
-        from idiolect.general_scenes import build_general_scene_blocks
+        from idiolect_pack_mygo.general_scenes import build_general_scene_blocks
 
         for scene, texts in self.POSITIVE.items():
             for c in self.CHARS:
@@ -836,7 +840,7 @@ class GeneralSceneCompletionTests(unittest.TestCase):
                     self.assertNotIn(self.TITLES["probe_stance"], blocks[0])
 
     def test_new_bodies_are_distinct_and_carry_signature(self):
-        from idiolect.general_scenes import GENERAL_SCENES
+        from idiolect_pack_mygo.general_scenes import GENERAL_SCENES
 
         def body(c, key):
             return next(m for m in GENERAL_SCENES[c] if m.key == key).body
@@ -860,7 +864,7 @@ class GeneralSceneCompletionTests(unittest.TestCase):
         被静默吞掉。契约：去重键带角色维度——跨角色不互斥；
         同角色同场景在同一 session 内仍只注入一次（原语义不变）。
         """
-        from idiolect.general_scenes import build_general_scene_blocks
+        from idiolect_pack_mygo.general_scenes import build_general_scene_blocks
 
         text = "我喜欢你"
         engine.reset_session()
@@ -906,7 +910,7 @@ class RanaAckStripTests(unittest.TestCase):
     """
 
     def setUp(self) -> None:
-        from idiolect.characters.rana.voice_check.opener import strip_redundant_ack
+        from idiolect_pack_mygo.characters.rana.voice_check.opener import strip_redundant_ack
 
         self.fn = strip_redundant_ack
 
@@ -988,8 +992,8 @@ class RanaAckStripTests(unittest.TestCase):
 
     def test_wired_at_api_layer_not_in_clean_reply(self):
         """`clean_reply` 必须保持**无损**契约；风格改写只在 API 层做。"""
-        from idiolect.characters.rana.api import post_reply_voice_check
-        from idiolect.characters.rana.voice_check import clean_reply
+        from idiolect_pack_mygo.characters.rana.api import post_reply_voice_check
+        from idiolect_pack_mygo.characters.rana.voice_check import clean_reply
 
         text, info = clean_reply("嗯。\n雨还在下。")
         self.assertEqual(text, "嗯。\n雨还在下。", "clean_reply 不该删字")
@@ -1008,7 +1012,7 @@ class SceneBodyHasNoCorpusMetaTests(unittest.TestCase):
     HARD = ("语料实证", "语料实测", "实测", "原作中位", "参照中位", "lift", "金标准")
 
     def test_general_scene_bodies_clean(self):
-        from idiolect.general_scenes import GENERAL_SCENES
+        from idiolect_pack_mygo.general_scenes import GENERAL_SCENES
 
         for c, mods in GENERAL_SCENES.items():
             for m in mods:
@@ -1050,7 +1054,7 @@ class SceneClassifierTests(unittest.TestCase):
     ]
 
     def test_expected_scene(self):
-        from idiolect.scene_classifier import classify
+        from idiolect_pack_mygo.scene_classifier import classify
 
         for text, char, want in self.CASES:
             with self.subTest(char=char, text=text):
@@ -1061,7 +1065,7 @@ class SceneClassifierTests(unittest.TestCase):
 
         「练习」对立希是本职、对乐奈只是普通话题；「猫」只对乐奈是观察入口。
         """
-        from idiolect.scene_classifier import classify
+        from idiolect_pack_mygo.scene_classifier import classify
 
         self.assertEqual(classify("你喜欢熊猫吗", "灯"), "")
         self.assertEqual(classify("今天练习了吗", "乐奈"), "")
@@ -1072,7 +1076,7 @@ class SceneClassifierTests(unittest.TestCase):
         self.assertEqual(classify("如果哪天我不在了", ""), "crisis")
 
     def test_no_evidence_returns_empty(self):
-        from idiolect.scene_classifier import classify
+        from idiolect_pack_mygo.scene_classifier import classify
 
         for text in ("嗯", "我去上课了", "", "   "):
             with self.subTest(text=text):
@@ -1085,14 +1089,14 @@ class SceneLengthTargetsTests(unittest.TestCase):
     CHARS = ("灯", "爱音", "乐奈", "素世", "立希")
 
     def test_all_chars_have_all_scenes(self):
-        from idiolect.scene_length_targets import SCENE_LENGTH_TARGETS
+        from idiolect_pack_mygo.scene_length_targets import SCENE_LENGTH_TARGETS
 
         for c in self.CHARS:
             self.assertIn(c, SCENE_LENGTH_TARGETS)
             self.assertEqual(len(SCENE_LENGTH_TARGETS[c]), 26, f"{c} 应有 26 个场景目标")
 
     def test_values_are_sane(self):
-        from idiolect.scene_length_targets import SCENE_LENGTH_TARGETS
+        from idiolect_pack_mygo.scene_length_targets import SCENE_LENGTH_TARGETS
 
         for c, scenes in SCENE_LENGTH_TARGETS.items():
             for s, d in scenes.items():
@@ -1103,7 +1107,7 @@ class SceneLengthTargetsTests(unittest.TestCase):
                     self.assertTrue(d["cn"], "缺中文场景名")
 
     def test_lookup_and_miss(self):
-        from idiolect.scene_length_targets import get_scene_target
+        from idiolect_pack_mygo.scene_length_targets import get_scene_target
 
         self.assertIsNotNone(get_scene_target("爱音", "fact_qa"))
         self.assertIsNone(get_scene_target("爱音", "不存在的场景"))
@@ -1144,7 +1148,7 @@ class TakiRanaSceneTests(unittest.TestCase):
         self.assertNotIn("【本轮·野猫那边的事】", block)
 
     def test_body_uses_wildcat_not_bare_name(self):
-        from idiolect.characters.taki.turn_logic.scenes import TAKI_RANA_SCENES
+        from idiolect_pack_mygo.characters.taki.turn_logic.scenes import TAKI_RANA_SCENES
 
         body = TAKI_RANA_SCENES[0].body
         self.assertIn("野猫", body)
@@ -1184,7 +1188,7 @@ class AliasContractTests(unittest.TestCase):
     TEXT = "我一直在哭，快撑不住了"      # 通用场景：五个角色都该命中
 
     def test_every_alias_injects_the_same_as_its_canonical(self):
-        from idiolect.registry import _ALIASES, canonicalize_name, render_turn_special_block
+        from idiolect_pack_mygo.registry import _ALIASES, canonicalize_name, render_turn_special_block
 
         for alias, canon in sorted(_ALIASES.items()):
             with self.subTest(alias=alias, canon=canon):
@@ -1203,12 +1207,12 @@ class AliasContractTests(unittest.TestCase):
                 self.assertEqual(canonicalize_name(ja), canon)
 
     def test_package_gates_agree_with_the_registry(self):
-        from idiolect.characters.anon.api import is_anon
-        from idiolect.characters.rana.api import is_rana
-        from idiolect.characters.soyo.api import is_soyo
-        from idiolect.characters.taki.api import is_taki
-        from idiolect.characters.tomori.api import is_tomori
-        from idiolect.registry import _ALIASES
+        from idiolect_pack_mygo.characters.anon.api import is_anon
+        from idiolect_pack_mygo.characters.rana.api import is_rana
+        from idiolect_pack_mygo.characters.soyo.api import is_soyo
+        from idiolect_pack_mygo.characters.taki.api import is_taki
+        from idiolect_pack_mygo.characters.tomori.api import is_tomori
+        from idiolect_pack_mygo.registry import _ALIASES
 
         gates = {"爱音": is_anon, "灯": is_tomori, "立希": is_taki,
                  "素世": is_soyo, "乐奈": is_rana}

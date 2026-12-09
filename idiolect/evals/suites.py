@@ -11,21 +11,22 @@ from importlib import resources
 from pathlib import Path
 from typing import Any, Mapping
 
+from ..packs import list_packs
 from .longctx import PLAN_SCHEMA, generate_suite, synthetic_replay
 from .pipeline import ResponseSet, load_response_set
 from .tasks import Suite, canonical_sha256, parse_suite
 
 BUILTIN_SUITES = {
-    "language-only": "language-only.json",
+    "socratic-tutor": "socratic-tutor.json",
+    "clinical-triage": "clinical-triage.json",
     "spatiotemporal-core": "spatiotemporal-core.json",
-    "mygo-five-showcase": "mygo-five-showcase.json",
     "long-context-smoke": "long-context-smoke.plan.json",
 }
 BUILTIN_REPLAYS = {
-    "language-only.healthy": "language-only.replay.healthy.json",
+    **{f"{name}.{arm}": f"{name}.replay.{arm}.json" for name in ("clinical-triage", "socratic-tutor")
+       for arm in ("healthy", "defects")},
     "spatiotemporal-core.healthy": "spatiotemporal-core.replay.healthy.json",
     "spatiotemporal-core.defects": "spatiotemporal-core.replay.defects.json",
-    "mygo-five-showcase.healthy": "mygo-five-showcase.replay.healthy.json",
     "long-context-smoke.healthy": None,
     "long-context-smoke.lost_middle": None,
     "long-context-smoke.failure_controls": None,
@@ -44,6 +45,10 @@ def read_json_source(spec: str) -> Any:
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
     name = spec.removeprefix("builtin:")
+    for pack in list_packs():
+        path = pack.benchmarks().get(name)
+        if path:
+            return json.loads(path.read_text(encoding="utf-8"))
     for table in (BUILTIN_SUITES, BUILTIN_REPLAYS, BUILTIN_EXAMPLES):
         if name in table and table[name]:
             return _read_builtin(table[name])
@@ -77,8 +82,11 @@ def load_responses(spec: str, suite: Suite) -> ResponseSet:
 
 def list_builtins() -> dict:
     """列出内置 suite、回放与样例的名字。"""
-    return {"suites": sorted(BUILTIN_SUITES), "replays": sorted(BUILTIN_REPLAYS),
-            "examples": sorted(BUILTIN_EXAMPLES)}
+    suites, replays = set(BUILTIN_SUITES), set(BUILTIN_REPLAYS)
+    for pack in list_packs():
+        for name, path in pack.benchmarks().items():
+            (replays if ".replay." in path.name else suites).add(name)
+    return {"suites": sorted(suites), "replays": sorted(replays), "examples": sorted(BUILTIN_EXAMPLES)}
 
 
 def builtin_sha256(name: str) -> str:

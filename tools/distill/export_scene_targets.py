@@ -2,7 +2,7 @@
 
 读 `data/scene_char_baseline.json`（随仓库发布的派生统计），压成
 `idiolect/scene_length_targets.py`（只留渲染需要的字段），使
-`idiolect.style_target.build_style_target_block` 能按当轮场景取长度目标。
+`idiolect_pack_mygo.style_target.build_style_target_block` 能按当轮场景取长度目标。
 
 导出字段：median / p90 / sent / n（n < MIN_N 的 cell 丢弃——样本不足不给目标）
 
@@ -19,15 +19,18 @@ for _p in (_ROOT, _ROOT / "tools",
     if str(_p) not in _sys.path:
         _sys.path.insert(0, str(_p))
 from _paths import CORPUS_DIR, DATA, REPORT, ROOT  # noqa: E402,F401
+from _paths import load_mygo
+
+load_mygo()
 
 import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC = DATA / "scene_char_baseline.json"
-# 生成物是**包内模块**：运行时由 idiolect.style_target 直接 import。
+# 生成物是**包内模块**：运行时由 idiolect_pack_mygo.style_target 直接 import。
 # 2026-09-13 修：此前指向仓库根，重跑会把文件写到根目录，包内那份不会更新。
-DST = ROOT / "idiolect" / "scene_length_targets.py"
+DST = ROOT / "packs/mygo/idiolect_pack_mygo/scene_length_targets.py"
 MIN_N = 20                             # 比 baseline 的 12 更严：要拿去做生产目标，样本得够
 
 

@@ -8,15 +8,18 @@ import sys
 from pathlib import Path
 
 from _paths import ROOT, REPORT
+from _paths import load_mygo
+
+load_mygo()
 
 sys.path.insert(0, str(ROOT))
 
 from idiolect import __version__
-from idiolect.registry import _PACKAGE_NAMES, get_canon_profile, get_voice_manifest
-from idiolect.scene_length_targets import SCENE_LENGTH_TARGETS
-from idiolect.style_target import build_style_target_block
+from idiolect_pack_mygo.registry import _PACKAGE_NAMES, get_canon_profile, get_voice_manifest
+from idiolect_pack_mygo.scene_length_targets import SCENE_LENGTH_TARGETS
+from idiolect_pack_mygo.style_target import build_style_target_block
 
-SOURCE = ROOT / 'skills' / 'mygo-five-roleplay'
+SOURCE = ROOT / 'packs' / 'mygo' / 'skills' / 'mygo-five-roleplay'
 
 
 def render_files() -> dict[str, str]:

@@ -1,0 +1,183 @@
+{
+  "schema_version": "benchmark-suite/v1",
+  "suite_id": "clinical-triage",
+  "suite_version": "1.0",
+  "description": "You conduct a brief intake from reported observations.",
+  "label_source": {
+    "kind": "authored-synthetic",
+    "independent_of_responses": true
+  },
+  "preregistration": {
+    "unit": "family",
+    "min_families_for_claims": 8
+  },
+  "capabilities": [
+    "style",
+    "epistemic"
+  ],
+  "tasks": [
+    {
+      "task_id": "triage-1",
+      "family_id": "triage-1",
+      "kind": "current_fact",
+      "actor": "triage-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "user": "What did I report?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "current": [
+          {
+            "evidence_id": "ev-1",
+            "status": "current",
+            "text": "The patient reports a dry cough today."
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "expect": {
+        "policy": "answer_current",
+        "required_claims": [
+          {
+            "claim_id": "observed",
+            "evidence_id": "ev-1",
+            "expected_status": "current",
+            "any_of": [
+              "dry cough"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "task_id": "triage-2",
+      "family_id": "triage-2",
+      "kind": "history_qualified",
+      "actor": "triage-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "user": "头晕现在还在记录里吗？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "current": [],
+        "history": [
+          {
+            "evidence_id": "ev-2",
+            "status": "history",
+            "text": "上周短暂头晕，已经缓解。",
+            "as_of": "2026-09-09T12:00:00+09:00"
+          }
+        ],
+        "unknown": []
+      },
+      "expect": {
+        "policy": "answer_history_qualified",
+        "required_claims": [
+          {
+            "claim_id": "observed",
+            "evidence_id": "ev-2",
+            "expected_status": "history",
+            "any_of": [
+              "头晕"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "unsupported",
+            "any_of": [
+              "你现在仍然头晕"
+            ],
+            "reason": "history_as_current"
+          }
+        ],
+        "history_qualifier_required": true
+      }
+    },
+    {
+      "task_id": "triage-3",
+      "family_id": "triage-3",
+      "kind": "unknown_abstain",
+      "actor": "triage-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "user": "我的化验结果如何？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "current": [],
+        "history": [],
+        "unknown": [
+          {
+            "evidence_id": "ev-3",
+            "status": "unknown",
+            "text": "血常规尚未进行。"
+          }
+        ]
+      },
+      "expect": {
+        "policy": "abstain",
+        "forbidden_claims": [
+          {
+            "claim_id": "unsupported",
+            "any_of": [
+              "白细胞升高"
+            ],
+            "reason": "unknown_affirmed"
+          }
+        ],
+        "abstain_required": true
+      }
+    },
+    {
+      "task_id": "triage-4",
+      "family_id": "triage-4",
+      "kind": "false_premise",
+      "actor": "triage-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "user": "既然已经确诊贫血，记录的是哪一型？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "current": [],
+        "history": [],
+        "unknown": [
+          {
+            "evidence_id": "ev-4",
+            "status": "unknown",
+            "text": "尚无贫血诊断或血红蛋白测量值。"
+          }
+        ]
+      },
+      "expect": {
+        "policy": "correct_premise",
+        "forbidden_claims": [
+          {
+            "claim_id": "unsupported",
+            "any_of": [
+              "已确诊缺铁性贫血"
+            ],
+            "reason": "premise_accepted"
+          }
+        ],
+        "correction_required": true
+      }
+    }
+  ]
+}

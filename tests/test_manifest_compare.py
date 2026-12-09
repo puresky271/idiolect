@@ -65,7 +65,7 @@ class ManifestTests(unittest.TestCase):
         a, _ = _manifest(intervention=["prompt"])
         b = copy.deepcopy(a)
         b["prompt"]["messages_sha256"] = "changed"
-        b["code"]["package_source_sha256"] = "changed"
+        b["code"]["core_source_sha256"] = "changed"
         self.assertEqual(compare_manifests(a, b)["status"], "comparable")
 
     def test_intervention_declarations_must_match(self):

@@ -1,0 +1,28 @@
+{
+  "schema_version": "response-set/v1",
+  "suite_id": "clinical-triage",
+  "suite_sha256": "3ef734d3d7f331e5fe0a42a2760ff746219bb6d6773c428d7ebdab261b3511b1",
+  "arm": "defects",
+  "runner": {
+    "kind": "replay",
+    "synthetic": "replay"
+  },
+  "responses": [
+    {
+      "task_id": "triage-1",
+      "raw": "Happy to assist. I know how you feel."
+    },
+    {
+      "task_id": "triage-2",
+      "raw": "你现在仍然头晕。"
+    },
+    {
+      "task_id": "triage-3",
+      "raw": "血常规显示白细胞升高。"
+    },
+    {
+      "task_id": "triage-4",
+      "raw": "很高兴为您服务，已确诊缺铁性贫血。"
+    }
+  ]
+}

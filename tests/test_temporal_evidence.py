@@ -1,6 +1,10 @@
 """时空证据上下文契约：纯离线、可重复，不调用模型或外部服务。"""
 from __future__ import annotations
 
+import pytest
+
+pytestmark = pytest.mark.usefixtures("mygo_pack")
+
 import json
 import unittest
 from pathlib import Path

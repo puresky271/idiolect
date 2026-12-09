@@ -20,6 +20,10 @@ golden 文件在 tests/golden/ 下，由本文件的合成输入跑出后经人�
 """
 from __future__ import annotations
 
+import pytest
+
+pytestmark = pytest.mark.usefixtures("mygo_pack")
+
 import importlib.util
 import json
 import os
@@ -228,7 +232,7 @@ class SceneDistillGoldenTests(unittest.TestCase):
 
     def test_shipped_baseline_schema(self):
         """随仓库发布的基线是 scene_distill 的参照物：130 格、五角色、四个评分字段齐全。"""
-        base = json.loads((ROOT / "data" / "scene_char_baseline.json").read_text(encoding="utf-8"))
+        base = json.loads((ROOT / "packs" / "mygo" / "data" / "scene_char_baseline.json").read_text(encoding="utf-8"))
         self.assertEqual(len(base), 130, "26 场景 × 5 角色 = 130 格")
         self.assertEqual({k.split("|")[0] for k in base}, set(CHARS))
         for key, cell in base.items():

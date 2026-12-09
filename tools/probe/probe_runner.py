@@ -29,6 +29,9 @@ for _p in (_ROOT, _ROOT / "tools",
     if str(_p) not in _sys.path:
         _sys.path.insert(0, str(_p))
 from _paths import CORPUS_DIR, DATA, REPORT, ROOT  # noqa: E402,F401
+from _paths import load_mygo
+
+load_mygo()
 
 import argparse
 import hashlib
@@ -351,7 +354,7 @@ def main() -> int:
             # （占位夹具的 system 为空 → 模型收到空 system，回复退化成通用助手腔）。
             tl_text = ""
             if args.assemble:
-                from idiolect.assemble import LAYER_ORDER, _build_layers
+                from idiolect_pack_mygo.assemble import LAYER_ORDER, _build_layers
                 layers = _build_layers(
                     char, sc["text"], session_id=f"probe:{args.label}:{char}:{sc['id']}",
                     now=MOCK.mock_now())

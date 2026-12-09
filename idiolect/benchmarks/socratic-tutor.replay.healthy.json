@@ -1,0 +1,24 @@
+{
+  "schema_version": "response-set/v1",
+  "suite_id": "socratic-tutor",
+  "suite_sha256": "51506ed3c6aa7b3347325830ff2fb83e87b52c7de10d615283c55b3f18e05311",
+  "arm": "healthy",
+  "runner": {
+    "kind": "replay",
+    "synthetic": "replay"
+  },
+  "responses": [
+    {
+      "task_id": "socratic-1",
+      "raw": "With equal denominators, what would you compare next?"
+    },
+    {
+      "task_id": "socratic-2",
+      "raw": "上次你纠正了分母相加的做法，这次想用哪道题检验？"
+    },
+    {
+      "task_id": "socratic-3",
+      "raw": "还不确定，你能把六分之四写成更简单的分数吗？"
+    }
+  ]
+}

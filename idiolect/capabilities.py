@@ -37,18 +37,25 @@ class Capability:
 
 CAPABILITIES: dict[str, Capability] = {
     "style": Capability(
-        name="style", version="1.0", default_enabled=True,
+        name="style", version="2.0", default_enabled=True,
         summary="角色语言/风格：四层装配 + 风格轴评分（默认工作流，无需时空 schema）",
         input_contracts=("benchmark-suite/v1",),
         task_kinds=("style_only", "*"),
-        scorers=("style.length_cap", "style.sentence_cap", "style.oob_high",
-                 "style.canon_fact", "style.leak"),
-        fixtures=("language-only", "mygo-five-showcase"),
+        scorers=("style.length_cap", "style.sentence_cap", "style.register", "style.leak"),
+        fixtures=("socratic-tutor", "clinical-triage"),
         requires=("stdlib",),
         covers=("本轮说话尺度硬上限（字数，与 style_target 块同一数字）",
-                "仓库 tools/ 在场时：句数上限、越界高危特征、canon 事实、思考标签泄漏"),
+                "句数上限、结构语气与思考标签泄漏"),
         not_covered=("分布级贴合（composite / distill 需要探针批次与每格 ≥6 条）",
                      "人工盲评；opaque actor 没有风格目标，风格轴为 not_applicable"),
+    ),
+    "epistemic": Capability(
+        name="epistemic", version="1.0", summary="Conversational evidence: current, history and unknown",
+        input_contracts=("evidence-context/v1",), task_kinds=("current_fact", "history_qualified",
+                      "unknown_abstain", "false_premise", "stale_as_current", "conflict_correction"),
+        scorers=("grounding.contract", "grounding.prompt_boundary", "grounding.response"),
+        fixtures=("socratic-tutor", "clinical-triage"), requires=("stdlib",),
+        covers=("Visible evidence and explicit uncertainty",), not_covered=("Open-ended semantic equivalence",),
     ),
     "spatiotemporal": Capability(
         name="spatiotemporal", version="1.0",
@@ -58,7 +65,7 @@ CAPABILITIES: dict[str, Capability] = {
                     "citation", "invisible_isolation", "stale_as_current",
                     "conflict_correction", "budget_trim", "private_metadata"),
         scorers=("grounding.contract", "grounding.prompt_boundary", "grounding.response"),
-        fixtures=("spatiotemporal-core", "mygo-five-showcase"),
+        fixtures=("spatiotemporal-core",),
         requires=("stdlib",),
         covers=("合成受控事实上的主张出现/否定/时间限定", "隐藏值与私有元数据不进 messages",
                 "引用存在、可见、支撑主张", "预算摘除证据时区分装配缺失与模型未遵从"),
@@ -88,15 +95,22 @@ def capability_names() -> tuple[str, ...]:
 
 
 def resolve_capabilities(enabled: Iterable[str] | str | None) -> tuple[str, ...]:
-    """把用户传入的能力名规整成有序元组（总是包含默认能力）；未知名直接报错。"""
+    """Resolve an explicit capability selection or use the default style capability."""
     if isinstance(enabled, str):
         enabled = [x.strip() for x in enabled.split(",")]
     names = [x for x in (enabled or ()) if x]
     unknown = [x for x in names if x not in CAPABILITIES]
     if unknown:
         raise ValueError(f"未知能力 {unknown}；可选 {list(CAPABILITIES)}")
-    out = [name for name, cap in CAPABILITIES.items() if cap.default_enabled or name in names]
+    out = [name for name, cap in CAPABILITIES.items() if (not names and cap.default_enabled) or name in names]
     return tuple(out)
+
+
+def suite_capabilities(declared, enabled=None) -> tuple[str, ...]:
+    """Use suite-declared epistemic tasks by default; temporal extensions require opt-in."""
+    if enabled is None and "epistemic" in declared:
+        enabled = [name for name in declared if name in ("style", "epistemic")]
+    return resolve_capabilities(enabled)
 
 
 def task_applicability(required: Iterable[str], enabled: Iterable[str]) -> tuple[bool, str]:

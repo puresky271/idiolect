@@ -28,7 +28,7 @@ from .tasks import canonical_sha256
 
 MANIFEST_SCHEMA = "experiment-manifest/v1"
 INTERVENTION_VARIABLES = ("prompt", "adapter", "assembly", "code", "model", "sampling", "scorer",
-                          "labels", "clock", "capabilities", "suite")
+                          "labels", "clock", "capabilities", "suite", "packs")
 # (字段路径, 标题, 所属干预组)。prompt 组的 messages 指纹在 adapter/assembly/code 干预下也允许变。
 COMPARE_FIELDS: tuple[tuple[str, str, str], ...] = (
     ("suite.sha256", "suite 内容指纹", "suite"),
@@ -45,7 +45,8 @@ COMPARE_FIELDS: tuple[tuple[str, str, str], ...] = (
     ("scorers.style", "风格评分器集合", "scorer"),
     ("scorers.cleaner", "clean 视图口径", "scorer"),
     ("labels.sha256", "标签指纹", "labels"),
-    ("code.package_source_sha256", "包源码指纹", "code"),
+    ("packs", "Loaded domain packs", "packs"),
+    ("code.core_source_sha256", "包源码指纹", "code"),
 )
 _IMPLIES = {"code": {"prompt", "scorer"}, "adapter": {"prompt"}, "assembly": {"prompt"},
             "prompt": {"code"}}
@@ -59,7 +60,7 @@ def _file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def package_source_sha256() -> str:
+def core_source_sha256() -> str:
     """idiolect 包内全部源码与 package data 的合并指纹（排序后逐文件哈希）。"""
     root = Path(__file__).resolve().parents[1]
     digest = hashlib.sha256()
@@ -68,6 +69,9 @@ def package_source_sha256() -> str:
             digest.update(str(path.relative_to(root)).replace("\\", "/").encode("utf-8"))
             digest.update(_file_sha256(path).encode("ascii"))
     return digest.hexdigest()
+
+
+package_source_sha256 = core_source_sha256
 
 
 def evals_source_sha256() -> str:
@@ -89,7 +93,7 @@ def code_revision() -> dict[str, Any]:
     root = Path(__file__).resolve().parents[2]
     out: dict[str, Any] = {"revision": "unknown", "dirty": None, "dirty_diff_sha256": None,
                            "untracked": None, "package_version": __version__,
-                           "package_source_sha256": package_source_sha256()}
+                           "core_source_sha256": core_source_sha256()}
     if not (root / ".git").exists():
         out["source"] = "installed-package（无 git 元数据）"
         return out
@@ -147,6 +151,7 @@ def build_manifest(results: Mapping[str, Any], *, suite_raw: Mapping[str, Any], 
         "experiment_id": results.get("experiment_id") or "",
         "intervention": {"variables": sorted(set(intervention or [])), "note": intervention_note},
         "code": code_revision(),
+        "packs": results["packs"],
         "suite": {"id": results["suite"]["id"], "version": results["suite"]["version"],
                   "sha256": results["suite"]["sha256"],
                   "generated_from": suite_raw.get("generated_from"),
@@ -219,6 +224,15 @@ def compare_manifests(left: Mapping[str, Any], right: Mapping[str, Any]) -> dict
             reasons.append(f"{title} 不同但不在预注册干预里")
         rows.append({"field": path, "title": title, "group": group, "left": a, "right": b,
                      "status": row_status})
+    for m in (left, right):
+        packs = m.get("packs")
+        valid = isinstance(packs, list) and all(isinstance(p, Mapping) and p.get("pack_id") and p.get("version")
+                                                and re.fullmatch(r"[0-9a-f]{64}", str(p.get("source_digest", "")))
+                                                for p in packs)
+        if not valid:
+            reasons.append("Incomplete pack provenance")
+            if status == "comparable":
+                status = "incomparable"
     if left.get("suite", {}).get("id") != right.get("suite", {}).get("id"):
         status = "blocked"
         reasons.append("不是同一个 suite")
@@ -240,7 +254,7 @@ def compare_results(left: Mapping[str, Any], right: Mapping[str, Any], verdict: 
     from .stats import sign_test
 
     out: dict[str, Any] = {"manifest": verdict, "axes": {}}
-    for axis in ("grounding", "style"):
+    for axis in sorted(left["aggregate"]["axes"].keys() & right["aggregate"]["axes"].keys()):
         a = left["aggregate"]["axes"][axis]["family_status"]
         b = right["aggregate"]["axes"][axis]["family_status"]
         improved = regressed = same = undecided = 0
@@ -288,7 +302,7 @@ def experiment_id_for(results: Mapping[str, Any]) -> str:
     arm = str((results.get("responses") or {}).get("arm") or "none")
     core = canonical_sha256({"suite": results["suite"]["sha256"],
                              "responses": (results.get("responses") or {}).get("sha256"),
-                             "caps": results["capabilities"], "clock": results.get("clock")})
+                             "packs": results["packs"], "caps": results["capabilities"], "clock": results.get("clock")})
     safe = re.sub(r"[^A-Za-z0-9_.-]+", "-", f"{results['suite']['id']}__{arm}")
     return f"{safe}__{core[:10]}"
 

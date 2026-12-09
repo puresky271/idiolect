@@ -1,4 +1,9 @@
 """在模型调用边界捕获请求，离线验证四层装配不会被再次追加。"""
+
+import pytest
+
+pytestmark = pytest.mark.usefixtures("mygo_pack")
+
 import contextlib
 import hashlib
 import importlib.util

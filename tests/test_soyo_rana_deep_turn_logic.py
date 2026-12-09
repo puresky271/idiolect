@@ -19,20 +19,24 @@
 """
 from __future__ import annotations
 
+import pytest
+
+pytestmark = pytest.mark.usefixtures("mygo_pack")
+
 import unittest
 from unittest import mock
 
 import idiolect.scene_engine as engine
-from idiolect.characters.rana.turn_logic import build_rana_special_block
-from idiolect.characters.rana.turn_logic import cat_talk as rana_cat_talk
-from idiolect.characters.rana.turn_logic import interesting as rana_interesting
-from idiolect.characters.rana.turn_logic import nap as rana_nap
-from idiolect.characters.rana.turn_logic import space as rana_space
-from idiolect.characters.rana.turn_logic.scenes import RANA_SCENES
-from idiolect.characters.soyo.turn_logic import build_soyo_special_block
-from idiolect.characters.soyo.turn_logic import home as soyo_home
-from idiolect.characters.soyo.turn_logic import wind_ensemble as soyo_wind
-from idiolect.characters.soyo.turn_logic.scenes import SOYO_SCENES
+from idiolect_pack_mygo.characters.rana.turn_logic import build_rana_special_block
+from idiolect_pack_mygo.characters.rana.turn_logic import cat_talk as rana_cat_talk
+from idiolect_pack_mygo.characters.rana.turn_logic import interesting as rana_interesting
+from idiolect_pack_mygo.characters.rana.turn_logic import nap as rana_nap
+from idiolect_pack_mygo.characters.rana.turn_logic import space as rana_space
+from idiolect_pack_mygo.characters.rana.turn_logic.scenes import RANA_SCENES
+from idiolect_pack_mygo.characters.soyo.turn_logic import build_soyo_special_block
+from idiolect_pack_mygo.characters.soyo.turn_logic import home as soyo_home
+from idiolect_pack_mygo.characters.soyo.turn_logic import wind_ensemble as soyo_wind
+from idiolect_pack_mygo.characters.soyo.turn_logic.scenes import SOYO_SCENES
 
 BORDER = "═" * 72
 
@@ -169,8 +173,8 @@ class DeepModuleWiringTests(unittest.TestCase):
 
     def test_no_drift_when_no_deep_module_fires(self):
         """关键回归：只有场景层命中的输入，输出必须与「深模块全部关掉」时逐字节相同。"""
-        import idiolect.characters.rana.turn_logic as rtl
-        import idiolect.characters.soyo.turn_logic as stl
+        import idiolect_pack_mygo.characters.rana.turn_logic as rtl
+        import idiolect_pack_mygo.characters.soyo.turn_logic as stl
 
         cases = [
             (rtl, build_rana_special_block, "乐奈", "我的吉他弦断了"),
@@ -202,8 +206,8 @@ class DeepModuleWiringTests(unittest.TestCase):
 
     def test_deep_layer_takes_at_most_one_block(self):
         """一轮最多 1 个深模块块——多个话题同时命中时不许叠加。"""
-        import idiolect.characters.rana.turn_logic as rtl
-        import idiolect.characters.soyo.turn_logic as stl
+        import idiolect_pack_mygo.characters.rana.turn_logic as rtl
+        import idiolect_pack_mygo.characters.soyo.turn_logic as stl
         from idiolect.scene_engine import run_modules
 
         for pkg, _entry, char, text in (
@@ -221,7 +225,7 @@ class DeepModuleWiringTests(unittest.TestCase):
 
     def test_cat_talk_suppresses_cat_scene(self):
         """cat_talk 命中时压掉 rana_cat 场景块，避免同一话题两块正文。"""
-        import idiolect.characters.rana.turn_logic as rtl
+        import idiolect_pack_mygo.characters.rana.turn_logic as rtl
         from idiolect.scene_engine import run_modules, uncovered_scenes
 
         _reset_all()
@@ -237,7 +241,7 @@ class DeepModuleWiringTests(unittest.TestCase):
         self.assertIs(uncovered_scenes(RANA_SCENES, [], rtl._DEEP_SCENE_OVERLAP), RANA_SCENES)
 
     def test_soyo_has_no_scene_overlap_and_keeps_table(self):
-        import idiolect.characters.soyo.turn_logic as stl
+        import idiolect_pack_mygo.characters.soyo.turn_logic as stl
         from idiolect.scene_engine import uncovered_scenes
 
         self.assertIs(uncovered_scenes(SOYO_SCENES, [], stl._DEEP_SCENE_OVERLAP), SOYO_SCENES)
@@ -342,7 +346,7 @@ class DeepModuleCanonTests(unittest.TestCase):
         经典台词三句并列（女人=首次评价灯时／女孩子=被改口后／无聊的女孩子=失望时）。
         频率与「纠正」都不能覆盖 canon 的具名锚点。
         """
-        from idiolect.characters.rana.voice import get_voice_manifest
+        from idiolect_pack_mygo.characters.rana.voice import get_voice_manifest
 
         text = get_voice_manifest()
         self.assertIn("有趣的女人", text, "爱音那一行必须保留 canon 原说法")

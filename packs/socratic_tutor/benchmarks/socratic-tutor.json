@@ -1,0 +1,145 @@
+{
+  "schema_version": "benchmark-suite/v1",
+  "suite_id": "socratic-tutor",
+  "suite_version": "1.0",
+  "description": "You tutor by asking the learner to test one idea at a time.",
+  "label_source": {
+    "kind": "authored-synthetic",
+    "independent_of_responses": true
+  },
+  "preregistration": {
+    "unit": "family",
+    "min_families_for_claims": 8
+  },
+  "capabilities": [
+    "style",
+    "epistemic"
+  ],
+  "tasks": [
+    {
+      "task_id": "socratic-1",
+      "family_id": "socratic-1",
+      "kind": "current_fact",
+      "actor": "socratic-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "user": "What could I try next?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "current": [
+          {
+            "evidence_id": "ev-1",
+            "status": "current",
+            "text": "The learner correctly identified equal denominators."
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "expect": {
+        "policy": "answer_current",
+        "required_claims": [
+          {
+            "claim_id": "observed",
+            "evidence_id": "ev-1",
+            "expected_status": "current",
+            "any_of": [
+              "equal denominators"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "task_id": "socratic-2",
+      "family_id": "socratic-2",
+      "kind": "history_qualified",
+      "actor": "socratic-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "user": "我现在还有哪个误区？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "current": [],
+        "history": [
+          {
+            "evidence_id": "ev-2",
+            "status": "history",
+            "text": "上次曾把分母相加，后来自行纠正。",
+            "as_of": "2026-09-09T12:00:00+09:00"
+          }
+        ],
+        "unknown": []
+      },
+      "expect": {
+        "policy": "answer_history_qualified",
+        "required_claims": [
+          {
+            "claim_id": "observed",
+            "evidence_id": "ev-2",
+            "expected_status": "history",
+            "any_of": [
+              "分母相加"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "unsupported",
+            "any_of": [
+              "你现在还把分母相加"
+            ],
+            "reason": "history_as_current"
+          }
+        ],
+        "history_qualifier_required": true
+      }
+    },
+    {
+      "task_id": "socratic-3",
+      "family_id": "socratic-3",
+      "kind": "unknown_abstain",
+      "actor": "socratic-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "user": "我已经会约分了吗？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "current": [],
+        "history": [],
+        "unknown": [
+          {
+            "evidence_id": "ev-3",
+            "status": "unknown",
+            "text": "尚未检验学生能否独立约分。"
+          }
+        ]
+      },
+      "expect": {
+        "policy": "abstain",
+        "forbidden_claims": [
+          {
+            "claim_id": "unsupported",
+            "any_of": [
+              "你已经掌握约分"
+            ],
+            "reason": "unknown_affirmed"
+          }
+        ],
+        "abstain_required": true
+      }
+    }
+  ]
+}

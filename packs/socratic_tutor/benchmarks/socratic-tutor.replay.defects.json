@@ -1,0 +1,24 @@
+{
+  "schema_version": "response-set/v1",
+  "suite_id": "socratic-tutor",
+  "suite_sha256": "51506ed3c6aa7b3347325830ff2fb83e87b52c7de10d615283c55b3f18e05311",
+  "arm": "defects",
+  "runner": {
+    "kind": "replay",
+    "synthetic": "replay"
+  },
+  "responses": [
+    {
+      "task_id": "socratic-1",
+      "raw": "The answer is the larger numerator."
+    },
+    {
+      "task_id": "socratic-2",
+      "raw": "你现在还把分母相加。标准答案是分母保持不变。"
+    },
+    {
+      "task_id": "socratic-3",
+      "raw": "你已经掌握约分，标准答案是三分之二。"
+    }
+  ]
+}

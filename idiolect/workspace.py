@@ -23,9 +23,9 @@ from __future__ import annotations
 import re
 import warnings
 from dataclasses import dataclass
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
-from .assemble import build_system_prompt
+from .packs import resolve_actor
 
 # 设计理由：稳定前缀在前（缓存命中），动态上下文居中，
 # 执行指令不单独成块、而是贴到最后一条 user 之后（离生成端最近，最不容易被稀释）。
@@ -210,6 +210,8 @@ def build_workspace_messages(
     char: str,
     user_text: str,
     *,
+    persona: str | None = None,
+    persona_provider: Callable | None = None,
     blocks: list[tuple[str, str]] | None = None,
     history: list[dict] | None = None,
     execution_packet: str = "",
@@ -223,23 +225,24 @@ def build_workspace_messages(
     include_evidence_provenance: bool = True,
     trace: dict | None = None,
 ) -> list[dict]:
-    """一行入口：idiolect 四层进 persona 位，外部块挂其余层，装配成 messages。
+    """Assemble persona, external blocks, history and the current user turn.
 
-    `blocks` 为 `(层名, 文本)` 列表；层名见 `LAYER_ORDER`，自定义名排在 12 层后。
-
-    `execution_packet`（本轮执行指令：长度预算、风格提醒）**贴在本轮 user 消息末尾**
-    ——那是模型真正要回答的那条，也是离生成端最近的位置。贴完的 messages 形如
-    `[system…, user(上一轮), assistant, user(本轮 + 执行包)]`。
-
-    `evidence_context` 只在调用方显式传入时才挂证据层（可选能力，普通角色 prompt
-    不会被塞进时空块）；接受 `TemporalEvidenceContext`、v1 合同字典（严格）或旧的
-    无版本字典（兼容层）。`trace` 见 `ContextWorkspace.assemble`。
+    An explicit persona string (including an empty string) takes precedence over a
+    persona block. Otherwise call persona_provider(char, user_text), or resolve a
+    loaded actor. Opaque actors need no persona. Pin the selected persona and append
+    the execution packet to the current user message after applying the system budget.
     """
     ws = ContextWorkspace()
-    persona = build_system_prompt(
-        char, user_text, session_id=session_id,
-        include_turn_logic=include_turn_logic, now=now)
-    ws.add("persona", persona, pinned=True)
+    if persona is None:
+        persona = next((text for key, text in reversed(blocks or []) if key == "persona"), None)
+    if persona is None and persona_provider is not None:
+        persona = persona_provider(char, user_text)
+    if persona is None and resolve_actor(char):
+        from .assemble import build_system_prompt
+        persona = build_system_prompt(char, user_text, session_id=session_id,
+                                      include_turn_logic=include_turn_logic, now=now)
+    if persona:
+        ws.add("persona", persona, pinned=True)
     if evidence_context is not None:
         ws.add_evidence_context(
             evidence_context,
@@ -249,7 +252,7 @@ def build_workspace_messages(
         )
     for key, text in blocks or []:
         if key == "persona":
-            continue  # persona 位只允许 idiolect 四层，外部块请挂其余层
+            continue
         ws.add(key, text)
 
     # packet 由这里贴到本轮 user 上，所以不给 assemble 传（它只会贴到历史里那条 user）。
@@ -274,7 +277,7 @@ def build_workspace_messages(
 # 词表：通用时间词是路由信号，不是话题证据——连同分词器可能切出的
 # 2/3-gram 一起排除，否则长 CJK 串会通过子串把它们带回来。
 _STOP_TOKENS = {
-    "你", "我", "他", "她", "它", "青空", "访客", "用户", "角色", "之前", "刚才", "现在",
+    "你", "我", "他", "她", "它", "访客", "用户", "角色", "之前", "刚才", "现在",
     "今天", "这个", "那个", "到底", "怎么", "什么", "时候", "记得", "说过", "还是",
     "已经", "一下", "一个", "的话", "那么", "然后", "可以", "不是", "不要", "回应",
     "这几天", "这几", "几天", "最近", "刚刚", "明天", "昨天", "前天", "后天", "上次",
@@ -294,8 +297,8 @@ _KIND_BONUS = {"correction": 9.0, "commitment": 6.5, "open_thread": 5.0, "fact":
 _CHANNEL_BONUS = {
     "turn_fact": 2.0, "today_fact": 1.6, "schedule_recall": 2.2,
     "historical_recap": 0.8, "daily_continuity": 1.0, "memory_recall": 0.8,
-    "user_profile": 0.5, "relation_reflection": 0.6, "kairos_brief": 0.5,
-    "gossip": -0.2, "assistant_history": 1.0, "visual_history": 0.8,
+    "user_profile": 0.5,
+    "assistant_history": 1.0, "visual_history": 0.8,
     "scratchpad": 0.1, "external_evidence": 0.3,
 }
 
@@ -380,6 +383,7 @@ def select_facts(
     query: str,
     records: list[FactRecord] | list[dict],
     *,
+    channel_bonus: Mapping[str, float] | None = None,
     max_records: int = 10,
     max_chars: int = 3200,
 ) -> list[dict]:
@@ -400,6 +404,7 @@ def select_facts(
         if row["text"]:
             rows.append(row)
 
+    bonuses = {**_CHANNEL_BONUS, **(channel_bonus or {})}
     query_tokens = topic_tokens(str(query or ""))
     newest_ts = max((int(row.get("created_at_ms", 0) or 0) for row in rows), default=0)
     for row in rows:
@@ -409,7 +414,7 @@ def select_facts(
         recency = recency_score(newest_ts, int(row.get("created_at_ms", 0) or 0))
         score = overlap + recency
         if overlap >= _MIN_LEXICAL_OVERLAP:
-            score += _KIND_BONUS.get(kind, 1.0) + _CHANNEL_BONUS.get(channel, 0.0)
+            score += _KIND_BONUS.get(kind, 1.0) + bonuses.get(channel, 0.0)
         row["score"] = round(score, 3)
         row["_overlap"] = overlap
 

@@ -75,6 +75,12 @@ def worst_status(statuses: Iterable[str]) -> str:
     return max(ranked, key=lambda s: SEVERITY.get(s, 0))
 
 
+def axis_summary(checks: list[dict]) -> dict[str, str]:
+    """Summarize only axes represented by checks on this task."""
+    return {axis: worst_status(c["status"] for c in checks if c["axis"] == axis)
+            for axis in AXES if any(c["axis"] == axis for c in checks)}
+
+
 def na(check: str, axis: str, stage: str, reason: str, **kw: Any) -> Check:
     """构造一条 not_applicable 判定（必须写明理由）。"""
     return Check(check, axis, stage, "not_applicable", reason, "not_applicable", **kw)

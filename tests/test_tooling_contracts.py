@@ -14,6 +14,10 @@
 """
 from __future__ import annotations
 
+import pytest
+
+pytestmark = pytest.mark.usefixtures("mygo_pack")
+
 import importlib.util
 import json
 import os
@@ -92,7 +96,7 @@ class AssemblyContractTests(unittest.TestCase):
 
     def test_scene_hit_changes_length_target(self):
         """命中场景时说话尺度块必须变（否则场景化目标形同虚设）。"""
-        from idiolect.style_target import build_style_target_block
+        from idiolect_pack_mygo.style_target import build_style_target_block
 
         for char in CHARS:
             generic = build_style_target_block(char, "")
@@ -262,7 +266,7 @@ class SmokeToolTests(unittest.TestCase):
 
     def test_shipped_profiles_have_no_text(self):
         """随仓库发布的画像只能是聚合量，不能带原作文本。"""
-        prof = json.loads((ROOT / "data" / "style_profiles.json").read_text(encoding="utf-8"))
+        prof = json.loads((ROOT / "packs" / "mygo" / "data" / "style_profiles.json").read_text(encoding="utf-8"))
         self.assertIn("note", prof)
         for key in ("anon", "tomori", "taki", "soyo", "rana"):
             node = prof[key]

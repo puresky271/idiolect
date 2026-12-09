@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "idiolect"
 dynamic = ["version"]
-description = "把角色的说话方式蒸馏成可验证的 prompt 约束，并对证据 grounding 与长上下文做可预注册的离线评测（示例角色：《BanG Dream! It's MyGO!!!!!》五人）"
+description = "把角色的说话方式蒸馏成可验证的 prompt 约束，并对证据 grounding 与长上下文做可预注册的离线评测"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -32,7 +32,7 @@ dependencies = []
 idiolect = "idiolect.__main__:main"
 
 [project.optional-dependencies]
-llm = ["openai>=1.40"]
+llm = []
 tools = [
     "openai>=1.40",
     "numpy>=1.24",
@@ -51,11 +51,8 @@ version = { attr = "idiolect.__version__" }
 include = ["idiolect*"]
 namespaces = false
 
-# turn_logic 的纯数据目录已迁到角色包 data/*.json（2026-09）——
-# 作为 package-data 进 wheel，importlib.resources 才能在读 installed 包时定位。
+# Core distribution resources. Optional domains declare their own package data.
 [tool.setuptools.package-data]
-"idiolect.characters.anon.data" = ["*.json"]
-"idiolect.characters.tomori.data" = ["*.json"]
 # 评测合同的内置 suite / 回放 / 长上下文计划 / 快照样例，以及离线 inspect 报告模板（v0.1.2）
 "idiolect.benchmarks" = ["*.json"]
 "idiolect.evals" = ["*.html"]
@@ -79,4 +76,4 @@ select = [
 
 [tool.ruff.lint.per-file-ignores]
 # 角色包正文是 prompt 素材：长行几乎都是中文注入正文，重排有 prompt 漂移风险。新模块不豁免。
-"idiolect/characters/**" = ["E501"]
+"packs/mygo/idiolect_pack_mygo/characters/**" = ["E501"]

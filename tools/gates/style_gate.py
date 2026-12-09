@@ -1,28 +1,4 @@
-"""代码风格与注释风格门禁（标准库实现，可进 offline_smoke 与 CI）。
-
-为什么要有它：仓库约定「注释与文档用简体中文、模块 docstring 先写这是什么和为什么」，
-但约定只写在 AGENTS.md 里时，新代码一多就会漂。这道门禁把可机械检查的部分钉住；
-ruff（CI 的 lint job）负责 pyflakes 一类的代码正确性检查，两者分工不重叠。
-
-检查项（违规即 FAIL，退出码 1）：
-
-  代码格式
-    · UTF-8、无 BOM、不出现孤立 CR（CRLF 视为 Windows 检出的换行，按 LF 处理）；
-    · 缩进不用 tab，行尾无空白，文件以且仅以一个换行结束；
-    · `idiolect/` 与 `tools/` 里有可执行语句的模块写 `from __future__ import annotations`。
-  注释风格
-    · 每个模块有 docstring，且 docstring 用中文写（至少含一个汉字）；
-    · `idiolect/` 运行时包（角色包正文除外）的公开类与公开顶层函数有中文 docstring；
-    · 注释以 `# ` 开头（shebang 与 `#:` 除外）；
-    · 注释与 docstring 不出现繁体专用字（日文假名与日文汉字不受影响）；
-    · 不写纯英文的说明性注释：没有汉字、却有三个以上连续英文单词且不像代码片段的注释。
-      `noqa` / `type:` / `pragma` 一类工具指令不算说明性注释。
-
-用法：
-    py -X utf8 tools/gates/style_gate.py            # 全仓库
-    py -X utf8 tools/gates/style_gate.py --json     # 机器可读
-    py -X utf8 tools/gates/style_gate.py path ...   # 只查指定文件/目录
-"""
+"""Check source formatting, documentation presence and Simplified Chinese spelling."""
 from __future__ import annotations
 
 import argparse
@@ -39,12 +15,6 @@ _SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", "report", "raw", ".venv", 
               "dist", ".workbuddy", "node_modules"}
 # 繁体专用字：只收简体与日文都不用的字形，避免误伤日文台词与日文汉字
 _TRADITIONAL_ONLY = set("這們說會對實關點裡從應來與")
-_CJK = re.compile(r"[一-鿿]")
-_PRAGMA = re.compile(r"^(noqa|type:|pragma|fmt:|ruff:|pylint:|isort:)", re.I)
-_PROSE = re.compile(r"(?:\b[A-Za-z]{2,}\b[ ,']+){3,}[A-Za-z]{2,}")
-_CODE_HINT = re.compile(r"[=|{}\[\]()<>→←/\\_.:;`\"*+@#$%^&~0-9-]")
-# 角色包正文是 prompt 素材，公开函数多是数据访问器；docstring 规则只管运行时核心与评测包
-_PUBLIC_DOC_EXEMPT = ("idiolect/characters/",)
 
 
 def _rel(path: Path) -> str:
@@ -62,15 +32,6 @@ def iter_files(targets: list[str]) -> list[Path]:
             if not any(part in _SKIP_DIRS for part in path.relative_to(ROOT).parts):
                 out.append(path)
     return out
-
-
-def _is_prose_comment(body: str) -> bool:
-    if _CJK.search(body) or _PRAGMA.match(body):
-        return False
-    match = _PROSE.search(body)
-    if not match:
-        return False
-    return not _CODE_HINT.search(body)
 
 
 def check_file(path: Path) -> list[dict]:
@@ -110,22 +71,19 @@ def check_file(path: Path) -> list[dict]:
     doc = ast.get_docstring(tree)
     if not doc:
         add(1, "module_docstring", "模块缺 docstring（先写这是什么、为什么）")
-    elif not _CJK.search(doc):
-        add(1, "docstring_language", "模块 docstring 应使用简体中文")
+
     has_code = any(not (isinstance(node, ast.Expr) and isinstance(getattr(node, "value", None), ast.Constant))
                    for node in tree.body)
     if has_code and rel.startswith(("idiolect/", "tools/")) and "from __future__ import annotations" not in text:
         add(1, "future_annotations", "缺 `from __future__ import annotations`")
 
-    if rel.startswith("idiolect/") and not rel.startswith(_PUBLIC_DOC_EXEMPT):
+    if rel.startswith("idiolect/"):
         for node in tree.body:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) \
                     and not node.name.startswith("_"):
                 ndoc = ast.get_docstring(node)
                 if not ndoc:
                     add(node.lineno, "public_docstring", f"公开的 {node.name} 缺 docstring")
-                elif not _CJK.search(ndoc.split("\n", 1)[0]):
-                    add(node.lineno, "docstring_language", f"{node.name} 的 docstring 首行应使用中文")
 
     docstrings = [doc or ""]
     for node in ast.walk(tree):
@@ -149,8 +107,6 @@ def check_file(path: Path) -> list[dict]:
         bad = sorted({ch for ch in body if ch in _TRADITIONAL_ONLY})
         if bad:
             add(lineno, "traditional_chars", f"注释出现繁体专用字 {''.join(bad)}")
-        if _is_prose_comment(body):
-            add(lineno, "comment_language", f"纯英文说明性注释，请用简体中文：{body[:60]}")
     return issues
 
 

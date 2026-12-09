@@ -39,6 +39,9 @@ import time
 from collections import defaultdict
 
 from _paths import REPORT  # noqa: E402
+from _paths import load_mygo
+
+load_mygo()
 
 import mock_clock as MOCK  # noqa: E402
 import reply_clean as RC  # noqa: E402

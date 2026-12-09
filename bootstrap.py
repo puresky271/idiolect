@@ -83,13 +83,13 @@ def main() -> int:
         say("smoke", "按参数跳过")
 
     say("prompt", f"{args.char} 的四层字数")
-    run([str(py), "-X", "utf8", "-m", "idiolect", "sizes", args.char, args.msg])
+    run([str(py), "-X", "utf8", "-m", "idiolect", "--pack-dir", "packs/mygo", "sizes", args.char, args.msg])
 
     activate = (f"{venv}\\Scripts\\activate" if os.name == "nt" else f"source {venv}/bin/activate")
     print()
     say("done", "好了。接下来：")
     print(f"    激活环境： {activate}")
-    print(f"    看 prompt： {py} -X utf8 -m idiolect prompt {args.char} \"{args.msg}\"")
+    print(f"    看 prompt： {py} -X utf8 -m idiolect --pack-dir packs/mygo prompt {args.char} \"{args.msg}\"")
     print(f"    跑体检：   {py} -X utf8 tools/offline_smoke.py")
     print("    换别的角色：读 .claude/skills/idiolect-pipeline/（语料 → 蒸馏 → 角色包 → 评测）")
     return 0

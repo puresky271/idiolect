@@ -403,26 +403,3 @@ def uncovered_scenes(modules, fired, overlap_map):
     if not covered:
         return modules
     return [m for m in modules if m.key not in covered]
-
-
-def append_general_scene_blocks(
-    blocks: list[str],
-    char: str,
-    user_text: str,
-    *,
-    label: str,
-    session_id: Optional[str] = None,
-    is_developer: bool = False,
-    max_blocks: int = 1,
-) -> None:
-    """把通用场景层（`idiolect.general_scenes`）的块追加进 `blocks`；异常只记日志。
-
-    原先五个角色包的 `__init__.py` 各抄一份完全相同的 try/except，收拢到这里。
-    """
-    try:
-        from idiolect.general_scenes import build_general_scene_blocks
-        blocks.extend(build_general_scene_blocks(
-            char, user_text, session_id=session_id, max_blocks=max_blocks,
-            is_developer=is_developer))
-    except Exception as _err:
-        _log.warning("[%s/general_scenes] error: %s", label, _err)

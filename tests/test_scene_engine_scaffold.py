@@ -247,14 +247,16 @@ class AppendGeneralSceneBlocksTests(unittest.TestCase):
 
     def test_appends_for_known_char(self):
         blocks = []
-        se.append_general_scene_blocks(blocks, "灯", "我一直在哭，快撑不住了",
+        from idiolect_pack_mygo.general_scenes import append_general_scene_blocks
+        append_general_scene_blocks(blocks, "灯", "我一直在哭，快撑不住了",
                                        label="T", session_id="scaffold:g1")
         self.assertTrue(blocks and blocks[0], "通用场景层应命中 comfort")
 
     def test_failure_only_logs(self):
         blocks = []
         # 未知角色：helper 只记日志、不抛异常（单点故障不拖垮整轮装配）
-        se.append_general_scene_blocks(blocks, "不存在角色", "我一直在哭，快撑不住了",
+        from idiolect_pack_mygo.general_scenes import append_general_scene_blocks
+        append_general_scene_blocks(blocks, "不存在角色", "我一直在哭，快撑不住了",
                                        label="T", session_id="scaffold:g2")
 
 

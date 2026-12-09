@@ -10,13 +10,16 @@ for _p in (_ROOT, _ROOT / "tools",
     if str(_p) not in _sys.path:
         _sys.path.insert(0, str(_p))
 from _paths import CORPUS_DIR, DATA, REPORT, ROOT  # noqa: E402,F401
+from _paths import load_mygo
+
+load_mygo()
 
 import sys
 
 sys.path.insert(0, str(ROOT))
 
-from idiolect.characters.rana.turn_logic import cat_talk, interesting, nap, space  # noqa: E402
-from idiolect.characters.soyo.turn_logic import home, wind_ensemble  # noqa: E402
+from idiolect_pack_mygo.characters.rana.turn_logic import cat_talk, interesting, nap, space  # noqa: E402
+from idiolect_pack_mygo.characters.soyo.turn_logic import home, wind_ensemble  # noqa: E402
 
 MODULES = {
     "soyo.home": home,

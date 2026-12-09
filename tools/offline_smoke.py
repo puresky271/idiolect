@@ -32,6 +32,9 @@ for _p in (_ROOT, _ROOT / "tools",
     if str(_p) not in _sys.path:
         _sys.path.insert(0, str(_p))
 from _paths import CORPUS_DIR, DATA, REPORT, ROOT  # noqa: E402,F401
+from _paths import load_mygo
+
+load_mygo()
 
 import argparse
 import hashlib
@@ -143,8 +146,8 @@ def check_scenes(res: Result) -> None:
     t0 = time.time()
     import idiolect.registry as RP
     import idiolect.scene_engine as engine
-    from idiolect.scene_classifier import classify
-    from idiolect.style_target import build_style_target_block
+    from idiolect_pack_mygo.scene_classifier import classify
+    from idiolect_pack_mygo.style_target import build_style_target_block
 
     scenes = sorted({s for s in (classify(t, c) for c in CHARS for t, _w, _o in CASES.get(c, [])) if s})
     missing = []
@@ -294,7 +297,7 @@ def check_data(res: Result) -> None:
 
     # 场景级目标来自包内数据模块，单独查
     try:
-        from idiolect.scene_length_targets import SCENE_LENGTH_TARGETS
+        from idiolect_pack_mygo.scene_length_targets import SCENE_LENGTH_TARGETS
 
         cells = sum(len(v) for v in SCENE_LENGTH_TARGETS.values())
         res.add("数据.场景目标(包内)", cells >= 100,

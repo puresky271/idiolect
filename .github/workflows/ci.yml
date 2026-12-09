@@ -74,24 +74,28 @@ jobs:
         run: |
           python -m pip install --upgrade pip build
           python -m build --wheel
+          python -m build --wheel packs/mygo --outdir dist
       - name: 校验角色包数据与评测内置数据进了 wheel
         run: |
           python - <<'EOF'
           import glob
           import zipfile
 
-          wheels = glob.glob("dist/*.whl")
+          wheels = glob.glob("dist/idiolect-*.whl")
           assert wheels, "dist/ 下没有 wheel 产物"
           names = zipfile.ZipFile(wheels[0]).namelist()
+          plugin = zipfile.ZipFile(glob.glob("dist/idiolect_pack_mygo-*.whl")[0]).namelist()
+          optional = [
+              "characters/anon/data/cosmetics.json", "characters/anon/data/fashion.json",
+              "characters/anon/data/social_media.json", "characters/tomori/data/marine_life.json",
+              "benchmarks/language-only.json", "benchmarks/mygo-five-showcase.json", "stats/style_targets.json",
+          ]
+          assert all(any(p.endswith(n) for p in plugin) for n in optional)
+          assert not any("/characters/" in p or any(p.endswith(n) for n in optional) for p in names)
           need = [
-              "characters/anon/data/cosmetics.json",
-              "characters/anon/data/fashion.json",
-              "characters/anon/data/social_media.json",
-              "characters/tomori/data/marine_life.json",
+              "benchmarks/socratic-tutor.pack.json", "benchmarks/clinical-triage.pack.json",
               "benchmarks/spatiotemporal-core.json",
               "benchmarks/spatiotemporal-core.replay.healthy.json",
-              "benchmarks/language-only.json",
-              "benchmarks/mygo-five-showcase.json",
               "benchmarks/long-context-smoke.plan.json",
               "benchmarks/snapshot.example.json",
               "evals/inspect_template.html",
@@ -104,14 +108,15 @@ jobs:
         shell: bash
         run: |
           python -m venv /tmp/wheelenv
-          /tmp/wheelenv/bin/python -m pip install --no-deps dist/*.whl
+          /tmp/wheelenv/bin/python -m pip install --no-deps dist/idiolect-*.whl
           cd /tmp            # 离开仓库：确认不依赖 tools/ 与源码树
           export PYTHONUTF8=1 IDIOLECT_REPORT_DIR=/tmp/idiolect-report
           PY=/tmp/wheelenv/bin/python
           $PY -c "import sys, idiolect.evals, idiolect.workspace; bad=[m for m in ('openai','numpy','jieba','requests') if m in sys.modules]; assert not bad, bad"
           $PY -m idiolect capabilities
           $PY -m idiolect contract validate builtin:snapshot.example
-          $PY -m idiolect eval --suite language-only --responses builtin:language-only.healthy
+          $PY -m idiolect eval --suite socratic-tutor --responses builtin:socratic-tutor.healthy
+          $PY -m idiolect eval --suite clinical-triage --responses builtin:clinical-triage.healthy
           $PY -m idiolect eval --suite spatiotemporal-core --responses builtin:spatiotemporal-core.healthy --capabilities spatiotemporal --html
           $PY -m idiolect eval --suite long-context-smoke --responses builtin:long-context-smoke.healthy --capabilities long-context-stress
           $PY -m idiolect eval --suite long-context-smoke --responses builtin:long-context-smoke.healthy --capabilities long-context-stress,spatiotemporal
@@ -120,6 +125,8 @@ jobs:
             echo "缺陷回放竟然通过了门禁" && exit 1
           fi
           $PY -m idiolect selftest
+          $PY -m pip install --no-deps "$GITHUB_WORKSPACE"/dist/idiolect_pack_mygo-*.whl
+          $PY -m idiolect sizes rana test
 
   lint:
     runs-on: ubuntu-latest

@@ -10,12 +10,15 @@ for _p in (_ROOT, _ROOT / "tools",
     if str(_p) not in _sys.path:
         _sys.path.insert(0, str(_p))
 from _paths import CORPUS_DIR, DATA, REPORT, ROOT  # noqa: E402,F401
+from _paths import load_mygo
+
+load_mygo()
 
 import sys
 
 sys.path.insert(0, str(ROOT))
 
-import idiolect.general_scenes as G  # noqa: E402
+import idiolect_pack_mygo.general_scenes as G  # noqa: E402
 import idiolect.scene_engine as engine  # noqa: E402
 
 META = ("语料", "实测", "lift", "金标准", "原作中位", "参照中位", "占比", "频次", "统计")

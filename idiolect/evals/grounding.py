@@ -167,7 +167,8 @@ def check_prompt_boundary(
         first_dialog = next((i for i, r in enumerate(roles) if r in ("user", "assistant")), len(roles))
         if block["index"] > first_dialog:
             problems.append("证据块出现在对话历史之后")
-        if task.is_character() and block["index"] == 0:
+        persona_kept = any(layer["key"] == "persona" and layer["kept"] for layer in trace.get("layers", []))
+        if persona_kept and block["index"] == 0:
             problems.append("证据块排在 persona 之前")
     if task.execution_packet and roles and not str(messages[-1].get("content", "")).rstrip().endswith(
             task.execution_packet.strip()):

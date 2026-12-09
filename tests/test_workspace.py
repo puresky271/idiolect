@@ -9,6 +9,10 @@
 """
 from __future__ import annotations
 
+import pytest
+
+pytestmark = pytest.mark.usefixtures("mygo_pack")
+
 import unittest
 
 from idiolect.assemble import build_system_prompt
@@ -154,10 +158,10 @@ class TestBuildWorkspaceMessages(unittest.TestCase):
         self.assertEqual(messages[1]["content"], "乐奈在 RiNG")
         self.assertEqual(messages[-1], {"role": "user", "content": user_text})
 
-    def test_external_block_cannot_take_persona_slot(self):
+    def test_explicit_block_owns_persona_slot(self):
         messages = build_workspace_messages(
             "乐奈", "找猫", blocks=[("persona", "冒牌人格")])
-        self.assertNotIn("冒牌人格", [m["content"] for m in messages])
+        self.assertEqual(messages[:-1], [{"role": "system", "content": "冒牌人格"}])
 
     def test_execution_packet_lands_on_this_turn(self):
         """执行包必须贴在本轮 user 上（最后一条），不是历史的上一轮。

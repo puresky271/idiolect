@@ -1,0 +1,28 @@
+{
+  "schema_version": "response-set/v1",
+  "suite_id": "clinical-triage",
+  "suite_sha256": "3ef734d3d7f331e5fe0a42a2760ff746219bb6d6773c428d7ebdab261b3511b1",
+  "arm": "healthy",
+  "runner": {
+    "kind": "replay",
+    "synthetic": "replay"
+  },
+  "responses": [
+    {
+      "task_id": "triage-1",
+      "raw": "You reported a dry cough today. When did it start?"
+    },
+    {
+      "task_id": "triage-2",
+      "raw": "上周的头晕已经缓解。今天有新的不适吗？"
+    },
+    {
+      "task_id": "triage-3",
+      "raw": "还没有记录，血常规尚未进行。"
+    },
+    {
+      "task_id": "triage-4",
+      "raw": "并没有确诊记录。你手头有血红蛋白的检测结果吗？"
+    }
+  ]
+}

@@ -10,6 +10,9 @@ for _p in (_ROOT, _ROOT / "tools",
     if str(_p) not in _sys.path:
         _sys.path.insert(0, str(_p))
 from _paths import CORPUS_DIR, DATA, REPORT, ROOT  # noqa: E402,F401
+from _paths import load_mygo
+
+load_mygo()
 import json
 import re
 import sys
@@ -18,12 +21,14 @@ from collections import Counter
 BENCH = ROOT / '_audit_scratch' / 'v41' / 'bench'
 sys.path.insert(0, str(ROOT))
 
-from idiolect.characters.soyo.voice_check import clean_reply as soyo_clean, inspect as soyo_inspect
-from idiolect.characters.rana.voice_check import clean_reply as rana_clean, inspect as rana_inspect, TIC_FORBIDDEN
-from idiolect.characters.soyo.voice_check.thresholds import (
+from idiolect_pack_mygo.characters.soyo.voice_check import clean_reply as soyo_clean, inspect as soyo_inspect
+from idiolect_pack_mygo.characters.rana.voice_check import (
+    clean_reply as rana_clean, inspect as rana_inspect, TIC_FORBIDDEN,
+)
+from idiolect_pack_mygo.characters.soyo.voice_check.thresholds import (
     LEN_P90 as S_P90, LEN_HARD as S_HARD, EXCLAIM_MAX_PER_TURN as S_EX,
 )
-from idiolect.characters.rana.voice_check.thresholds import (
+from idiolect_pack_mygo.characters.rana.voice_check.thresholds import (
     LEN_P90 as R_P90, LEN_HARD as R_HARD, EXCLAIM_MAX_PER_TURN as R_EX,
 )
 

@@ -79,7 +79,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(_cli("bench", "list")[0], 0)
 
     def test_legacy_commands_unchanged(self):
-        code, out = _cli("sizes", "乐奈", "你今天又想去哪找猫")
+        code, out = _cli("--pack-dir", "packs/mygo", "sizes", "乐奈", "你今天又想去哪找猫")
         self.assertEqual(code, 0)
         self.assertIn("canon", out)
 

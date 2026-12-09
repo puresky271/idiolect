@@ -24,6 +24,9 @@ for _p in (_ROOT, _ROOT / "tools",
     if str(_p) not in _sys.path:
         _sys.path.insert(0, str(_p))
 from _paths import CORPUS_DIR, DATA, REPORT, ROOT  # noqa: E402,F401
+from _paths import load_mygo
+
+load_mygo()
 
 import importlib
 import sys
@@ -40,11 +43,11 @@ META_HARD = [
 META_SOFT = ["系统", "AI", "prompt", "模块", "角色卡"]
 
 MODULES = {
-    "灯": "idiolect.characters.tomori.voice",
-    "爱音": "idiolect.characters.anon.voice",
-    "乐奈": "idiolect.characters.rana.voice",
-    "素世": "idiolect.characters.soyo.voice",
-    "立希": "idiolect.characters.taki.voice",
+    "灯": "idiolect_pack_mygo.characters.tomori.voice",
+    "爱音": "idiolect_pack_mygo.characters.anon.voice",
+    "乐奈": "idiolect_pack_mygo.characters.rana.voice",
+    "素世": "idiolect_pack_mygo.characters.soyo.voice",
+    "立希": "idiolect_pack_mygo.characters.taki.voice",
 }
 CHARS = ["爱音", "灯", "立希", "素世", "乐奈"]
 
@@ -67,7 +70,7 @@ def _report(name: str, text: str) -> int:
 def scan_surfaces() -> int:
     """canon / style_target / turn_logic 三个此前没被扫过的面。"""
     from idiolect.registry import get_canon_profile, render_turn_special_block
-    from idiolect.style_target import build_style_target_block
+    from idiolect_pack_mygo.style_target import build_style_target_block
     import mock_clock as MOCK
 
     bad = 0

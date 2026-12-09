@@ -38,14 +38,7 @@ from __future__ import annotations
 import re
 
 # ── 具体信息（有这些就不算「空的状态宣言」）────────────────────
-CONCRETE = re.compile(
-    r"(\d|教室|学校|课|午休|放学|排练|RiNG|练习|演出|吉他|贝斯|鼓|弦|拨片|谱|"
-    r"抹茶|芭菲|布丁|红茶|咖啡|点心|便当|饭团|面包|拉面|荞麦|冰淇淋|"
-    r"雨|伞|窗|天|云|风|雪|阳|叶|花|石|星|海|企鹅|猫|狗|虫|"
-    r"笔记本|笔|贴纸|创可贴|金平糖|钥匙扣|手机|桌子|桌肚|书包|校服|"
-    r"现在|刚才|今天|明天|昨天|早上|中午|下午|傍晚|夜里|点|分钟|"
-    r"这里|这儿|那边|外面|家里|街上|公园|车站|电车|走廊|中庭|花坛)"
-)
+CONCRETE = re.compile(r"\d|今天|昨天|明天|分钟|纸|门|桌|手机|车站|房间")
 # ── 状态动词（存在/陪伴/等待/留下）────────────────────────────
 # 2026-09-11 重写：初版用一个很长的可选串想把所有形态一次写完，
 # 结果「我在这里。」「我在呢」这些**最基本**的形态反而漏掉（召回只有 39%）。
@@ -129,28 +122,13 @@ def _bubbles(text: str) -> list[str]:
     return [b.strip() for b in str(text or "").split("\n") if b.strip()]
 
 
-# 角色 canon 允许的存在表达（按角色白名单）。
-# ⚠️ 2026-09-12：灯 canon 明写「沉默地坐在那里（"······我也在"）」——
-#    她的关心**就是**「我在」，不是客服腔存在宣言。
-#    实测误报（probe comfort）：
-#      「······\n哭的时候······不用怎么办。\n我在。」
-#      「············\n \n············\n嗯······\n我在这里。」
-#    只放行这几种短形态；「我会一直在你身边」这类模板**仍然判违规**。
-_CHAR_PRESENCE_WHITELIST: dict[str, tuple[str, ...]] = {
-    "灯": ("我在", "我也在", "我在这里", "我在的", "我也在这里"),
-}
-
-
-def _is_char_canon_presence(char: str, span: str) -> bool:
-    return str(span or "").strip() in _CHAR_PRESENCE_WHITELIST.get(str(char or "").strip(), ())
-
-
 def detect(text: str, char: str = "") -> dict[str, list[str]]:
-    """返回命中的结构判据 → 证据片段。空 dict = 未命中。
+    """Identify structural tone patterns, respecting the active actor's vocabulary."""
+    from .packs import resolve_actor
 
-    `char`（可选）为 canonical 中文名，用于**角色 canon 白名单**
-    （例如灯的「我在」是 canon 表达，不算存在宣言）。
-    """
+    match = resolve_actor(char) if char else None
+    concrete_terms = match[0].concrete_lexicon(match[1]) if match else ()
+    exemptions = getattr(match[0], "presence_exemptions", {}).get(match[1], ()) if match else ()
     t = str(text or "")
     if not t.strip():
         return {}
@@ -173,14 +151,14 @@ def detect(text: str, char: str = "") -> dict[str, list[str]]:
         if not m:
             continue
         # 角色 canon 白名单（如灯的「我在」）——不是这条规则的病灶
-        if _is_char_canon_presence(char, m.group(0)):
+        if m.group(0).strip() in exemptions:
             continue
         # 该泡剥掉状态词与标点后，若还剩实义内容 → 不是「纯存在宣言」
         residue = bubble.replace(m.group(0), "")
         residue = re.sub(r"[\s。！？!?…·、，,~～—「」『』（）()]", "", residue)
         if len(residue) <= 2:
             add("presence_declaration", m.group(0).strip())
-        elif not CONCRETE.search(bubble.replace(m.group(0), "")):
+        elif not CONCRETE.search(residue) and not any(term in residue for term in concrete_terms):
             # 泡里还有内容但**没有任何具体物/地/时** → 仍属空泛承诺。
             # 2026-09-12 修正：CONCRETE 要在**剥掉状态短语之后**的残句上判。
             # 否则「我会一直在这里陪着你。」里的「这里」会被当成具体地点，

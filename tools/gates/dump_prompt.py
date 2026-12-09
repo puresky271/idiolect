@@ -40,6 +40,9 @@ for _p in (_ROOT, _ROOT / "tools",
     if str(_p) not in _sys.path:
         _sys.path.insert(0, str(_p))
 from _paths import CORPUS_DIR, DATA, REPORT, ROOT  # noqa: E402,F401
+from _paths import load_mygo
+
+load_mygo()
 
 import argparse
 import json
@@ -89,9 +92,9 @@ def _enable_flags() -> None:
 
 def assemble(char: str, msg: str, session_id: str, want: tuple[str, ...]):
     """按指定层装配；返回 (system, layers dict)。"""
-    from idiolect.assemble import _build_layers
+    from idiolect_pack_mygo.assemble import _build_layers
     from idiolect.scene_engine import isolated_session_state
-    from idiolect.scene_classifier import classify
+    from idiolect_pack_mygo.scene_classifier import classify
 
     now = MOCK.mock_now()
     scene = classify(msg, char) if msg else ""

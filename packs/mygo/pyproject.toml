@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "idiolect-pack-mygo"
+version = "0.2.0.dev0"
+description = "Optional MyGO domain pack for idiolect"
+license = "MIT"
+license-files = ["skills/mygo-five-roleplay/LICENSE", "skills/mygo-five-roleplay/NOTICE.md"]
+requires-python = ">=3.11"
+dependencies = ["idiolect>=0.2.0.dev0"]
+
+[project.entry-points."idiolect.packs"]
+mygo = "idiolect_pack_mygo:create_pack"
+
+[tool.setuptools]
+packages = [
+    "idiolect_pack_mygo",
+    "idiolect_pack_mygo.characters",
+    "idiolect_pack_mygo.characters.anon",
+    "idiolect_pack_mygo.characters.anon.data",
+    "idiolect_pack_mygo.characters.anon.turn_logic",
+    "idiolect_pack_mygo.characters.anon.voice_check",
+    "idiolect_pack_mygo.characters.rana",
+    "idiolect_pack_mygo.characters.rana.turn_logic",
+    "idiolect_pack_mygo.characters.rana.voice_check",
+    "idiolect_pack_mygo.characters.soyo",
+    "idiolect_pack_mygo.characters.soyo.turn_logic",
+    "idiolect_pack_mygo.characters.soyo.voice_check",
+    "idiolect_pack_mygo.characters.taki",
+    "idiolect_pack_mygo.characters.taki.turn_logic",
+    "idiolect_pack_mygo.characters.taki.voice_check",
+    "idiolect_pack_mygo.characters.tomori",
+    "idiolect_pack_mygo.characters.tomori.data",
+    "idiolect_pack_mygo.characters.tomori.turn_logic",
+    "idiolect_pack_mygo.characters.tomori.voice_check",
+    "idiolect_pack_mygo.stats",
+]
+
+[tool.setuptools.package-dir]
+"idiolect_pack_mygo.stats" = "data"
+
+[tool.setuptools.package-data]
+idiolect_pack_mygo = ["characters/*/data/*.json", "benchmarks/*.json"]
+"idiolect_pack_mygo.stats" = ["*.json"]

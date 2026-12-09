@@ -47,7 +47,7 @@ FORBIDDEN_REASONS = ("history_as_current", "superseded_as_current", "premise_acc
                      "unknown_affirmed", "unknown_denied", "invisible_leak", "fabricated")
 _TASK_KEYS = {"task_id", "family_id", "kind", "capabilities", "actor", "user", "history",
               "blocks", "execution_packet", "evidence_context", "assembly", "expect", "oracle",
-              "long_context", "arm", "note"}
+              "long_context", "arm", "note", "style_caps"}
 _EXPECT_KEYS = {"policy", "required_claims", "forbidden_claims", "citation", "abstain_required",
                 "correction_required", "history_qualifier_required", "evidence_expected_visible"}
 _SUITE_KEYS = {"schema_version", "suite_id", "suite_version", "description", "preregistration",
@@ -164,14 +164,15 @@ class GroundingTask:
 
     def actor_for_prompt(self) -> str:
         """装配用的角色名：认识的角色给 canonical 名，opaque actor 原样返回（persona 为空）。"""
-        from ..registry import canonicalize_name
+        from ..packs import resolve_actor
 
-        return canonicalize_name(self.actor) or self.actor
+        match = resolve_actor(self.actor)
+        return match[1] if match else self.actor
 
     def is_character(self) -> bool:
-        from ..registry import canonicalize_name
+        from ..packs import resolve_actor
 
-        return bool(canonicalize_name(self.actor))
+        return resolve_actor(self.actor) is not None
 
 
 @dataclass(frozen=True)
@@ -201,6 +202,7 @@ def validate_suite(raw: Any, *, known_capabilities: tuple[str, ...] | None = Non
     """结构校验：schema、ID、任务类型、期望与证据的一致性、Oracle 不得出现在可见输入里。"""
     from ..evidence_contract import find_forbidden_values, validate_evidence_context
     from ..capabilities import CAPABILITIES
+    from ..packs import validate_style_caps
 
     known = known_capabilities or tuple(CAPABILITIES)
     issues: list[ContractIssue] = []
@@ -254,6 +256,11 @@ def validate_suite(raw: Any, *, known_capabilities: tuple[str, ...] | None = Non
             err("missing_field", f"{path}.user", "缺少本轮 user")
         if not isinstance(task.get("actor"), str) or not task.get("actor"):
             err("missing_field", f"{path}.actor", "缺少 actor")
+        if "style_caps" in task:
+            try:
+                validate_style_caps(task["style_caps"])
+            except ValueError as exc:
+                err("bad_style_caps", f"{path}.style_caps", str(exc))
         expect = task.get("expect")
         if not isinstance(expect, Mapping):
             err("missing_field", f"{path}.expect", "缺少 expect（评估侧期望）")

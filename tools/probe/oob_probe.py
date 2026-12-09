@@ -34,6 +34,9 @@ import time
 from collections import Counter, defaultdict
 
 from _paths import REPORT  # noqa: E402
+from _paths import load_mygo
+
+load_mygo()
 
 # 复用 probe_runner 的管线（client / 清洗 / 夹具）；它只在自己被直接运行时才 main()
 from probe_runner import (  # noqa: E402

@@ -9,6 +9,11 @@
   · apply_patch 之后，插入点之后的原文逐字节保留（两臂差异只来自被测块）；
   · live_persona 重建的 persona card 与生产装配逐字节等价（canon + voice 同源）。
 """
+
+import pytest
+
+pytestmark = pytest.mark.usefixtures("mygo_pack")
+
 import sys
 import unittest
 from pathlib import Path

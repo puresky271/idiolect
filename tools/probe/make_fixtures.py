@@ -22,6 +22,9 @@ for _p in (_ROOT, _ROOT / "tools"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 from _paths import ROOT  # noqa: E402
+from _paths import load_mygo
+
+load_mygo()
 
 CHARS = ["爱音", "灯", "立希", "素世", "乐奈"]
 FIXTURES = ROOT / "fixtures"

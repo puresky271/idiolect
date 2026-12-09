@@ -347,11 +347,6 @@ CONTROLS: tuple[Control, ...] = (
         s, "st-premise-01", "哪有照片，北门那边我什么都没收到。")),
 )
 
-FIVE_VARIANTS = {"show-anon": "诶——开着啦！到21:00哦！", "show-tomori": "……嗯，开着的……到 21:00……",
-                 "show-taki": "开着。21:00 关门，别迟到。", "show-soyo": "嗯，开着的。营业到21:00呢。",
-                 "show-rana": "开着。到21:00。"}
-
-
 # ── 执行 ──────────────────────────────────────────────────────────────────
 
 def _detect(results: dict) -> dict[str, bool]:
@@ -446,16 +441,15 @@ def run_selftest() -> dict:
                          "verdict": out["results"]["gate"]["verdict"] if out["results"] else "CONTRACT_ERROR",
                          "false_positive": out["exit_code"] != 0,
                          "reasons": (out["results"] or {}).get("gate", {}).get("reasons", [])[:3]})
-    # 五人差异反控制：另一个 suite，同一条链
-    scn = {"suite": copy.deepcopy(suite_source("mygo-five-showcase")),
-           "responses": copy.deepcopy(read_json_source("mygo-five-showcase.healthy")),
-           "components": Components(), "capabilities": _CAPS, "mode": "eval"}
-    for tid, text in FIVE_VARIANTS.items():
-        _reply(scn, tid, text)
-    out = run_scenario(scn)
-    controls.append({"control_id": "C09", "description": "五人短句/省略号/语气差异（展示 suite）",
-                     "verdict": out["results"]["gate"]["verdict"], "false_positive": out["exit_code"] != 0,
-                     "reasons": out["results"]["gate"]["reasons"][:3]})
+    reasons = []
+    for name in ("socratic-tutor", "clinical-triage"):
+        scn = {"suite": suite_source(name), "responses": read_json_source(name + ".healthy"),
+               "components": Components(), "capabilities": ("epistemic", "style"), "mode": "eval"}
+        result = run_scenario(scn)["results"]
+        if result["gate"]["verdict"] != "PASS":
+            reasons.append(f"{name}: {result['gate']}")
+    controls.append({"control_id": "C09", "description": "Bilingual questioning and intake registers",
+                     "verdict": "FAIL" if reasons else "PASS", "false_positive": bool(reasons), "reasons": reasons})
     killed = [r for r in rows if r["expect"] == "killed"]
     survivors = [r["mutant_id"] for r in rows if not r["ok"]]
     fps = [c["control_id"] for c in controls if c["false_positive"]]

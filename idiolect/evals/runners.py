@@ -16,14 +16,14 @@ import time
 from typing import Any, Mapping
 
 from ..adapters import ContractPassthroughAdapter
-from ..capabilities import resolve_capabilities, task_applicability
+from ..capabilities import suite_capabilities, task_applicability
 from .pipeline import RESPONSE_SCHEMA, assemble_task, eval_now, messages_sha256
 from .tasks import Suite
 
 
 def plan_requests(suite: Suite, *, capabilities=None, runs: int = 1, now=None) -> list[dict]:
     """按评分时同样的规则装配每个任务的 messages（能力未启用就不挂证据块）。"""
-    enabled = resolve_capabilities(capabilities)
+    enabled = suite_capabilities(suite.capabilities, capabilities)
     now = now or eval_now()
     adapter = ContractPassthroughAdapter()
     rows = []
@@ -76,25 +76,23 @@ def run_openai_compatible(suite: Suite, requests: list[dict], *, allow_paid: boo
     if any(r["k"] > 0 for r in requests):
         raise ValueError("response-set/v1 每个任务一条回复；多次重复请分多个臂分别运行")
     if client is None:
-        try:
-            from openai import OpenAI
-        except ImportError as exc:  # pragma: no cover - 取决于是否安装 extras
-            raise RuntimeError('付费 runner 需要 openai：pip install "idiolect[llm]"') from exc
         key = os.environ.get("LLM_API_KEY", "").strip()
         base = os.environ.get("LLM_BASE_URL", "").strip()
         if not (key and base and model):
             raise RuntimeError("需要环境变量 LLM_API_KEY / LLM_BASE_URL / LLM_MODEL")
-        client = OpenAI(api_key=key, base_url=base)
+        from .._completion import complete
     rows = []
     for req in requests:
         t0 = time.time()
         try:
-            resp = client.chat.completions.create(model=model, messages=req["messages"],
-                                                  temperature=temperature, max_tokens=max_tokens)
-            choice = resp.choices[0]
-            text = (choice.message.content or "").strip()
-            row = {"task_id": req["task_id"], "raw": text,
-                   "finish_reason": getattr(choice, "finish_reason", None),
+            params = dict(model=model, messages=req["messages"], temperature=temperature, max_tokens=max_tokens)
+            if client is None:
+                text, reason = complete(base, key, **params)
+            else:
+                choice = client.chat.completions.create(**params).choices[0]
+                text, reason = choice.message.content or "", getattr(choice, "finish_reason", None)
+            text = text.strip()
+            row = {"task_id": req["task_id"], "raw": text, "finish_reason": reason,
                    "error": "" if text else "EMPTY_CONTENT"}
         except Exception as exc:  # noqa: BLE001 - 逐条记录，不中断整批
             row = {"task_id": req["task_id"], "raw": "", "error": f"{type(exc).__name__}: {exc}"}

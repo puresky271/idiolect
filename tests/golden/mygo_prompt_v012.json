@@ -1,0 +1,242 @@
+{
+  "prompt_anon_current_banter.layers.json": {
+    "char": "爱音",
+    "label": "banter",
+    "msg": "今天天气不错，午饭吃什么",
+    "layer_chars": {
+      "canon": 16285,
+      "voice": 6656,
+      "style_target": 533,
+      "turn_logic": 538
+    },
+    "system_sha256": "a2f7c8605f7cb14f76e852b9b22ec2f72ddb56c1db72bbb98d6304fa9c05dfc1"
+  },
+  "prompt_anon_current_comfort.layers.json": {
+    "char": "爱音",
+    "label": "comfort",
+    "msg": "我一直在哭，快撑不住了",
+    "layer_chars": {
+      "canon": 16285,
+      "voice": 6656,
+      "style_target": 533,
+      "turn_logic": 539
+    },
+    "system_sha256": "8a095f74ab5638d9fdf4c2359c839f5ef3541fe805b4667b07db22f54ba0a44e"
+  },
+  "prompt_anon_current_plain.layers.json": {
+    "char": "爱音",
+    "label": "plain",
+    "msg": "在干嘛",
+    "layer_chars": {
+      "canon": 16285,
+      "voice": 6656,
+      "style_target": 468,
+      "turn_logic": 0
+    },
+    "system_sha256": "c60c0229548db832f807eacb08bec1a6aa882f0e43b99f4c645eee5de302512f"
+  },
+  "prompt_anon_current_schedule.layers.json": {
+    "char": "爱音",
+    "label": "schedule",
+    "msg": "明天几点上课",
+    "layer_chars": {
+      "canon": 16285,
+      "voice": 6656,
+      "style_target": 527,
+      "turn_logic": 468
+    },
+    "system_sha256": "1ea9f11a45ad57d5015c57a8a580e42d8017c02c22c01bf87783e3ff11b672f8"
+  },
+  "prompt_rana_current_banter.layers.json": {
+    "char": "乐奈",
+    "label": "banter",
+    "msg": "今天天气不错，午饭吃什么",
+    "layer_chars": {
+      "canon": 12223,
+      "voice": 1940,
+      "style_target": 531,
+      "turn_logic": 410
+    },
+    "system_sha256": "c304a17371b782189b35b2b9ce6a1d3cabc76400a216dbb5806e2dc21d727b32"
+  },
+  "prompt_rana_current_comfort.layers.json": {
+    "char": "乐奈",
+    "label": "comfort",
+    "msg": "我一直在哭，快撑不住了",
+    "layer_chars": {
+      "canon": 12223,
+      "voice": 1940,
+      "style_target": 531,
+      "turn_logic": 509
+    },
+    "system_sha256": "76410d87fc98ad9888bf93139e5735f47716c9f15c784d7f8cc8bc73a3228d79"
+  },
+  "prompt_rana_current_plain.layers.json": {
+    "char": "乐奈",
+    "label": "plain",
+    "msg": "在干嘛",
+    "layer_chars": {
+      "canon": 12223,
+      "voice": 1940,
+      "style_target": 482,
+      "turn_logic": 0
+    },
+    "system_sha256": "5a2ce839f20c066078c0638b3978adbac35af4fbd3c657e79262099650a2e5cc"
+  },
+  "prompt_rana_current_schedule.layers.json": {
+    "char": "乐奈",
+    "label": "schedule",
+    "msg": "明天几点上课",
+    "layer_chars": {
+      "canon": 12223,
+      "voice": 1940,
+      "style_target": 525,
+      "turn_logic": 399
+    },
+    "system_sha256": "e83e4bc116c29e14fc2548be05df468682cdcb87ddb3102b2161847510384e23"
+  },
+  "prompt_soyo_current_banter.layers.json": {
+    "char": "素世",
+    "label": "banter",
+    "msg": "今天天气不错，午饭吃什么",
+    "layer_chars": {
+      "canon": 9087,
+      "voice": 2279,
+      "style_target": 532,
+      "turn_logic": 433
+    },
+    "system_sha256": "ffd2cb4c0195a5c48a2b8559149cc45afc6d978a674c75c2acf35b9b1f80d4fc"
+  },
+  "prompt_soyo_current_comfort.layers.json": {
+    "char": "素世",
+    "label": "comfort",
+    "msg": "我一直在哭，快撑不住了",
+    "layer_chars": {
+      "canon": 9087,
+      "voice": 2279,
+      "style_target": 532,
+      "turn_logic": 479
+    },
+    "system_sha256": "4494318d418fad73af61fa31bf28e31eda869d288591406526cf0c93d5ecbfeb"
+  },
+  "prompt_soyo_current_plain.layers.json": {
+    "char": "素世",
+    "label": "plain",
+    "msg": "在干嘛",
+    "layer_chars": {
+      "canon": 9087,
+      "voice": 2279,
+      "style_target": 467,
+      "turn_logic": 0
+    },
+    "system_sha256": "583f0fe5c63a9e96638a8a400494834da35243b252139ab2ad1286ce29b51a4d"
+  },
+  "prompt_soyo_current_schedule.layers.json": {
+    "char": "素世",
+    "label": "schedule",
+    "msg": "明天几点上课",
+    "layer_chars": {
+      "canon": 9087,
+      "voice": 2279,
+      "style_target": 526,
+      "turn_logic": 430
+    },
+    "system_sha256": "f944c59b2bb4341f85f57d31ddb35cd17931d86077e8ccf70148792c5b2e67a4"
+  },
+  "prompt_taki_current_banter.layers.json": {
+    "char": "立希",
+    "label": "banter",
+    "msg": "今天天气不错，午饭吃什么",
+    "layer_chars": {
+      "canon": 12618,
+      "voice": 5579,
+      "style_target": 533,
+      "turn_logic": 426
+    },
+    "system_sha256": "7c140be0c9e7e96ba7df481eae20d548eb02ba9d251552e7f8a56f6ddf6342c0"
+  },
+  "prompt_taki_current_comfort.layers.json": {
+    "char": "立希",
+    "label": "comfort",
+    "msg": "我一直在哭，快撑不住了",
+    "layer_chars": {
+      "canon": 12618,
+      "voice": 5579,
+      "style_target": 533,
+      "turn_logic": 491
+    },
+    "system_sha256": "65fa0cfe6d84676a36a8310dcede86bec351b2316ee0fa2355e0d346f69cc3fe"
+  },
+  "prompt_taki_current_plain.layers.json": {
+    "char": "立希",
+    "label": "plain",
+    "msg": "在干嘛",
+    "layer_chars": {
+      "canon": 12618,
+      "voice": 5579,
+      "style_target": 468,
+      "turn_logic": 0
+    },
+    "system_sha256": "d6b4c410588c9fdbf80621ba3c737d3b6b5b0c5a983273b6377bc8e64af933fc"
+  },
+  "prompt_taki_current_schedule.layers.json": {
+    "char": "立希",
+    "label": "schedule",
+    "msg": "明天几点上课",
+    "layer_chars": {
+      "canon": 12618,
+      "voice": 5579,
+      "style_target": 527,
+      "turn_logic": 452
+    },
+    "system_sha256": "02a615c9d550fb8c1e42b6ff58189c1d3c4b59b7ba7295bd52388b82b7def4fe"
+  },
+  "prompt_tomori_current_banter.layers.json": {
+    "char": "灯",
+    "label": "banter",
+    "msg": "今天天气不错，午饭吃什么",
+    "layer_chars": {
+      "canon": 8068,
+      "voice": 7008,
+      "style_target": 545,
+      "turn_logic": 444
+    },
+    "system_sha256": "866d983724fbc14cd8e2af44ecbfeb63ceeb9dad7632c24a3300ff0532d408cd"
+  },
+  "prompt_tomori_current_comfort.layers.json": {
+    "char": "灯",
+    "label": "comfort",
+    "msg": "我一直在哭，快撑不住了",
+    "layer_chars": {
+      "canon": 8068,
+      "voice": 7008,
+      "style_target": 530,
+      "turn_logic": 616
+    },
+    "system_sha256": "d6e13954ec1f6093617ad22961f675e9422a37fb7be0ef35a56d803f0ced2f64"
+  },
+  "prompt_tomori_current_plain.layers.json": {
+    "char": "灯",
+    "label": "plain",
+    "msg": "在干嘛",
+    "layer_chars": {
+      "canon": 8068,
+      "voice": 7008,
+      "style_target": 481,
+      "turn_logic": 0
+    },
+    "system_sha256": "3c697ff06ec51f9c8d81d07bcbdff0e5094a664a4ae391eda763d369e14f6884"
+  },
+  "prompt_tomori_current_schedule.layers.json": {
+    "char": "灯",
+    "label": "schedule",
+    "msg": "明天几点上课",
+    "layer_chars": {
+      "canon": 8068,
+      "voice": 7008,
+      "style_target": 540,
+      "turn_logic": 435
+    },
+    "system_sha256": "b83b513f4986d2954886f6b68283fcf75102bdb14b88f16de50678548d362046"
+  }
+}

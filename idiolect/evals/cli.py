@@ -186,7 +186,7 @@ def cmd_eval(args: argparse.Namespace) -> int:
         return 2
     caps = _caps(args.capabilities)
     try:
-        results = evaluate_suite(suite, responses, capabilities=caps, labels=labels)
+        results = evaluate_suite(suite, responses, capabilities=caps or None, labels=labels)
     except ValueError as exc:
         print(f"[eval] {exc}", file=sys.stderr)
         return 2
@@ -233,7 +233,7 @@ def _print_eval_summary(results: dict) -> None:
     runner = (results.get("responses") or {}).get("runner") or {}
     print(f"[eval] suite={results['suite']['id']} 能力={','.join(results['capabilities'])}"
           f" 回复={runner.get('kind')}{'（合成）' if runner.get('synthetic') else ''}")
-    for axis in ("style", "grounding"):
+    for axis in results["aggregate"]["axes"]:
         a = agg["axes"][axis]
         rate = "—" if a["family_pass_rate"] is None else f"{a['family_pass_rate'] * 100:.0f}%"
         print(f"  {axis:<9} 已判定检查 {a['decided_checks']:>3}｜family 已判定 {a['families_decided']:>2}"
@@ -262,7 +262,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     except (OSError, ContractError) as exc:
         print(f"[run] {exc}", file=sys.stderr)
         return 2
-    requests = plan_requests(suite, capabilities=_caps(args.capabilities), runs=1)
+    requests = plan_requests(suite, capabilities=_caps(args.capabilities) or None, runs=1)
     est = estimate(requests, max_tokens=args.max_tokens, price_in_per_1k=args.price_in,
                    price_out_per_1k=args.price_out, chars_per_token=args.chars_per_token)
     print(f"[run] 计划：{est['calls']} 次调用｜输入 {est['input_chars']} 字符｜输入 token {est['input_tokens']}"
@@ -383,7 +383,7 @@ def cmd_selftest(args: argparse.Namespace) -> int:
 
 def register(sub: argparse._SubParsersAction) -> None:
     """把评测子命令挂到 `python -m idiolect` 的子命令解析器上。"""
-    p = sub.add_parser("capabilities", help="列出评测能力（默认 style；可选 spatiotemporal / long-context-stress）")
+    p = sub.add_parser("capabilities", help="列出默认与可选评测能力")
     p.add_argument("--json", action="store_true")
 
     p = sub.add_parser("contract", help="校验合同文件，或把显式快照投影成证据上下文")
@@ -403,7 +403,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     p = sub.add_parser("eval", help="离线评测：给定 suite 与回复集，双轴判定 + 门禁 + 登记")
     p.add_argument("--suite", required=True)
     p.add_argument("--responses", required=True, help="回复集文件，或 builtin:<名字>")
-    p.add_argument("--capabilities", default="", help="spatiotemporal,long-context-stress（style 总是启用）")
+    p.add_argument("--capabilities", default="", help="style,epistemic,spatiotemporal,long-context-stress")
     p.add_argument("--labels", default="", help="人工盲评标签（labels/v1）")
     p.add_argument("--intervention", default="", help="预注册的干预变量（逗号分隔，写进 manifest）")
     p.add_argument("--intervention-note", default="")

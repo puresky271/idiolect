@@ -10,11 +10,14 @@ for _p in (_ROOT, _ROOT / "tools",
     if str(_p) not in _sys.path:
         _sys.path.insert(0, str(_p))
 from _paths import CORPUS_DIR, DATA, REPORT, ROOT  # noqa: E402,F401
+from _paths import load_mygo
+
+load_mygo()
 import importlib
 import inspect
 
 PKGS = ['anon', 'soyo', 'tomori', 'taki', 'rana']
-PKG_DIR = ROOT / 'idiolect' / 'characters'
+PKG_DIR = ROOT / 'packs/mygo/idiolect_pack_mygo/characters'
 # 宿主项目里的 VOICE_CONSTRAINTS.md / PROGRESS.md / voice_mood.py 不随本仓库发布
 # （前两份是开发记录，后一份依赖宿主的 mood 基建），所以不列进来当期望组件。
 COMPONENTS = ['__init__.py', 'api.py', 'canon.py', 'voice.py', 'voice_check', 'turn_logic']
@@ -48,7 +51,7 @@ print()
 print('=== voice_check 阈值对照（只素世/乐奈有）===')
 for p in ('soyo', 'rana'):
     try:
-        m = importlib.import_module(f'{p}.voice_check')
+        m = importlib.import_module(f'idiolect_pack_mygo.characters.{p}.voice_check')
         vals = {k: getattr(m, k) for k in dir(m)
                 if k.isupper() and isinstance(getattr(m, k), (int, float, str, tuple))}
         print(f'  {p}: {vals}')
@@ -59,7 +62,7 @@ print()
 print('=== turn_logic 入口暴露的子系统 ===')
 for p in PKGS:
     try:
-        m = importlib.import_module(f'idiolect.characters.{p}.turn_logic')
+        m = importlib.import_module(f'idiolect_pack_mygo.characters.{p}.turn_logic')
         src = inspect.getsource(m)
         n = src.count('try:')
         keys = [k for k in dir(m) if k.endswith('_SCENES')]

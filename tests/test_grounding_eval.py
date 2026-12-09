@@ -4,8 +4,11 @@
 """
 from __future__ import annotations
 
+import pytest
+
+pytestmark = pytest.mark.usefixtures("mygo_pack")
+
 import copy
-import os
 import unittest
 from unittest import mock
 
@@ -162,42 +165,24 @@ class ResponseSemanticsTests(unittest.TestCase):
 
 
 class StyleAxisTests(unittest.TestCase):
-    def test_wheel_only_install_marks_tool_scorers_unavailable_not_pass(self):
-        from idiolect.evals import style_axis
-
-        style_axis.load_tools.cache_clear()
-        try:
-            with mock.patch.dict(os.environ, {"IDIOLECT_STYLE_TOOLS": "0"}):
-                res = _run("language-only", "language-only.healthy", "")
-        finally:
-            style_axis.load_tools.cache_clear()
-        cov = res["aggregate"]["coverage"]
-        self.assertIn("style.oob_high", cov["scorer_unavailable"])
-        self.assertTrue(any("缺评分模块" in n for n in res["gate"]["notes"]))
-        self.assertEqual(res["gate"]["verdict"], "PASS")   # length_cap 仍有有效判定
-
-    def test_tools_present_but_dependency_missing_degrades_instead_of_crashing(self):
+    def test_portable_checks_work_without_optional_dependencies(self):
         import sys
 
-        from idiolect.evals import style_axis
-
-        style_axis.load_tools.cache_clear()
-        try:
-            # 模拟仓库 tools/ 在场、但 jieba 没装：分词首次导入 jieba 时失败
-            with mock.patch.dict(sys.modules, {"jieba": None}):
-                features = sys.modules.get("style_features")
-                if features is not None:              # 清掉分词器缓存，迫使它重新导入 jieba
-                    features._jieba = None
-                self.assertIsNone(style_axis.load_tools())
-                res = _run("language-only", "language-only.healthy", "")
-        finally:
-            style_axis.load_tools.cache_clear()
+        with mock.patch.dict(sys.modules, {"jieba": None, "numpy": None, "openai": None}):
+            res = _run("language-only", "language-only.healthy", "")
         self.assertEqual(res["gate"]["verdict"], "PASS")
-        self.assertIn("style.sentence_cap", res["aggregate"]["coverage"]["scorer_unavailable"])
+        self.assertFalse(res["aggregate"]["coverage"]["scorer_unavailable"])
+        self.assertEqual(_status(res, "lang-rana-comfort", "style.sentence_cap"), "pass")
+
+    def test_thinking_leak_fails_even_when_cleaned(self):
+        res = _run("language-only", "language-only.healthy", "",
+                   lambda raw: _set_reply(raw, "lang-rana-comfort", "<think>x</think>"))
+        self.assertEqual(_status(res, "lang-rana-comfort", "style.leak"), "fail")
+        self.assertEqual(res["gate"]["verdict"], "FAIL")
 
     def test_length_cap_uses_the_same_number_written_into_the_prompt(self):
-        from idiolect.scene_classifier import classify
-        from idiolect.style_target import build_style_target_block, style_caps
+        from idiolect_pack_mygo.scene_classifier import classify
+        from idiolect_pack_mygo.style_target import build_style_target_block, style_caps
 
         caps = style_caps("乐奈", classify("我一直在哭，快撑不住了", "乐奈") or "")
         block = build_style_target_block("乐奈", caps["scene"])

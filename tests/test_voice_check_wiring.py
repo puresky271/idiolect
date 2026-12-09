@@ -8,6 +8,11 @@
   · 非本角色 / 未知角色一律透传且不报错；
   · 返回契约：`text` 永远在、`violations` 是 dict（与 soyo/rana 对齐）。
 """
+
+import pytest
+
+pytestmark = pytest.mark.usefixtures("mygo_pack")
+
 import os
 import unittest
 from unittest import mock

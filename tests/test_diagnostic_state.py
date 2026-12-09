@@ -1,9 +1,14 @@
 """诊断不得消费真实去重状态，也不能回滚其他线程的更新。"""
+
+import pytest
+
+pytestmark = pytest.mark.usefixtures("mygo_pack")
+
 from datetime import datetime
 import threading
 import unittest
 from idiolect import scene_engine as se
-from idiolect.assemble import _build_layers, layer_sizes
+from idiolect_pack_mygo.assemble import _build_layers, layer_sizes
 
 
 class DiagnosticStateTests(unittest.TestCase):

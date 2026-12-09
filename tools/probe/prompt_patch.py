@@ -18,6 +18,9 @@ for _p in (_ROOT, _ROOT / "tools",
     if str(_p) not in _sys.path:
         _sys.path.insert(0, str(_p))
 from _paths import CORPUS_DIR, DATA, REPORT, ROOT  # noqa: E402,F401
+from _paths import load_mygo
+
+load_mygo()
 
 import json
 from pathlib import Path
@@ -233,7 +236,7 @@ def _persona_card_from_code(char_key: str, *, drop_rana_register: bool) -> str:
     探针若直接用夹具，就测不到 manifest 层的改动。这里现读 registry 的 canon / voice，
     保证测的是当前代码；A/B 两臂都走它，唯一差别就是要测的那个块。
 
-    2026-09-13 修：旧实现 import 的 `idiolect.style_target._get_persona_card` 在发布版
+    2026-09-13 修：旧实现 import 的 `idiolect_pack_mygo.style_target._get_persona_card` 在发布版
     仓库里不存在（那是私有完整系统的入口），live_persona 系补丁一跑就 ImportError。
     发布版的 persona card 就是 canon + voice，从 `idiolect.registry` 取。
     """
@@ -312,7 +315,7 @@ def apply_patch(system: str, char_key: str, patch: str, targets: dict,
         # 由 tools/distill/export_scene_targets.py 生成）。
         # 2026-09-13 修：这条臂的 import 曾指向一个不存在的 `scene_targets` 模块、
         # 必然 ImportError —— 此前是死的。
-        from idiolect.scene_length_targets import get_scene_target
+        from idiolect_pack_mygo.scene_length_targets import get_scene_target
         st = get_scene_target(name, scene)
         if not st:
             # 不再静默返回原 prompt：那等于把处理臂悄悄变成对照组。

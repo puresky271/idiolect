@@ -34,6 +34,10 @@
 """
 from __future__ import annotations
 
+import pytest
+
+pytestmark = pytest.mark.usefixtures("mygo_pack")
+
 import importlib.util
 import json
 import os
@@ -318,14 +322,16 @@ class EvidenceCheckTests(unittest.TestCase):
         """
         pins = []
         for char, kws in EV.EXCLUSIVE_ROLES.items():
-            src = (ROOT / "idiolect" / "characters" / char / "canon.py").read_text(encoding="utf-8")
+            src = (ROOT / "packs/mygo/idiolect_pack_mygo/characters" / char / "canon.py").read_text(
+                encoding="utf-8")
             pins += [("canon", char, kw, kw in src) for kw in kws]
         for school, chars in EV.SCHOOL_OF.items():
             for char in chars:
-                src = (ROOT / "idiolect" / "characters" / char / "canon.py").read_text(encoding="utf-8")
+                src = (ROOT / "packs/mygo/idiolect_pack_mygo/characters" / char / "canon.py").read_text(
+                encoding="utf-8")
                 pins.append(("canon", char, school, school in src))
         for char, nicks in EV.ALLOWED_NICKS.items():
-            src = (ROOT / "idiolect" / "characters" / char / "voice.py").read_text(encoding="utf-8")
+            src = (ROOT / "packs/mygo/idiolect_pack_mygo/characters" / char / "voice.py").read_text(encoding="utf-8")
             pins += [("voice", char, nick, nick in src or nick.lower() in src.lower())
                      for nick in nicks]
         bad = [p for p in pins if not p[3]]

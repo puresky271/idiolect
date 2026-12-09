@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class PromptViewTests(unittest.TestCase):
     def run_cli(self, *args):
-        return subprocess.run([sys.executable, '-X', 'utf8', '-m', 'idiolect', *args],
+        return subprocess.run([sys.executable, '-X', 'utf8', '-m', 'idiolect', '--pack-dir', 'packs/mygo', *args],
                               cwd=ROOT, capture_output=True, text=True, encoding='utf8')
 
     def test_layer_view_equals_full_prompt(self):

@@ -30,7 +30,19 @@ def _env_path(name: str, default: Path) -> Path:
 
 CORPUS_DIR = _env_path("IDIOLECT_CORPUS_DIR", ROOT / "raw" / "gold")
 REPORT = _env_path("IDIOLECT_REPORT_DIR", ROOT / "report")
-DATA = _env_path("IDIOLECT_DATA_DIR", ROOT / "data")
+DATA = _env_path("IDIOLECT_DATA_DIR", ROOT / "packs" / "mygo" / "data")
+
+
+def load_mygo():
+    """Activate the repository's optional pack for a MyGO-specific tool."""
+    import sys
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from idiolect.packs import get_pack, load_pack_dir
+    try:
+        return get_pack("mygo")
+    except KeyError:
+        return load_pack_dir(ROOT / "packs/mygo")
 
 
 def corpus_file(lang: str = "cn") -> Path:

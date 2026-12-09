@@ -1,85 +1,47 @@
-"""命令行入口：`python -m idiolect <命令>`。
-
-装完包（`pip install .`）之后，不克隆仓库、不需要语料也能用的最小演示：
-
-  list                          列出内置的五个示例角色
-  prompt <角色> <用户的话>       打印这一刻装配出的完整 system prompt
-  sizes  <角色> <用户的话>       只打印四层各自的字符数
-  showcase <用户的话>           并排查看五人命中的场景与四层预算
-  chat   <角色> <用户的话>       走 OpenAI 兼容端点真实对话一轮
-                                （读环境变量 LLM_API_KEY / LLM_BASE_URL / LLM_MODEL，
-                                 需要 `pip install "idiolect[llm]"`）
-
-评测（离线命令零密钥、零网络；见 docs/09-evidence-grounding.md）：
-
-  capabilities                  列出评测能力：style（默认）/ spatiotemporal / long-context-stress
-  contract validate|project     校验合同文件 / 把显式快照投影成证据上下文
-  bench list|inspect            查看内置 suite、任务与模型可见 messages
-  eval                          离线评测：双轴判定 + 门禁 + 实验登记（manifest）
-  run                           生成回复：--dry-run 占位，或 --yes 显式付费调用
-  compare <实验A> <实验B>        先判可比性，再做 family 配对比较
-  report <实验目录…>             导出离线 inspect HTML
-  selftest                      同链变异体 + 健康反控制
-
-角色名支持别名：`乐奈` / `rana` / `要乐奈` 等价（完整别名表见 `idiolect/registry.py`）。
-"""
+"""Command-line access to active packs, prompt assembly and offline evaluation."""
 from __future__ import annotations
 
 import argparse
 import os
 import sys
 
-from . import assemble as _assembly
-from .assemble import LAYER_ORDER, build_messages, build_system_prompt, layer_sizes
-from .registry import canonicalize_name, postprocess_reply
-from .scene_classifier import classify
+from pathlib import Path
 
-# canonical 名 → 一句可检验的风格数字（数据源：idiolect/style_target.py 的 STYLE_TARGETS）
-_CHARACTERS = ("爱音", "灯", "立希", "素世", "乐奈")
-_STYLE_HINTS = {
-    "爱音": "反应快、外放，容易把话题推向具体行动",
-    "灯": "停顿多、感受细，常用不完整的短句",
-    "立希": "短促直接，先处理眼前的问题",
-    "素世": "克制柔和，措辞留有余地",
-    "乐奈": "极短、跳跃，容易被猫和当下兴趣带走",
-}
+from .packs import PackNotLoadedError, get_pack, list_packs, load_pack_dir, require_actor
+from .assemble import LAYER_ORDER, build_messages, build_system_prompt, layer_sizes
+from .registry import postprocess_reply
 
 
 def _cmd_list() -> int:
-    print("内置示例角色（《BanG Dream! It's MyGO!!!!!》）：")
-    for name in _CHARACTERS:
-        print(f"  {name}")
-    print("\n别名示例：rana / 要乐奈 / 楽奈 → 乐奈；完整表见 idiolect/registry.py")
+    for pack in list_packs():
+        print(f"{pack.pack_id}: {', '.join(pack.actors())}")
+    if not list_packs():
+        print("Load a domain pack with --pack-dir <path>", file=sys.stderr)
+        return 2
     return 0
 
 
-def _resolve(char: str) -> str:
-    name = canonicalize_name(char)
-    if not name:
-        print(f"不认识的角色：{char!r}（可用：{'、'.join(_CHARACTERS)}，或别名）", file=sys.stderr)
-        raise SystemExit(2)
-    return name
-
-
 def _cmd_prompt(args: argparse.Namespace) -> int:
-    char = _resolve(args.char)
+    pack, char = require_actor(args.char)
     if args.layers is not None:
         wanted = {k.strip() for k in args.layers.split(",") if k.strip()}
         unknown = wanted.difference(LAYER_ORDER)
         if not wanted or unknown:
             print(f"无效的层选择：{args.layers!r}；可用：{','.join(LAYER_ORDER)}", file=sys.stderr)
             return 2
-        # 动态模块会消费会话状态；分层视图只能装配一次。
-        blocks = _assembly._build_layers(
-            char, args.text, include_turn_logic=not args.no_turn_logic)
+        from .scene_engine import isolated_session_state
         for key in LAYER_ORDER:
-            if key in wanted and blocks.get(key, "").strip():
-                print(f"── {key} ──\n{blocks[key].strip()}\n")
+            if key in wanted:
+                with isolated_session_state():
+                    block = pack.build_system_prompt(char, args.text, layers=(key,),
+                                                     include_turn_logic=not args.no_turn_logic)
+                if block:
+                    print(f"── {key} ──\n{block}\n")
         return 0
     system = build_system_prompt(
         char, args.text,
         include_turn_logic=not args.no_turn_logic)
-    scene = classify(args.text, char)
+    scene = pack.classify_scene(args.text, char)
     if scene:
         print(f"# 命中场景：{scene}\n", file=sys.stderr)
     print(system)
@@ -87,7 +49,7 @@ def _cmd_prompt(args: argparse.Namespace) -> int:
 
 
 def _cmd_sizes(args: argparse.Namespace) -> int:
-    char = _resolve(args.char)
+    pack, char = require_actor(args.char)
     sizes = layer_sizes(char, args.text)
     for key in LAYER_ORDER:
         print(f"{key:<14}{sizes.get(key, 0):>8} 字")
@@ -96,34 +58,19 @@ def _cmd_sizes(args: argparse.Namespace) -> int:
 
 
 def _cmd_showcase(args: argparse.Namespace) -> int:
-    """不调用模型的五人并排展示，作为首次接触和评测前置检查。"""
-    text = args.text.strip()
-    if not text:
-        print("请提供一句用户输入，例如：idiolect showcase \"我今天有点撑不住了\"", file=sys.stderr)
-        return 2
-    print("idiolect 五人展示（只读装配，不调用模型）")
-    print(f"用户输入：{text}\n")
-    print(f"{'角色':<6}{'命中场景':<18}{'四层合计':>10}  风格提示")
-    print("-" * 76)
-    for char in _CHARACTERS:
-        scene = classify(text, char) or "（无专属场景）"
-        total = sum(layer_sizes(char, text).values())
-        print(f"{char:<6}{scene:<18}{total:>8} 字  {_STYLE_HINTS[char]}")
-    print("\n下一步：")
-    print("  体验：将本仓库的 skills/mygo-five-roleplay/ 交给 Claude 或 Codex，先选择角色。")
-    print("  解释：idiolect prompt <角色> <同一句输入>")
-    print("  评测：py -X utf8 tools/probe/probe_runner.py --help")
+    """Show the scene and layer budget for each active actor."""
+    if not list_packs():
+        return _cmd_list()
+    for pack in list_packs():
+        for char in pack.actors():
+            scene = pack.classify_scene(args.text, char)
+            print(f"{pack.pack_id}/{char}  {scene or '-'}  {sum(layer_sizes(char, args.text).values())} 字")
     return 0
 
 
 def _cmd_chat(args: argparse.Namespace) -> int:
-    char = _resolve(args.char)
-    try:
-        from openai import OpenAI
-    except ImportError:
-        print("chat 需要 openai 库：pip install \"idiolect[llm]\"（或 pip install openai）",
-              file=sys.stderr)
-        return 2
+    pack, char = require_actor(args.char)
+    from ._completion import complete
     api_key = os.environ.get("LLM_API_KEY", "").strip()
     base_url = os.environ.get("LLM_BASE_URL", "").strip()
     model = os.environ.get("LLM_MODEL", "").strip()
@@ -132,11 +79,8 @@ def _cmd_chat(args: argparse.Namespace) -> int:
         return 2
 
     messages = build_messages(char, args.text)
-    client = OpenAI(api_key=api_key, base_url=base_url)
-    resp = client.chat.completions.create(
-        model=model, messages=messages,
-        temperature=args.temperature, max_tokens=args.max_tokens)
-    raw = resp.choices[0].message.content or ""
+    raw, _ = complete(base_url, api_key, model=model, messages=messages, temperature=args.temperature,
+                      max_tokens=args.max_tokens)
     cleaned = postprocess_reply(char, raw)
     print(cleaned["text"])
     violations = cleaned.get("violations") or {}
@@ -145,13 +89,24 @@ def _cmd_chat(args: argparse.Namespace) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None = None) -> int:
     """解析命令行并分派到对应子命令；返回进程退出码。"""
     parser = argparse.ArgumentParser(
         prog="python -m idiolect",
-        description="把角色的说话方式装配成 system prompt（示例角色：MyGO!!!!! 五人）")
+        description="Assemble prompts and evaluate domain packs")
+    loader = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    loader.add_argument("--pack-dir", action="append", default=[], metavar="PATH")
+    options, argv = loader.parse_known_args(argv)
+    for path in options.pack_dir:
+        load_pack_dir(path)
+    parser.add_argument("--pack-dir", metavar="PATH", help="Load a domain pack (repeatable)")
     sub = parser.add_subparsers(dest="cmd")
 
+    p_pack = sub.add_parser("pack", help="List, inspect or validate domain packs")
+    actions = p_pack.add_subparsers(dest="action", required=True)
+    actions.add_parser("list")
+    for action in ("info", "validate"):
+        actions.add_parser(action).add_argument("pack", help="Pack ID or directory")
     sub.add_parser("list", help="列出内置示例角色")
 
     p_prompt = sub.add_parser("prompt", help="打印装配出的完整 system prompt")
@@ -165,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     p_sizes.add_argument("char")
     p_sizes.add_argument("text")
 
-    p_showcase = sub.add_parser("showcase", help="并排查看五人命中的场景与四层预算（不调用模型）")
+    p_showcase = sub.add_parser("showcase", help="并排查看已加载角色的场景与层预算（不调用模型）")
     p_showcase.add_argument("text")
 
     p_chat = sub.add_parser("chat", help="走 OpenAI 兼容端点真实对话一轮")
@@ -178,6 +133,28 @@ def main(argv: list[str] | None = None) -> int:
     register(sub)
 
     args = parser.parse_args(argv)
+    if args.cmd == "pack":
+        if args.action == "list":
+            return _cmd_list()
+        pack = load_pack_dir(args.pack) if Path(args.pack).is_dir() else get_pack(args.pack)
+        if args.action == "validate":
+            from .evals.suites import load_responses, load_suite
+            files = pack.benchmarks()
+            suites = {s.suite_id: s for s in (load_suite(str(path)) for path in files.values()
+                                              if ".replay." not in path.name)}
+            for path in files.values():
+                if ".replay." in path.name:
+                    suite = suites[path.name.split(".replay.")[0]]
+                    replay = load_responses(str(path), suite)
+                    if replay.issues or replay.suite_id != suite.suite_id or replay.suite_sha256 != suite.sha256:
+                        raise ValueError(f"Invalid or stale replay: {path.name}")
+            for actor in pack.actors():
+                if not pack.has_actor(actor) or not pack.build_system_prompt(actor, ""):
+                    raise ValueError(f"Invalid actor: {actor}")
+        print(f"{pack.pack_id} {pack.version} ({pack.locale}) {pack.description}")
+        print(", ".join(pack.actors()))
+        print(pack.source_digest())
+        return 0
     if args.cmd in HANDLERS:
         return HANDLERS[args.cmd](args)
     if args.cmd == "list":
@@ -192,6 +169,15 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_chat(args)
     parser.print_help()
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Dispatch a CLI command and report pack resolution errors without a traceback."""
+    try:
+        return _main(argv)
+    except (PackNotLoadedError, KeyError, ValueError, OSError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
