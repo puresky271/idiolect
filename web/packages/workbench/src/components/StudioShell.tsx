@@ -34,7 +34,7 @@ export function StudioShell({
   apiBaseUrl = "",
 }: StudioShellProps) {
   const [internalLang, setInternalLang] = useState<Lang>("en");
-  const [internalTheme, setInternalTheme] = useState<Theme>("light");
+  const [internalTheme, setInternalTheme] = useState<Theme>("dark");
   const [activeTab, setActiveTab] = useState<WorkbenchTab>(initialTab);
   const [mode, setMode] = useState<BridgeMode>("static");
   const [serverVersion, setServerVersion] = useState<string>("0.2.0");

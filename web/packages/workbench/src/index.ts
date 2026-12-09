@@ -1,4 +1,5 @@
 export { DataBridge } from "./bridge/DataBridge";
+export { CustomSelect } from "./components/CustomSelect";
 export { BlindAdjudicationWorkbench } from "./components/BlindAdjudicationWorkbench";
 export { ContextHorizonWorkbench } from "./components/ContextHorizonWorkbench";
 export { DualAxisMutationWorkbench } from "./components/DualAxisMutationWorkbench";
@@ -7,4 +8,5 @@ export { SegmentedControl } from "./components/SegmentedControl";
 export { StatusCell } from "./components/StatusCell";
 export { StudioShell } from "./components/StudioShell";
 export { DICTIONARIES } from "./i18n";
+export { STATIC_SELFTEST } from "./data/fixtures";
 export * from "./types";

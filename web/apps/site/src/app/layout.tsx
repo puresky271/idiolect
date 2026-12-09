@@ -1,26 +1,32 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { SiteProvider } from "../components/SiteContext";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const geistSans = Geist({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-space-grotesk",
+  variable: "--font-geist-sans",
   display: "swap",
 });
 
-const plexMono = IBM_Plex_Mono({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-plex-mono",
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export const metadata: Metadata = {
-  title: "idiolect: Context Contract Compiler & HCI Audit Workbench",
+  title: "idiolect — Verification Infrastructure for Conversational AI",
   description:
-    "Zero-dependency context contract compiler, 25-mutant self-testing evaluation harness, and interactive HCI audit workbench for conversational AI.",
+    "Zero-dependency context contract compiler, dual-axis & voice-similarity evaluation harness, 25-mutant self-test suite, and local HCI audit workbench.",
+  icons: {
+    icon: `${basePath}/icon.png`,
+    apple: `${basePath}/icon.png`,
+  },
 };
 
 export default function RootLayout({
@@ -31,8 +37,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="light"
-      className={`${spaceGrotesk.variable} ${plexMono.variable}`}
+      data-theme="dark"
+      className={`${geistSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <body>

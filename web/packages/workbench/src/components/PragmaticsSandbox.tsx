@@ -5,6 +5,7 @@ import type { DataBridge } from "../bridge/DataBridge";
 import { PRAGMATICS_PRESETS } from "../data/fixtures";
 import { DICTIONARIES } from "../i18n";
 import type { Lang, PragmaticsAnalysisResponse } from "../types";
+import { CustomSelect } from "./CustomSelect";
 import { StatusCell } from "./StatusCell";
 
 interface PragmaticsSandboxProps {
@@ -64,18 +65,16 @@ export function PragmaticsSandbox({ bridge, lang, flat = false }: PragmaticsSand
           <label className="id-field-label" htmlFor="prag-preset">
             {t.presetLabel}
           </label>
-          <select
+          <CustomSelect
             id="prag-preset"
-            className="id-select"
+            ariaLabel={t.presetLabel}
             value={presetId}
-            onChange={(e) => handlePreset(e.target.value)}
-          >
-            {PRAGMATICS_PRESETS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {lang === "zh" ? p.label_zh : p.label_en}
-              </option>
-            ))}
-          </select>
+            onChange={handlePreset}
+            options={PRAGMATICS_PRESETS.map((p) => ({
+              value: p.id,
+              label: lang === "zh" ? p.label_zh : p.label_en,
+            }))}
+          />
         </div>
 
         <div className="id-field" style={{ flex: "1 1 200px" }}>
@@ -203,14 +202,29 @@ export function PragmaticsSandbox({ bridge, lang, flat = false }: PragmaticsSand
               <div
                 key={`${i}-${seg.slice(0, 12)}`}
                 style={{
+                  display: "flex",
+                  alignItems: "baseline",
+                  gap: "0.65rem",
                   fontSize: "var(--text-sm)",
-                  padding: "0.35rem 0.6rem",
-                  borderLeft: "2px solid var(--accent)",
+                  padding: "0.52rem 0.78rem",
+                  border: "1px solid var(--border-subtle)",
+                  borderRadius: "var(--radius-md)",
                   background: "var(--surface-2)",
-                  marginBottom: "0.35rem",
+                  marginBottom: "0.42rem",
+                  lineHeight: 1.55,
                 }}
               >
-                {seg}
+                <span
+                  className="id-mono"
+                  style={{
+                    fontSize: "var(--text-xs)",
+                    color: "var(--ink-muted)",
+                    flexShrink: 0,
+                  }}
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span style={{ color: "var(--ink)", minWidth: 0 }}>{seg}</span>
               </div>
             ))}
           </div>

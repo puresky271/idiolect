@@ -6,6 +6,7 @@ import type { DataBridge } from "../bridge/DataBridge";
 import { DUAL_AXIS_POINTS, SELFTEST_STAGES, STATIC_SELFTEST } from "../data/fixtures";
 import { DICTIONARIES } from "../i18n";
 import type { DualAxisTaskPoint, Lang, SelftestResult } from "../types";
+import { CustomSelect } from "./CustomSelect";
 import { SegmentedControl } from "./SegmentedControl";
 import { StatusCell } from "./StatusCell";
 
@@ -99,37 +100,39 @@ export function DualAxisMutationWorkbench({ bridge, lang }: DualAxisMutationWork
       {view === "quadrant" ? (
         <>
           <div className="id-controls-bar">
-            <div className="id-field">
+            <div className="id-field" style={{ minWidth: 200 }}>
               <label className="id-field-label" htmlFor="mat-suite">
                 {t.suiteFilter}
               </label>
-              <select
+              <CustomSelect
                 id="mat-suite"
-                className="id-select"
+                ariaLabel={t.suiteFilter}
                 value={suiteFilter}
-                onChange={(e) => setSuiteFilter(e.target.value)}
-              >
-                <option value="all">{t.suiteAll}</option>
-                <option value="socratic-tutor">socratic-tutor</option>
-                <option value="clinical-triage">clinical-triage</option>
-                <option value="spatiotemporal-core">spatiotemporal-core (opt-in)</option>
-              </select>
+                onChange={setSuiteFilter}
+                options={[
+                  { value: "all", label: t.suiteAll },
+                  { value: "socratic-tutor", label: "socratic-tutor" },
+                  { value: "clinical-triage", label: "clinical-triage" },
+                  { value: "spatiotemporal-core", label: "spatiotemporal-core (opt-in)" },
+                ]}
+              />
             </div>
 
-            <div className="id-field">
+            <div className="id-field" style={{ minWidth: 165 }}>
               <label className="id-field-label" htmlFor="mat-stage">
                 {t.stageFilter}
               </label>
-              <select
+              <CustomSelect
                 id="mat-stage"
-                className="id-select"
+                ariaLabel={t.stageFilter}
                 value={stageFilter}
-                onChange={(e) => setStageFilter(e.target.value)}
-              >
-                <option value="all">{t.stageAll}</option>
-                <option value="response">response</option>
-                <option value="prompt_boundary">prompt_boundary</option>
-              </select>
+                onChange={setStageFilter}
+                options={[
+                  { value: "all", label: t.stageAll },
+                  { value: "response", label: "response" },
+                  { value: "prompt_boundary", label: "prompt_boundary" },
+                ]}
+              />
             </div>
 
             <div className="id-field">

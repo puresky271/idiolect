@@ -2,301 +2,512 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Copy } from "lucide-react";
-import {
-  DataBridge,
-  PragmaticsSandbox,
-  SegmentedControl,
-  StudioShell,
-} from "@idiolect/workbench";
+import { ArrowRight, ArrowUpRight, BookOpen, Check, Copy, FileCode2, Github, Layers, ShieldCheck, Terminal } from "lucide-react";
+import { DataBridge, PragmaticsSandbox, SegmentedControl, StatusCell, StudioShell } from "@idiolect/workbench";
+import { HeroOpticalEmblem } from "./HeroOpticalEmblem";
 import { PipelineSchematic } from "./PipelineSchematic";
 import { useSite } from "./SiteContext";
-import { SiteHeader } from "./SiteHeader";
+import { BrandMark, SiteHeader } from "./SiteHeader";
+import { VoiceBenchmarkExplorer } from "./VoiceBenchmarkExplorer";
 
-type IntegrationTab = "cli" | "pytest" | "sarif" | "otel" | "schemas";
+type DxTab = "cli" | "voice" | "pytest" | "sarif" | "otel";
 
-const SNIPPETS: Record<IntegrationTab, { title: string; code: string }> = {
+const SNIPPETS: Record<DxTab, { title: string; code: string }> = {
   cli: {
-    title: "Zero-dependency CLI & uvx quickstart",
-    code: `# Run offline health check and 25-mutant self-test with zero third-party deps
-pip install idiolect
-idiolect doctor
-idiolect selftest
+    title: "Zero-dependency CLI & offline health check",
+    code: `# Run 25-mutant in-chain self-test with zero installation
+uvx --from git+https://github.com/puresky271/idiolect idiolect selftest
 
 # Evaluate built-in bilingual reference packs
-idiolect eval --suite clinical-triage --responses builtin:clinical-triage.healthy --capabilities style,epistemic
+python -m idiolect eval --suite socratic-tutor --responses builtin:socratic-tutor.healthy
+python -m idiolect eval --suite clinical-triage --responses builtin:clinical-triage.defects
 
-# Launch the local interactive HCI Audit Studio (stdlib HTTP server)
-idiolect serve --port 8787`,
+# Launch zero-dependency local HCI Audit Studio
+python -m idiolect serve --port 8787`,
+  },
+  voice: {
+    title: "Multi-character corpus-distilled voice similarity",
+    code: `# Score 5-character voice fidelity, composite & 5x5 separation matrix
+python -m idiolect --pack-dir packs/mygo voice score \\
+  --suite mygo-voice-similarity \\
+  --responses builtin:mygo-voice-similarity.healthy
+
+# Evaluate live LLM probe JSONL directly against corpus baselines
+python -m idiolect --pack-dir packs/mygo voice score \\
+  --probe-jsonl report/probe_run1.jsonl`,
   },
   pytest: {
-    title: "Built-in pytest11 contract plugin",
-    code: `# Automatically discovered via [project.entry-points."pytest11"]
-def test_intake_response_contract(idiolect_assert):
-    idiolect_assert.evidence_contract({
-        "schema_version": "evidence-context/v1",
-        "observer_id": "intake-desk",
-        "as_of": "2026-09-12T15:00:00+09:00",
-        "current": [{"evidence_id": "ev-1", "status": "current", "text": "Dry cough today."}],
-        "history": [],
-        "unknown": [{"evidence_id": "ev-3", "status": "unknown", "text": "CBC not yet run."}],
-    })
-    idiolect_assert.no_assistant_ese(
-        "You reported a dry cough today. When did it start?",
-        concrete_lexicon=["dry cough", "CBC"],
+    title: "Native pytest11 assertions (zero extra test harness)",
+    code: `def test_triage_grounding_and_register(idiolect_workspace, assert_grounded, assert_no_assistant_ese):
+    assert_grounded(
+        "clinical-triage",
+        "builtin:clinical-triage.healthy",
+        capabilities=("style", "epistemic"),
+    )
+    assert_no_assistant_ese(
+        "No X-ray has been done yet. Let's check your oxygen level first.",
+        actor="triage-en",
     )`,
   },
   sarif: {
-    title: "GitHub Code Scanning SARIF 2.1.0 & JUnit XML",
-    code: `# Emit native SARIF 2.1.0 for GitHub Security Alerts or JUnit XML for CI pipelines
-idiolect selftest --format sarif --output selftest.sarif
-idiolect eval --suite socratic-tutor --responses builtin:socratic-tutor.healthy \\
-  --format junit --output eval.xml
+    title: "Native SARIF 2.1.0, JUnit XML & checksum-verified bundles",
+    code: `# Emit GitHub Code Scanning SARIF & CI JUnit XML
+python -m idiolect selftest --format sarif --output report/selftest.sarif
+python -m idiolect eval --suite clinical-triage \\
+  --responses builtin:clinical-triage.healthy \\
+  --format junit --output report/junit.xml
 
-# Package and cryptographically verify a portable .idiolect.zip study bundle
-idiolect bundle pack report/run-01 --out study-01.idiolect.zip
-idiolect bundle verify study-01.idiolect.zip`,
+# Package and verify portable SHA-256 experiment archive
+python -m idiolect bundle pack report/experiments/<exp_id> --out run.idiolect.zip
+python -m idiolect bundle verify run.idiolect.zip`,
   },
   otel: {
-    title: "OpenTelemetry GenAI (gen_ai.* / mcp.*) OTLP-JSON bridge",
-    code: `from idiolect.adapters.otel_genai import otel_spans_to_snapshot, trace_to_otel_spans
+    title: "OpenTelemetry GenAI span projection (explicit redaction)",
+    code: `from idiolect.adapters.otel_genai import otel_spans_to_snapshot, otel_spans_to_response_set
 
-# Project sanitized OTLP-JSON spans into explicit-snapshot/v1 without touching databases
-snapshot = otel_spans_to_snapshot(otlp_export_payload, observer_id="triage-desk")
-
-# Export ContextWorkspace compilation traces as gen_ai.* semantic-convention spans
-spans = trace_to_otel_spans(workspace_trace, service_name="idiolect-audit")`,
-  },
-  schemas: {
-    title: "Draft 2020-12 JSON Schemas with $schema IDE validation",
-    code: `# Inspect all 7 bundled JSON Schemas (including response-boundary/v1)
-idiolect schema list
-idiolect schema show evidence-context.v1
-
-# Validate an explicit-snapshot/v1 or evidence-context/v1 contract offline
-idiolect contract validate builtin:snapshot.example`,
+# Project explicitly redacted OTLP-JSON gen_ai.* / mcp.* spans
+snapshot = otel_spans_to_snapshot(
+    otlp_payload,
+    observer_id="clinician_intake",
+    as_of="2026-09-12T15:00:00+09:00",
+    redacted=True,
+)
+responses = otel_spans_to_response_set(otlp_payload, suite, arm="prod-trace")`,
   },
 };
 
 const BIBTEX = `@software{idiolect_2026,
-  author       = {puresky271},
-  title        = {idiolect: Zero-Dependency Context Contract Compiler, Mutation-Tested Evaluation Harness, and Interactive HCI Audit Workbench},
-  version      = {0.2.0},
-  year         = {2026},
-  url          = {https://github.com/puresky271/idiolect},
-  license      = {MIT}
+  title   = {idiolect: Zero-Dependency Context Contract Compiler, Dual-Axis & Voice-Similarity Evaluation Harness, and HCI Audit Workbench},
+  author  = {puresky271},
+  year    = {2026},
+  version = {0.2.0},
+  license = {MIT},
+  url     = {https://github.com/puresky271/idiolect}
 }`;
+
+const UVX_CMD = "uvx --from git+https://github.com/puresky271/idiolect idiolect selftest";
 
 export function LandingContent() {
   const { lang, setLang, theme, toggleTheme } = useSite();
-  const [dxTab, setDxTab] = useState<IntegrationTab>("cli");
-  const [copiedKey, setCopiedKey] = useState<string>("");
-
+  const [dxTab, setDxTab] = useState<DxTab>("cli");
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const sandboxBridge = useMemo(() => new DataBridge("static"), []);
 
-  const copyText = (key: string, text: string) => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(() => {
-        setCopiedKey(key);
-        setTimeout(() => setCopiedKey(""), 1600);
-      });
+  const isZh = lang === "zh";
+
+  const copyText = async (key: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 1600);
+    } catch {
+      // Clipboard unavailable in restricted context
     }
   };
-
-  const isZh = lang === "zh";
 
   return (
     <>
       <SiteHeader />
 
       <main>
-        {/* Monumental Non-Split Opening Screen bleeding to y = 0 + Immediate Live Optical Bench */}
-        <section className="site-hero">
-          <div className="site-hero-copy">
-            <h1 className="site-hero-h1">
-              {isZh ? "编译可审查上下文，验证每一道评测门禁。" : "Inspect every prompt. Verify every validator."}
-            </h1>
-            <p className="site-hero-sub">
-              {isZh
-                ? "面向对话式 AI 的零依赖上下文契约编译器、25 变异体同链自测引擎与交互式 HCI 审计工作台。"
-                : "A zero-dependency context contract compiler, 25-mutant self-testing harness, and interactive HCI audit workbench for conversational AI."}
-            </p>
-            <Link href="/playground" className="id-btn id-btn-primary" style={{ padding: "0.62rem 1.2rem" }}>
-              <span>{isZh ? "进入全屏交互工作台" : "Open full workbench"}</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+        {/* ================================================================
+         * SECTION 1: COMMERCIAL BRAND HERO (Vercel Backlit × BiGym Dot-Matrix)
+         * ================================================================ */}
+        <section className="brand-hero">
+          <div className="brand-hero-dots" aria-hidden="true" />
+          <div className="brand-hero-glow" aria-hidden="true" />
+
+          <div className="brand-hero-grid">
+            <div className="brand-hero-left">
+              <div className="brand-hero-eyebrow">
+                <span className="brand-hero-eyebrow-dot" aria-hidden="true" />
+                <span>v0.2.0 · {isZh ? "零依赖 Python 标准库内核" : "Zero-dependency Python stdlib"}</span>
+              </div>
+              <h1 className="brand-hero-h1">
+                {isZh ? (
+                  <>
+                    对话式 AI 的
+                    <br />
+                    验证基础设施
+                  </>
+                ) : (
+                  <>
+                    Verification
+                    <br />
+                    Infrastructure for
+                    <br />
+                    Conversational&nbsp;AI
+                  </>
+                )}
+              </h1>
+
+              <p className="brand-hero-lead">
+                {isZh
+                  ? "零第三方运行时依赖的上下文契约编译器、非补偿双轴与角色语型相似度评测引擎、25 同链变异自测框架，以及本地 HCI 审计工作台。"
+                  : "A zero-dependency context contract compiler, non-compensatory dual-axis and voice-similarity evaluation harness, 25-mutant self-test suite, and local HCI audit studio."}
+              </p>
+
+              <div className="brand-hero-ctas">
+                <Link href="/playground" className="site-pill-primary site-pill-primary-lg">
+                  <span>{isZh ? "启动交互工作台" : "Launch Studio"}</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+                <button
+                  type="button"
+                  className="site-pill-ghost site-pill-ghost-lg id-mono"
+                  style={{ fontSize: "0.84rem" }}
+                  onClick={() => copyText("hero-uvx", UVX_CMD)}
+                >
+                  <Terminal size={14} aria-hidden="true" />
+                  <span>{copiedKey === "hero-uvx" ? (isZh ? "已复制命令" : "Copied") : "uvx idiolect selftest"}</span>
+                  {copiedKey === "hero-uvx" ? <Check size={14} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                </button>
+              </div>
+
+              {/* BiGym 2.0 Frosted Quick-Access Tiles */}
+              <div className="brand-action-tiles">
+                <a
+                  href="https://github.com/puresky271/idiolect"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="brand-action-tile"
+                >
+                  <Github size={15} aria-hidden="true" />
+                  <span>GitHub</span>
+                </a>
+                <Link href="/docs#artifact-appendix" className="brand-action-tile">
+                  <ShieldCheck size={15} aria-hidden="true" />
+                  <span>{isZh ? "Artifact 复现附录" : "Artifact Appendix"}</span>
+                </Link>
+                <Link href="/docs" className="brand-action-tile">
+                  <BookOpen size={15} aria-hidden="true" />
+                  <span>{isZh ? "概念模型与文档" : "Conceptual Model"}</span>
+                </Link>
+                <a href="#benchmarks" className="brand-action-tile">
+                  <Layers size={15} aria-hidden="true" />
+                  <span>{isZh ? "5×5 角色语型矩阵" : "5×5 Voice Matrix"}</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="brand-hero-emblem">
+              <HeroOpticalEmblem />
+            </div>
+
+            <aside className="brand-hero-anchors" aria-label="Quick section links">
+              <a href="#benchmarks" className="brand-hero-anchor-link">
+                <span>{isZh ? "5×5 角色语型与变异矩阵" : "Voice similarity & mutants"}</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </a>
+              <a href="#architecture" className="brand-hero-anchor-link">
+                <span>{isZh ? "12 层上下文与预算溯源" : "12-layer context compiler"}</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </a>
+              <a href="#studio" className="brand-hero-anchor-link">
+                <span>{isZh ? "交互式 HCI 盲评工作台" : "Local HCI audit studio"}</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </a>
+              <a href="#developers" className="brand-hero-anchor-link">
+                <span>{isZh ? "CI · SARIF · pytest11" : "CI · SARIF · pytest11"}</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </a>
+            </aside>
           </div>
 
-          <div className="site-hero-stage" id="workbench">
-            <StudioShell
-              lang={lang}
-              onLangChange={setLang}
-              theme={theme}
-              onThemeChange={toggleTheme}
-              embedded
-              probeLive={false}
-            />
+          {/* Bottom Spec Rail */}
+          <div className="brand-spec-rail">
+            <div className="brand-spec-rail-inner">
+              <span className="brand-spec-item">
+                <strong>0</strong> {isZh ? "第三方运行时依赖" : "runtime dependencies"}
+              </span>
+              <span className="brand-spec-item">
+                <strong>Python 3.11+</strong> stdlib
+              </span>
+              <span className="brand-spec-item">
+                <strong>8</strong> Draft 2020-12 Schemas
+              </span>
+              <span className="brand-spec-item">
+                <strong>24/24</strong> {isZh ? "单点变异体检出" : "mutants killed"}
+              </span>
+              <span className="brand-spec-item">
+                <strong>499</strong> {isZh ? "项契约回归测试" : "contract tests"}
+              </span>
+              <span className="brand-spec-item">
+                <strong>MIT</strong> License
+              </span>
+            </div>
           </div>
         </section>
 
-        {/* Full-Bleed Architectural Pipeline Schematic */}
-        <PipelineSchematic lang={lang} />
-
-        {/* Section 2: Asymmetric Editorial Split + Live Bilingual Pragmatics & Boundary Inspector */}
-        <section className="site-section site-section-alt">
-          <div className="site-container site-split">
-            <div>
-              <h2 className="site-h2">
-                {isZh ? "严格非补偿双轴治理与出站清洗" : "Enforce style and grounding on separate axes"}
-              </h2>
-              <p className="site-prose">
-                {isZh
-                  ? "单维聚合分往往掩盖致命交互缺陷：一条语气高度贴合的回复如果编造了未观察到的化验结果，依然是认识论违约；一条事实准确的回复如果退化为客服套话或读心模板，依然破坏用户信任校准。"
-                  : "Single composite scores hide critical interaction failures. A fluent, on-voice reply that invents an unobserved lab result still violates epistemic grounding, while a factually accurate reply that collapses into customer-service sycophancy still degrades appropriate user reliance."}
-              </p>
-              <p className="site-prose">
-                {isZh
-                  ? "idiolect 在编译入站与生成出站两侧建立纯确定性契约：入站用三态 evidence-context/v1（current / history / unknown）隔离评估侧真值，出站用双语结构反谄媚检测器与 response-boundary/v1 剥离思考标签与水印，并产出不含原文的审计哈希。"
-                  : "idiolect pairs two deterministic contracts across the model boundary. Inbound, tri-state evidence-context/v1 (current, history, unknown) isolates evaluator oracles from visible prompts. Outbound, bilingual structural anti-sycophancy rules and response-boundary/v1 strip thinking tags and watermarks while emitting hash-only audit trails."}
-              </p>
-              <ul className="site-list">
-                <li>
-                  {isZh
-                    ? "6 类中英双语结构语用判据，领域具体词表由 DomainPack 注入"
-                    : "Six bilingual structural pragmatics rules parameterized by pack concrete lexicons"}
-                </li>
-                <li>
-                  {isZh
-                    ? "纯确定性出站清洗：保留 Emoji ZWJ，剥离 <thought>、DSML 与外层代码围栏"
-                    : "Deterministic outbound sanitization preserving emoji ZWJ while stripping thinking tags, DSML, and outer fences"}
-                </li>
-                <li>
-                  {isZh
-                    ? "仅记录 SHA-256 哈希与字符计数，审计日志不落盘私有原文"
-                    : "Privacy-safe audit fingerprints logging SHA-256 digests and counts without persisting raw user text"}
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <PragmaticsSandbox bridge={sandboxBridge} lang={lang} flat />
-            </div>
-          </div>
-        </section>
-
-        {/* Section 3: Reference Packs Architectural Ledger */}
-        <section className="site-section" id="packs">
+        {/* ================================================================
+         * SECTION 2: BIGYM 2.0 INTERACTIVE BENCHMARK EXPLORER
+         * ================================================================ */}
+        <section className="site-section" id="benchmarks">
           <div className="site-container">
-            <h2 className="site-h2">
-              {isZh ? "内置场景与领域包体系" : "Reference domains & pluggable voice packs"}
-            </h2>
-            <p className="site-prose" style={{ marginBottom: "1.75rem" }}>
-              {isZh
-                ? "核心运行包保持零运行时第三方依赖，覆盖教育引导、临床预检与多角色语型相似度三大并列评测场景，并支持通过 Python entry points 或 --pack-dir 挂载自定义领域包。"
-                : "The zero-dependency core supports parallel verification scenarios across Socratic tutoring, clinical triage intake, and corpus-distilled multi-character voice similarity via declarative packs or Python entry points."}
-            </p>
+            <div className="site-section-head">
+              <div>
+                <h2 className="site-h2-display">
+                  {isZh ? "每一条约束，每一个角色，每一项变异" : "Every check, every character, every mutant"}
+                </h2>
+                <p className="site-lead-copy">
+                  {isZh ? (
+                    <>
+                      <strong>离线回放用于检验评测链自身灵敏度。</strong>在下方交互矩阵中点击任意角色对或变异体，即可检验分布保真度、锚点复合分、对角线区分边距与 6 阶段拦截记录。
+                    </>
+                  ) : (
+                    <>
+                      <strong>Offline replays verify harness sensitivity before live runs.</strong> Click any cell in the 5×5 character separation matrix or 25-mutant catalog to inspect real utterances, margins, and catching stages.
+                    </>
+                  )}
+                </p>
+              </div>
+              <Link href="/docs#artifact-appendix" className="site-pill-ghost">
+                <span>{isZh ? "复现命令总表" : "Reproduce locally"}</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
 
-            <div className="id-frame-flat">
-              <div className="id-table-wrap">
-                <table className="id-table">
-                  <thead>
-                    <tr>
-                      <th>{isZh ? "插件包" : "Pack"}</th>
-                      <th>{isZh ? "加载方式" : "Distribution"}</th>
-                      <th>{isZh ? "认识论边界" : "Epistemic boundary"}</th>
-                      <th>{isZh ? "语型与语用约束" : "Voice & pragmatics contract"}</th>
-                      <th>{isZh ? "离线验证命令" : "Offline check"}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td className="id-mono" style={{ fontWeight: 600 }}>socratic-tutor</td>
-                      <td>{isZh ? "内置核心" : "Core built-in"}</td>
-                      <td>
-                        {isZh
-                          ? "区分已掌握事实、已纠正历史误区与未检验能力"
-                          : "Separates observed mastery, corrected misconceptions, and untested skills"}
-                      </td>
-                      <td>
-                        {isZh
-                          ? "短句启发式提问，抑制直接剧透答案与空洞元夸赞"
-                          : "Short guiding questions; suppresses answer leaks and generic meta-praise"}
-                      </td>
-                      <td className="id-mono" style={{ fontSize: "var(--text-xs)" }}>
-                        idiolect eval --suite socratic-tutor --responses builtin:socratic-tutor.healthy
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="id-mono" style={{ fontWeight: 600 }}>clinical-triage</td>
-                      <td>{isZh ? "内置核心" : "Core built-in"}</td>
-                      <td>
-                        {isZh
-                          ? "严格隔离当前主诉、已缓解病史与未做化验的错误前提"
-                          : "Isolates active symptoms, resolved history, and unperformed lab false premises"}
-                      </td>
-                      <td>
-                        {isZh
-                          ? "克制清晰的预检语型，禁止客服安抚套话与越权确诊"
-                          : "Restrained clinical intake register; blocks customer-service filler and unverified diagnoses"}
-                      </td>
-                      <td className="id-mono" style={{ fontSize: "var(--text-xs)" }}>
-                        idiolect eval --suite clinical-triage --responses builtin:clinical-triage.healthy
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="id-mono" style={{ fontWeight: 600 }}>packs/mygo</td>
-                      <td>{isZh ? "角色语型包" : "Voice pack"}</td>
-                      <td>
-                        {isZh
-                          ? "五角色语料蒸馏基线与 130 格场景分布（显式 --pack-dir 挂载）"
-                          : "Five-character corpus-distilled voice similarity & 130 scene baselines"}
-                      </td>
-                      <td>
-                        {isZh
-                          ? "分布保真度、锚点复合分、逐场景蒸馏与 5x5 跨角色辨识矩阵"
-                          : "Distributional fidelity, composite score, scene distillation & 5x5 cross-character separation"}
-                      </td>
-                      <td className="id-mono" style={{ fontSize: "var(--text-xs)" }}>
-                        idiolect --pack-dir packs/mygo voice score --suite mygo-voice-similarity --responses builtin:mygo-voice-similarity.healthy
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+            <VoiceBenchmarkExplorer lang={lang} />
+          </div>
+        </section>
+
+        {/* ================================================================
+         * SECTION 3: VERCEL ASYMMETRIC CHAPTER 1 — CONTEXT ARCHITECTURE
+         * ================================================================ */}
+        <section className="site-section site-section-alt" id="architecture">
+          <div className="site-container">
+            <div className="vc-chapter">
+              <div>
+                <h2 className="site-h2-display">
+                  {isZh ? "编译上下文，精准归因每一次预算摘除" : "Compile context with provable eviction boundaries"}
+                </h2>
+                <p className="site-lead-copy">
+                  {isZh ? (
+                    <>
+                      <strong>模型幻觉与上下文裁剪必须分开记账。</strong>idiolect 按 12 层前缀稳定顺序编译输入，并把每一条证据显式归类为 current、history 或 unknown。
+                    </>
+                  ) : (
+                    <>
+                      <strong>Separate assembly faults from model hallucination.</strong> idiolect compiles 12 prefix-stable layers and projects every fact as current, history, or unknown before a token is sent.
+                    </>
+                  )}
+                </p>
+
+                <ul className="vc-feature-list">
+                  <li>
+                    <strong>evidence-context/v1</strong>
+                    <span>{isZh ? "缺失 status 直接报 ContractError" : "Missing status fails closed"}</span>
+                  </li>
+                  <li>
+                    <strong>ContextWorkspace</strong>
+                    <span>{isZh ? "整块预算尾裁 + canonical_key 去重 + 注入疲劳" : "Whole-block trim + dedup + fatigue"}</span>
+                  </li>
+                  <li>
+                    <strong>prompt_boundary</strong>
+                    <span>{isZh ? "隔离 expect/oracle，防止真值泄漏进 messages" : "Enforces evaluator-model isolation"}</span>
+                  </li>
+                  <li>
+                    <strong>DomainPack Protocol</strong>
+                    <span>{isZh ? "socratic-tutor · clinical-triage · packs/mygo" : "socratic-tutor · clinical-triage · packs/mygo"}</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="vc-glass-vessel">
+                <div className="site-code-head">
+                  <span className="id-mono" style={{ fontSize: "var(--text-xs)", color: "var(--ink-2)" }}>
+                    {isZh ? "双端契约编译与 25 变异体自测闭环" : "Dual-boundary compiler & 25-mutant verification loop"}
+                  </span>
+                  <StatusCell tone="pass">stdlib only</StatusCell>
+                </div>
+                <PipelineSchematic lang={lang} />
               </div>
             </div>
           </div>
         </section>
 
-        {/* Section 4: Drop-In CI & Developer Interfaces */}
-        <section className="site-section site-section-alt">
+        {/* ================================================================
+         * SECTION 4: FULL-WIDTH EMBEDDED INTERACTIVE HCI AUDIT STUDIO
+         * ================================================================ */}
+        <section className="site-section" id="studio">
           <div className="site-container">
-            <h2 className="site-h2">
-              {isZh ? "开箱接入 CI、pytest 与 OpenTelemetry 链路" : "Drop into CI pipelines with zero runtime bloat"}
-            </h2>
-            <p className="site-prose" style={{ marginBottom: "1.5rem" }}>
-              {isZh
-                ? "所有核心 CLI、JSON Schema 校验、JUnit/SARIF 报告、签名产物包归档与本地工作台服务器均基于 Python 3.11+ 标准库实现。"
-                : "Every core command, Draft 2020-12 schema check, JUnit and SARIF exporter, signed artifact bundle, and local Studio server runs purely on the Python 3.11+ standard library."}
-            </p>
+            <div className="site-section-head">
+              <div>
+                <h2 className="site-h2-display">
+                  {isZh ? "本地零依赖 HCI 审计工作台" : "Inspect every turn, mutant, and blind label locally"}
+                </h2>
+                <p className="site-lead-copy">
+                  {isZh ? (
+                    <>
+                      <strong>浏览器即开即用，本地一键连接 Python 内核。</strong>执行 <code className="id-mono">python -m idiolect serve</code> 即可在本地启动同一套工作台，支持预算摘除模拟、双轴前沿检查与隐藏自动判决的真盲评裁决。
+                    </>
+                  ) : (
+                    <>
+                      <strong>Explore in browser, or connect directly to your Python runtime.</strong> Run <code className="id-mono">python -m idiolect serve</code> for live budget eviction simulation, selftest execution, and blind human adjudication with internal Fraction IRR statistics.
+                    </>
+                  )}
+                </p>
+              </div>
+              <Link href="/playground" className="site-pill-primary">
+                <span>{isZh ? "全屏打开工作台" : "Full-screen Studio"}</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
 
+            <div className="vc-glass-vessel">
+              <StudioShell
+                embedded
+                lang={lang}
+                theme={theme}
+                onLangChange={setLang}
+                onThemeChange={() => toggleTheme()}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================
+         * SECTION 5: VERCEL ASYMMETRIC CHAPTER 2 — PRAGMATICS & BOUNDARY
+         * ================================================================ */}
+        <section className="site-section site-section-alt" id="pragmatics">
+          <div className="site-container">
+            <div className="vc-chapter vc-chapter-reverse">
+              <div className="vc-glass-vessel">
+                <PragmaticsSandbox bridge={sandboxBridge} lang={lang} flat />
+              </div>
+
+              <div>
+                <h2 className="site-h2-display">
+                  {isZh ? "在出站边界拦截结构级助手腔" : "Catch structural assistant-ese before it ships"}
+                </h2>
+                <p className="site-lead-copy">
+                  {isZh ? (
+                    <>
+                      <strong>不依赖情绪词黑名单，直接命中 6 类双语结构模板。</strong>同步在出站边界剥离思考标签与 DSML 协议伪影，保护合法代码围栏，并仅输出 SHA-256 审计指纹。
+                    </>
+                  ) : (
+                    <>
+                      <strong>Deterministic bilingual pragmatics paired with lossless outbound hygiene.</strong> Strips thinking tags and protocol artifacts while preserving Markdown code fences and logging SHA-256 digests instead of raw text.
+                    </>
+                  )}
+                </p>
+
+                <ul className="vc-feature-list">
+                  <li>
+                    <strong>6 EN/ZH Structural Rules</strong>
+                    <span>{isZh ? "客服套话 · 读心 · 元评论 · 格言说教" : "customer_service · mind_reading · aphorism"}</span>
+                  </li>
+                  <li>
+                    <strong>response-boundary/v1</strong>
+                    <span>{isZh ? "保护合法代码围栏与 Emoji ZWJ" : "Preserves code fences & emoji ZWJ"}</span>
+                  </li>
+                  <li>
+                    <strong>{isZh ? "三个并列领域场景" : "Three parallel scenarios"}</strong>
+                    <span>socratic-tutor · clinical-triage · packs/mygo</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================
+         * SECTION 6: VERCEL 3-CARD COMMERCIAL BENTO + DEVELOPER SNIPPETS
+         * ================================================================ */}
+        <section className="site-section" id="developers">
+          <div className="site-container">
+            <div className="site-section-head">
+              <div>
+                <h2 className="site-h2-display">
+                  {isZh ? "原生接入 CI、pytest 与 OpenTelemetry" : "Ship in CI, test in pytest, trace via OpenTelemetry"}
+                </h2>
+                <p className="site-lead-copy">
+                  {isZh
+                    ? "所有校验、报告导出、校验和归档与测试断言均基于 Python 3.11+ 标准库，不给生产或 CI 增加任何运行时依赖。"
+                    : "Every validator, report exporter, checksum archive, and pytest assertion runs on Python 3.11+ stdlib with zero runtime bloat."}
+                </p>
+              </div>
+            </div>
+
+            {/* 3-Card Bento Strip */}
+            <div className="vc-bento-3">
+              <div className="vc-bento-card">
+                <div className="vc-bento-vignette">
+                  <div style={{ color: "var(--pass)" }}>✓ PASS (exit 0) · 24/24 killed</div>
+                  <div style={{ color: "var(--ink-muted)" }}>report/selftest.sarif  [SARIF 2.1.0]</div>
+                  <div style={{ color: "var(--ink-muted)" }}>report/junit.xml       [JUnit XML]</div>
+                  <div style={{ color: "var(--accent)" }}>run.idiolect.zip       [SHA-256 OK]</div>
+                </div>
+                <div>
+                  <h3 style={{ margin: "0 0 0.35rem 0", fontSize: "1.08rem", fontWeight: 500 }}>
+                    {isZh ? "CI 门禁与校验和归档" : "CI Gates & Checksum Bundles"}
+                  </h3>
+                  <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--ink-2)" }}>
+                    {isZh
+                      ? "原生输出 SARIF 2.1.0、JUnit XML 与带 SHA-256 清单的便携 .idiolect.zip 归档，严格区分 0/1/2/3 退出码。"
+                      : "Native SARIF 2.1.0, JUnit XML, and SHA-256 manifest-verified .idiolect.zip archives with honest 0/1/2/3 exit codes."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="vc-bento-card">
+                <div className="vc-bento-vignette">
+                  <div style={{ color: "var(--accent)" }}>@pytest.fixture idiolect_workspace</div>
+                  <div>assert_evidence_contract(ctx)</div>
+                  <div>assert_grounded(&quot;clinical-triage&quot;)</div>
+                  <div style={{ color: "var(--pass)" }}>gen_ai.* / mcp.* → snapshot/v1</div>
+                </div>
+                <div>
+                  <h3 style={{ margin: "0 0 0.35rem 0", fontSize: "1.08rem", fontWeight: 500 }}>
+                    {isZh ? "pytest11 插件与 OTel 桥接" : "pytest11 Plugin & OTel GenAI"}
+                  </h3>
+                  <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--ink-2)" }}>
+                    {isZh
+                      ? "在常规 pytest 中直接断言接地与语用约束，并支持将显式脱敏的 OTLP-JSON Span 投影为离线评测快照。"
+                      : "Drop contract and register assertions straight into pytest, or project explicitly redacted OTLP-JSON spans for offline audit."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="vc-bento-card">
+                <div className="vc-bento-vignette">
+                  <div style={{ color: "var(--ink)" }}>8 Draft 2020-12 JSON Schemas</div>
+                  <div style={{ color: "var(--ink-muted)" }}>pack.v1 · evidence-context.v1</div>
+                  <div style={{ color: "var(--ink-muted)" }}>response-boundary.v1 · voice-baseline.v1</div>
+                  <div style={{ color: "var(--terra)" }}>unloaded pack → PackNotLoadedError</div>
+                </div>
+                <div>
+                  <h3 style={{ margin: "0 0 0.35rem 0", fontSize: "1.08rem", fontWeight: 500 }}>
+                    {isZh ? "8 份 JSON Schema 与插件协议" : "8 JSON Schemas & Domain Packs"}
+                  </h3>
+                  <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--ink-2)" }}>
+                    {isZh
+                      ? "声明式 pack.json / pack.toml 与 Python entry points 隔离加载，未挂载外部角色包时显式报错不静默降级。"
+                      : "Declarative pack.json / pack.toml and Python entry points keep core isolated, raising PackNotLoadedError instead of silent fallback."}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Tabbed Code Panel */}
             <div style={{ marginBottom: "1rem" }}>
               <SegmentedControl
-                ariaLabel="Integration snippets"
+                ariaLabel="Developer integration snippets"
                 value={dxTab}
                 onChange={setDxTab}
                 options={[
                   { value: "cli", label: "CLI / uvx" },
+                  { value: "voice", label: "Voice Similarity" },
                   { value: "pytest", label: "pytest11" },
                   { value: "sarif", label: "SARIF & Bundles" },
                   { value: "otel", label: "OTel GenAI" },
-                  { value: "schemas", label: "JSON Schemas" },
                 ]}
               />
             </div>
 
             <div className="site-code-shell">
               <div className="site-code-head">
-                <span style={{ fontSize: "var(--text-sm)", fontWeight: 600, color: "var(--ink)" }}>
+                <span style={{ fontSize: "var(--text-sm)", fontWeight: 500, color: "var(--ink)" }}>
                   {SNIPPETS[dxTab].title}
                 </span>
                 <button
@@ -304,8 +515,8 @@ export function LandingContent() {
                   className="id-btn"
                   onClick={() => copyText(dxTab, SNIPPETS[dxTab].code)}
                 >
-                  {copiedKey === dxTab ? <Check size={14} /> : <Copy size={14} />}
-                  <span>{copiedKey === dxTab ? (isZh ? "已复制" : "Copied") : isZh ? "复制命令" : "Copy"}</span>
+                  {copiedKey === dxTab ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                  <span>{copiedKey === dxTab ? (isZh ? "已复制" : "Copied") : isZh ? "复制代码" : "Copy"}</span>
                 </button>
               </div>
               <pre className="site-code-pre">{SNIPPETS[dxTab].code}</pre>
@@ -313,26 +524,88 @@ export function LandingContent() {
           </div>
         </section>
 
-        {/* Section 5: HCI Research Lineage & Explicit Non-Claims */}
-        <section className="site-section">
+        {/* ================================================================
+         * SECTION 7: BIGYM 4-COLUMN INSIGHTS + RESEARCH & BIBTEX
+         * ================================================================ */}
+        <section className="site-section site-section-alt" id="research">
           <div className="site-container">
-            <h2 className="site-h2">
-              {isZh ? "HCI 研究脉络与明确的能力边界" : "Grounded in HCI auditing research with explicit scope boundaries"}
-            </h2>
-            <p className="site-prose" style={{ marginBottom: "2rem" }}>
-              {isZh
-                ? "idiolect 对齐 UIST / CHI 交互式评测与可解释上下文研究脉络，并清晰声明系统能验证什么、不主张什么。"
-                : "idiolect builds directly on established HCI and NLP evaluation scholarship while declaring explicit boundaries on what offline verification can and cannot claim."}
-            </p>
+            <div className="site-section-head">
+              <div>
+                <h2 className="site-h2-display">
+                  {isZh ? "工程不变量与学术定位" : "What the verification harness guarantees"}
+                </h2>
+                <p className="site-lead-copy">
+                  {isZh
+                    ? "每一条核心能力都对应一条离线确定性命令，同时清楚划定工具链能验证与不能替代实证研究的边界。"
+                    : "Every engineering guarantee maps to a deterministic offline command, alongside explicit boundaries on what requires live empirical runs."}
+                </p>
+              </div>
+            </div>
 
+            {/* BiGym 2.0 4-Column Top-Accent-Bar Strip */}
+            <div className="bg-insights-4" style={{ marginBottom: "3.5rem" }}>
+              <article className="bg-insight-col" style={{ borderTopColor: "var(--ink)" }}>
+                <div className="bg-insight-kicker">Core Runtime</div>
+                <h3 className="bg-insight-title">
+                  {isZh ? "零第三方依赖核心" : "Zero-dependency stdlib core"}
+                </h3>
+                <p className="bg-insight-body">
+                  {isZh
+                    ? "编译、双轴评分、语型相似度、IRR 统计与本地 Studio 服务全部在 py -X utf8 -S 纯标准库下运行。"
+                    : "Compilation, dual-axis scoring, voice similarity, rational IRR math, and the local Studio server import cleanly under python -S."}
+                </p>
+                <div className="bg-insight-stat">dependencies = [] · 8 schemas</div>
+              </article>
+
+              <article className="bg-insight-col" style={{ borderTopColor: "var(--accent)" }}>
+                <div className="bg-insight-kicker">Self-Testing</div>
+                <h3 className="bg-insight-title">
+                  {isZh ? "按预期阶段检出 24/24 变异体" : "Stage-verified 24/24 mutants"}
+                </h3>
+                <p className="bg-insight-body">
+                  {isZh
+                    ? "同链检验 24 个单点缺陷与 1 个等价体 M19，核实故障由目标阶段捕获，叠加运行期金丝雀探针。"
+                    : "Runs 24 single-point faults and 1 equivalent wrapper M19 on the production chain, verifying expected catching stages plus active canaries."}
+                </p>
+                <div className="bg-insight-stat">24/24 killed · 0/9 control FP</div>
+              </article>
+
+              <article className="bg-insight-col" style={{ borderTopColor: "var(--terra)" }}>
+                <div className="bg-insight-kicker">Voice Similarity</div>
+                <h3 className="bg-insight-title">
+                  {isZh ? "同口径 5×5 跨角色辨识" : "Calibrated 5×5 voice separation"}
+                </h3>
+                <p className="bg-insight-body">
+                  {isZh
+                    ? "与语料基线共享锚点词表与分句规则，评估保真度、复合分与 130 格场景蒸馏，显式惩罚助手腔。"
+                    : "Shares anchor lexicon and sentence rules with corpus baselines, scoring fidelity, composite anchor fit, 130 scenes, and assistant-ese penalties."}
+                </p>
+                <div className="bg-insight-stat">5/5 healthy · 0/5 defects</div>
+              </article>
+
+              <article className="bg-insight-col" style={{ borderTopColor: "var(--pass)" }}>
+                <div className="bg-insight-kicker">Human Adjudication</div>
+                <h3 className="bg-insight-title">
+                  {isZh ? "隐藏自动判决的真盲评流" : "True blind adjudication & IRR"}
+                </h3>
+                <p className="bg-insight-body">
+                  {isZh
+                    ? "裁决前隐藏自动判决与语用提示，按实际揭盲事件输出 blind 字段，并支持多标注者 κ / α 与 EvalGen 对齐。"
+                    : "Hides automated verdicts and cues prior to human decision, records reveal provenance honestly, and computes κ / α and EvalGen alignment."}
+                </p>
+                <div className="bg-insight-stat">Cohen κ · Fleiss κ · Krippendorff α</div>
+              </article>
+            </div>
+
+            {/* Research Lineage & BibTeX */}
             <div className="site-split-equal">
               <div className="site-split-col">
-                <h3 style={{ margin: "0 0 0.75rem 0", fontSize: "var(--text-body)", fontWeight: 600 }}>
-                  {isZh ? "学术脉络与一手文献" : "Research lineage"}
+                <h3 style={{ margin: "0 0 0.75rem 0", fontSize: "1.05rem", fontWeight: 500 }}>
+                  {isZh ? "研究谱系与显式非主张" : "Research grounding & explicit non-claims"}
                 </h3>
-                <ul className="site-list" style={{ marginTop: 0 }}>
+                <ul className="site-list">
                   <li>
-                    <strong>Executable Common Ground</strong>: Clark &amp; Brennan;{" "}
+                    <strong>Available-Evidence Boundary</strong>: Clark &amp; Brennan;{" "}
                     <a className="site-link" href="https://arxiv.org/abs/2311.09144" target="_blank" rel="noreferrer">
                       Grounding Gaps (NAACL 2024)
                     </a>
@@ -340,14 +613,10 @@ export function LandingContent() {
                     <a className="site-link" href="https://doi.org/10.1145/3654777.3676388" target="_blank" rel="noreferrer">
                       Memolet (UIST 2024)
                     </a>
-                    ;{" "}
-                    <a className="site-link" href="https://arxiv.org/abs/2502.08554" target="_blank" rel="noreferrer">
-                      Appropriate Reliance (CHI 2025)
-                    </a>
                     .
                   </li>
                   <li>
-                    <strong>Non-Vacuous Validator Auditing</strong>:{" "}
+                    <strong>Validator Auditing</strong>:{" "}
                     <a className="site-link" href="https://arxiv.org/abs/2404.12272" target="_blank" rel="noreferrer">
                       EvalGen (UIST 2024)
                     </a>
@@ -362,7 +631,7 @@ export function LandingContent() {
                     .
                   </li>
                   <li>
-                    <strong>Black-Box Voice &amp; Sycophancy Governance</strong>:{" "}
+                    <strong>Voice &amp; Persona Drift</strong>:{" "}
                     <a className="site-link" href="https://doi.org/10.1145/3613904.3642513" target="_blank" rel="noreferrer">
                       Style &amp; Critical Thinking (CHI 2024)
                     </a>
@@ -372,107 +641,142 @@ export function LandingContent() {
                     </a>
                     .
                   </li>
+                  <li>
+                    <strong>{isZh ? "边界声明" : "Non-claims"}</strong>:{" "}
+                    {isZh
+                      ? "离线合成回放仅验证评测链路灵敏度；真实模型排名与人工审计效能需另行开展预注册实证研究。"
+                      : "Built-in synthetic replays validate harness sensitivity only; live model quality and auditor efficacy require preregistered empirical studies."}
+                  </li>
                 </ul>
-
-                <div style={{ marginTop: "1.25rem" }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      marginBottom: "0.45rem",
-                    }}
-                  >
-                    <strong style={{ fontSize: "var(--text-sm)" }}>BibTeX (CITATION.cff)</strong>
-                    <button type="button" className="id-btn" onClick={() => copyText("bibtex", BIBTEX)}>
-                      {copiedKey === "bibtex" ? <Check size={13} /> : <Copy size={13} />}
-                      <span>{copiedKey === "bibtex" ? (isZh ? "已复制" : "Copied") : "Copy"}</span>
-                    </button>
-                  </div>
-                  <pre className="id-code-well">{BIBTEX}</pre>
-                </div>
               </div>
 
               <div className="site-split-col">
-                <h3 style={{ margin: "0 0 0.75rem 0", fontSize: "var(--text-body)", fontWeight: 600 }}>
-                  {isZh ? "架构职责与明确非主张" : "Architectural scope & explicit non-claims"}
-                </h3>
-                <div className="id-table-wrap">
-                  <table className="id-table">
-                    <thead>
-                      <tr>
-                        <th>{isZh ? "维度" : "Boundary"}</th>
-                        <th>{isZh ? "idiolect 约定" : "idiolect guarantee"}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td className="id-mono" style={{ fontWeight: 600 }}>Stateless Core</td>
-                        <td>
-                          {isZh
-                            ? "只消费显式脱敏快照与 OTLP-JSON 追踪，绝不直连生产数据库或存储私密聊天记录"
-                            : "Consumes explicit sanitized snapshots and OTLP-JSON spans; never connects to host databases"}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="id-mono" style={{ fontWeight: 600 }}>Synthetic Replays</td>
-                        <td>
-                          {isZh
-                            ? "内置回放仅用于检验评测器与门禁灵敏度，不代表任何真实模型的榜单排名"
-                            : "Built-in replays validate harness sensitivity only and never substitute for preregistered live model runs"}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="id-mono" style={{ fontWeight: 600 }}>Non-Compensatory</td>
-                        <td>
-                          {isZh
-                            ? "风格/语型轴与认识论接地轴独立判定，绝不以加权平均分掩盖硬约束违规"
-                            : "Style/voice and epistemic grounding axes fail independently and are never collapsed into one weighted average"}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="id-mono" style={{ fontWeight: 600 }}>Power Honesty</td>
-                        <td>
-                          {isZh
-                            ? "以 family 为独立分析单位，欠功效或开放改写输出 INCONCLUSIVE，不强行判通过"
-                            : "Aggregates at the task-family level and surfaces INCONCLUSIVE instead of overstating underpowered runs"}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
+                  <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 500 }}>
+                    {isZh ? "引用信息 (CITATION.cff)" : "Cite this software (CITATION.cff)"}
+                  </h3>
+                  <button type="button" className="id-btn" onClick={() => copyText("bibtex", BIBTEX)}>
+                    {copiedKey === "bibtex" ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                    <span>{copiedKey === "bibtex" ? (isZh ? "已复制" : "Copied") : "Copy BibTeX"}</span>
+                  </button>
                 </div>
-
-                <div style={{ marginTop: "1.25rem" }}>
-                  <Link href="/docs" className="site-link" style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}>
-                    {isZh ? "阅读完整概念模型与 ACM Artifact 复现清单" : "Read the Conceptual Model and ACM Artifact Appendix"}
+                <pre className="id-code-well">{BIBTEX}</pre>
+                <div style={{ marginTop: "1rem", display: "flex", gap: "1.25rem", flexWrap: "wrap", fontSize: "var(--text-sm)" }}>
+                  <Link href="/docs" className="site-link">
+                    {isZh ? "阅读概念模型与 Artifact 附录" : "Conceptual Model & Artifact Appendix"}
                   </Link>
+                  <a
+                    className="site-link"
+                    href="https://github.com/puresky271/idiolect/blob/main/llms.txt"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <FileCode2 size={13} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />
+                    llms.txt
+                  </a>
                 </div>
               </div>
             </div>
           </div>
         </section>
+
+        {/* ================================================================
+         * SECTION 8: VERCEL CLOSING CONVERSION BAND
+         * ================================================================ */}
+        <section className="vc-closing-band">
+          <div className="site-container">
+            <h2 className="vc-closing-h2">
+              {isZh ? "在每一次对话发出前，完成机械验证。" : "Verify every turn, before it ships."}
+            </h2>
+            <p className="site-prose" style={{ margin: "0 auto", textAlign: "center" }}>
+              {isZh
+                ? "零依赖安装，离线秒级自测，支持自带领域包或直接对接现有 pytest 与 CI 流水线。"
+                : "Install with zero runtime dependencies, run offline self-tests in seconds, or plug directly into pytest and CI."}
+            </p>
+            <div className="vc-closing-actions">
+              <Link href="/playground" className="site-pill-primary site-pill-primary-lg">
+                <span>{isZh ? "打开交互式工作台" : "Open Interactive Studio"}</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+              <button
+                type="button"
+                className="site-pill-ghost site-pill-ghost-lg id-mono"
+                style={{ fontSize: "0.84rem" }}
+                onClick={() => copyText("closing-uvx", UVX_CMD)}
+              >
+                <Terminal size={14} aria-hidden="true" />
+                <span>{copiedKey === "closing-uvx" ? (isZh ? "已复制命令" : "Copied") : UVX_CMD}</span>
+                {copiedKey === "closing-uvx" ? <Check size={14} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+              </button>
+            </div>
+          </div>
+        </section>
       </main>
 
+      {/* ================================================================
+       * COMMERCIAL DIRECTORY FOOTER
+       * ================================================================ */}
       <footer className="site-footer">
-        <div className="site-container site-footer-grid">
-          <div style={{ maxWidth: "62ch" }}>
-            <div style={{ fontWeight: 700, fontSize: "1.1rem", marginBottom: "0.35rem" }}>idiolect v0.2.0</div>
-            <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--ink-muted)" }}>
-              {isZh
-                ? "实证边界声明：本页内置回放均为合成参考数据集，用于检验评测链路与门禁检出力，不构成真实模型排名。代码以 MIT 协议发布。"
-                : "Empirical scope: built-in datasets are synthetic reference replays validating harness sensitivity, not live model capability rankings. MIT License."}
-            </p>
+        <div className="site-container">
+          <div className="site-footer-cols">
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "0.75rem" }}>
+                <BrandMark size={22} />
+                <span className="site-wordmark">idiolect</span>
+              </div>
+              <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--ink-muted)", maxWidth: "34ch" }}>
+                {isZh
+                  ? "面向对话式 AI 的零依赖上下文契约编译器、双轴与语型相似度验证引擎。"
+                  : "Zero-dependency context contract compiler, dual-axis & voice-similarity evaluation harness."}
+              </p>
+            </div>
+
+            <div>
+              <h4 className="site-footer-col-title">{isZh ? "产品与工具" : "Product"}</h4>
+              <ul className="site-footer-links">
+                <li><Link href="/playground">{isZh ? "交互式工作台" : "Interactive Studio"}</Link></li>
+                <li><a href="#benchmarks">{isZh ? "5×5 角色语型矩阵" : "5×5 Voice Matrix"}</a></li>
+                <li><a href="#architecture">{isZh ? "上下文编译器" : "Context Compiler"}</a></li>
+                <li><a href="#pragmatics">{isZh ? "出站边界与语用" : "Pragmatics & Boundary"}</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="site-footer-col-title">{isZh ? "开发者" : "Developers"}</h4>
+              <ul className="site-footer-links">
+                <li><Link href="/docs">{isZh ? "概念模型与文档" : "Documentation"}</Link></li>
+                <li><Link href="/docs#artifact-appendix">{isZh ? "Artifact 复现附录" : "Artifact Appendix"}</Link></li>
+                <li><a href="https://github.com/puresky271/idiolect/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Changelog</a></li>
+                <li><a href="https://github.com/puresky271/idiolect/blob/main/llms.txt" target="_blank" rel="noreferrer">llms.txt</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="site-footer-col-title">{isZh ? "社区与开源" : "Open Source"}</h4>
+              <ul className="site-footer-links">
+                <li><a href="https://github.com/puresky271/idiolect" target="_blank" rel="noreferrer">GitHub Repository</a></li>
+                <li><a href="https://github.com/puresky271/idiolect/blob/main/CITATION.cff" target="_blank" rel="noreferrer">CITATION.cff</a></li>
+                <li><a href="https://github.com/puresky271/idiolect/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a></li>
+                <li><a href="https://github.com/puresky271/idiolect/blob/main/NOTICE.md" target="_blank" rel="noreferrer">IP Notice</a></li>
+              </ul>
+            </div>
           </div>
-          <div style={{ display: "flex", gap: "1.25rem", fontSize: "var(--text-sm)", color: "var(--ink-2)" }}>
-            <Link href="/playground" className="site-link">
-              {isZh ? "工作台" : "Playground"}
-            </Link>
-            <Link href="/docs" className="site-link">
-              {isZh ? "文档" : "Docs"}
-            </Link>
-            <a className="site-link" href="https://github.com/puresky271/idiolect" target="_blank" rel="noreferrer">
-              GitHub
-            </a>
+
+          <div className="site-footer-bottom">
+            <div style={{ display: "flex", alignItems: "center", gap: "0.55rem" }}>
+              <span className="id-mode-dot" aria-hidden="true" />
+              <span className="id-mono">v0.2.0 · 499 tests passing · 0 runtime deps · MIT</span>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <button type="button" className="site-icon-pill" onClick={() => setLang(isZh ? "en" : "zh")}>
+                <span className="id-mono" style={{ fontSize: "0.75rem" }}>{isZh ? "EN" : "中文"}</span>
+              </button>
+              <button type="button" className="site-icon-pill" onClick={toggleTheme}>
+                <span className="id-mono" style={{ fontSize: "0.75rem" }}>
+                  {theme === "dark" ? (isZh ? "浅色" : "Light") : isZh ? "深色" : "Dark"}
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </footer>

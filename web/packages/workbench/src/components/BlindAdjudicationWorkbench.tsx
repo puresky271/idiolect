@@ -363,11 +363,11 @@ export function BlindAdjudicationWorkbench({ bridge, mode, lang }: BlindAdjudica
                           : "warn"
                     }
                   >
-                    {t.autoVerdictLabel}: {currentItem.auto_verdict}
+                    {lang === "zh" ? "机械裁决" : "Auto"}: {currentItem.auto_verdict}
                   </StatusCell>
                 ) : (
                   <StatusCell tone="na">
-                    {t.autoVerdictLabel}: {lang === "zh" ? "提交裁决后揭示" : "hidden until decided"}
+                    {lang === "zh" ? "机械裁决 · 盲评隐藏" : "Auto · blind"}
                   </StatusCell>
                 )}
               </h3>

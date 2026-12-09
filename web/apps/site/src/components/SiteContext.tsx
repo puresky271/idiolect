@@ -13,13 +13,13 @@ interface SiteContextValue {
 const SiteContext = createContext<SiteContextValue>({
   lang: "en",
   setLang: () => {},
-  theme: "light",
+  theme: "dark",
   toggleTheme: () => {},
 });
 
 export function SiteProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Lang>("en");
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -29,7 +29,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.setAttribute("lang", lang === "zh" ? "zh-CN" : "en");
   }, [lang]);
 
-  const toggleTheme = () => setTheme((prev) => (prev === "light" ? "dark" : "light"));
+  const toggleTheme = () => setTheme((prev) => (prev === "dark" ? "light" : "dark"));
 
   return (
     <SiteContext.Provider value={{ lang, setLang, theme, toggleTheme }}>

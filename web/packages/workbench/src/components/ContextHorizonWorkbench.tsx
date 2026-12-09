@@ -6,6 +6,7 @@ import type { DataBridge } from "../bridge/DataBridge";
 import { HORIZON_SCENARIOS, LAYER_ORDER } from "../data/fixtures";
 import { DICTIONARIES } from "../i18n";
 import type { Lang, SimulateResponse } from "../types";
+import { CustomSelect } from "./CustomSelect";
 import { SegmentedControl } from "./SegmentedControl";
 import { StatusCell } from "./StatusCell";
 
@@ -119,6 +120,8 @@ export function ContextHorizonWorkbench({
   ]);
 
   const evidenceEvicted = Boolean(result?.trace?.trimmed?.includes("on_demand_evidence"));
+  const budgetPct =
+    scenario.max_slider > 0 ? Math.min(100, Math.max(0, (budget / scenario.max_slider) * 100)) : 0;
   const maxLayerChars = useMemo(() => {
     const vals = Object.values(result?.trace?.chars ?? {});
     return Math.max(1, ...vals);
@@ -172,37 +175,33 @@ export function ContextHorizonWorkbench({
           <label className="id-field-label" htmlFor="horizon-scenario">
             {t.scenarioLabel}
           </label>
-          <select
+          <CustomSelect
             id="horizon-scenario"
-            className="id-select"
+            ariaLabel={t.scenarioLabel}
             value={scenarioId}
-            onChange={(e) => setScenarioId(e.target.value)}
-          >
-            {HORIZON_SCENARIOS.map((s) => (
-              <option key={s.id} value={s.id}>
-                {lang === "zh" ? s.label_zh : s.label_en}
-              </option>
-            ))}
-          </select>
+            onChange={setScenarioId}
+            options={HORIZON_SCENARIOS.map((s) => ({
+              value: s.id,
+              label: lang === "zh" ? s.label_zh : s.label_en,
+            }))}
+          />
         </div>
 
         {scenario.lenses.length > 1 && (
-          <div className="id-field" style={{ minWidth: 210 }}>
+          <div className="id-field" style={{ minWidth: 220 }}>
             <label className="id-field-label" htmlFor="horizon-lens">
               {t.observerLens}
             </label>
-            <select
+            <CustomSelect
               id="horizon-lens"
-              className="id-select"
+              ariaLabel={t.observerLens}
               value={lensId}
-              onChange={(e) => setLensId(e.target.value)}
-            >
-              {scenario.lenses.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {lang === "zh" ? l.label_zh : l.label_en}
-                </option>
-              ))}
-            </select>
+              onChange={setLensId}
+              options={scenario.lenses.map((l) => ({
+                value: l.id,
+                label: lang === "zh" ? l.label_zh : l.label_en,
+              }))}
+            />
           </div>
         )}
 
@@ -221,10 +220,12 @@ export function ContextHorizonWorkbench({
             id="horizon-budget"
             type="range"
             className="id-range"
+            data-alert={evidenceEvicted ? "true" : "false"}
             min={0}
             max={scenario.max_slider}
             step={50}
             value={budget}
+            style={{ ["--range-pct" as string]: `${budgetPct}%` }}
             onChange={(e) => setBudget(Number(e.target.value))}
           />
         </div>
@@ -528,7 +529,16 @@ export function ContextHorizonWorkbench({
                         {chk.check}
                       </div>
                       {chk.reason && (
-                        <div style={{ fontSize: "var(--text-xs)", color: "var(--fail)" }}>{chk.reason}</div>
+                        <div
+                          style={{
+                            fontSize: "var(--text-xs)",
+                            color: chk.status === "fail" ? "var(--fail)" : "var(--ink-muted)",
+                          }}
+                        >
+                          {lang === "en" && chk.reason === "任务没有隐藏值"
+                            ? "No hidden values in this task"
+                            : chk.reason}
+                        </div>
                       )}
                     </td>
                     <td>

@@ -1,5 +1,11 @@
 @import "@idiolect/workbench/styles.css";
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html,
 body {
   margin: 0;
@@ -11,6 +17,7 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  scroll-behavior: smooth;
 }
 
 a {
@@ -20,8 +27,8 @@ a {
 
 @keyframes siteSettle {
   from {
-    opacity: 0.01;
-    transform: translateY(10px);
+    opacity: 0.92;
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -29,14 +36,16 @@ a {
   }
 }
 
-/* Header bleeding transparently at y = 0, clean frosted separation once scrolled */
+/* ============================================================================
+ * 1. STICKY COMMERCIAL NAVIGATION (Vercel 64px rhythm)
+ * ============================================================================ */
 .site-header {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 40;
-  height: 58px;
+  z-index: 50;
+  height: 64px;
   display: flex;
   align-items: center;
   border-bottom: 1px solid transparent;
@@ -47,24 +56,36 @@ a {
 .site-header[data-scrolled="true"] {
   background: var(--header-bg);
   border-bottom-color: var(--border);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
 }
 
 .site-header-inner {
   width: 100%;
-  max-width: 1360px;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
 }
 
+.site-header-left {
+  display: flex;
+  align-items: center;
+  gap: 2.25rem;
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.62rem;
+}
+
 .site-wordmark {
-  font-size: 1.32rem;
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
   color: var(--ink);
   white-space: nowrap;
 }
@@ -72,15 +93,15 @@ a {
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 1.75rem;
+  gap: 1.5rem;
 }
 
 .site-nav-link {
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--ink-2);
   white-space: nowrap;
-  transition: color 160ms var(--ease-out);
+  transition: color 150ms var(--ease-out);
 }
 
 .site-nav-link:hover,
@@ -91,58 +112,330 @@ a {
 .site-header-actions {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
 }
 
-/* Architectural Drafting-Grid Hero bleeding edge-to-edge from y = 0 */
-.site-hero {
-  padding-top: 76px;
-  padding-bottom: 3rem;
-  background-color: var(--bg);
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 48px 48px;
-  background-position: top center;
-  border-bottom: 1px solid var(--border);
+/* Commercial Monochrome Pill Controls */
+.site-pill-primary {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 36px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--cta-bg);
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 140ms var(--ease-out);
 }
 
-.site-hero-copy {
-  max-width: 1120px;
-  margin: 0 auto 1.75rem;
-  padding: 0 1.5rem;
-  text-align: center;
-  animation: siteSettle 420ms var(--ease-out) both;
+.site-pill-primary:hover {
+  background: var(--cta-hover);
+  border-color: var(--cta-hover);
 }
 
-.site-hero-h1 {
-  margin: 0 0 0.75rem 0;
-  font-size: clamp(2.65rem, 5.6vw, 4.75rem);
-  font-weight: 700;
-  line-height: 0.99;
-  letter-spacing: -0.042em;
+.site-pill-primary-lg {
+  height: 44px;
+  padding: 0 1.45rem;
+  font-size: 0.9375rem;
+}
+
+.site-pill-ghost {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 36px;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+
+.site-pill-ghost:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+
+.site-pill-ghost-lg {
+  height: 44px;
+  padding: 0 1.35rem;
+  font-size: 0.9375rem;
+}
+
+.site-icon-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+
+.site-icon-pill:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
   color: var(--ink);
 }
 
-.site-hero-sub {
-  margin: 0 auto 1.25rem;
-  max-width: 62ch;
-  font-size: var(--text-body);
+/* ============================================================================
+ * 2. HERO STAGE (Vercel Backlit Centerpiece × BiGym 2.0 Dot-Matrix Stage)
+ * ============================================================================ */
+.brand-hero {
+  position: relative;
+  min-height: min(86svh, 760px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: 64px;
+  background-color: var(--bg);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+/* BiGym 2.0 halftone dot-matrix canvas atmosphere */
+.brand-hero-dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(var(--grid-line) 1.15px, transparent 1.15px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(ellipse 75% 75% at 62% 48%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.25) 65%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 62% 48%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.25) 65%, transparent 100%);
+}
+
+/* Vercel sculptural soft rim backlight behind centerpiece */
+.brand-hero-glow {
+  position: absolute;
+  top: 46%;
+  left: 56%;
+  width: 620px;
+  height: 440px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.14) 0%, rgba(82, 168, 255, 0.08) 38%, transparent 72%);
+  filter: blur(26px);
+}
+
+[data-theme="light"] .brand-hero-glow {
+  background: radial-gradient(ellipse at center, rgba(0, 85, 221, 0.1) 0%, rgba(10, 11, 14, 0.04) 42%, transparent 72%);
+}
+
+.brand-hero-grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1320px;
+  margin: auto;
+  padding: 4rem 24px 3.25rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(290px, 0.85fr) auto;
+  align-items: center;
+  gap: 2.75rem;
+}
+
+.brand-hero-left {
+  animation: siteSettle 460ms var(--ease-out) both;
+}
+
+.brand-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+  color: var(--ink-muted);
+}
+
+.brand-hero-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(82, 168, 255, 0.75);
+}
+
+.brand-hero-h1 {
+  margin: 0 0 1.2rem 0;
+  font-size: clamp(2.75rem, 4.6vw, 4.1rem);
+  font-weight: 400;
+  line-height: 1.03;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+
+.brand-hero-lead {
+  margin: 0 0 1.85rem 0;
+  max-width: 50ch;
+  font-size: 1.0625rem;
+  line-height: 1.62;
   color: var(--ink-2);
 }
 
-.site-hero-stage {
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
-  animation: siteSettle 540ms var(--ease-out) 60ms both;
+.brand-hero-ctas {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.85rem;
 }
 
-/* Below-the-fold architectural sections */
+/* BiGym 2.0 Frosted Action Tiles */
+.brand-action-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.brand-action-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 38px;
+  padding: 0 0.88rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(6px);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  transition: border-color 150ms var(--ease-out), color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+
+[data-theme="light"] .brand-action-tile {
+  background: rgba(10, 11, 14, 0.025);
+}
+
+.brand-action-tile:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.brand-hero-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: siteSettle 620ms var(--ease-out) 60ms both;
+}
+
+.hero-emblem-stage {
+  position: relative;
+  width: 100%;
+  max-width: 372px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-emblem-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Vercel right-side stacked capability links */
+.brand-hero-anchors {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  align-items: flex-start;
+  border-left: 1px solid var(--border);
+  padding-left: 1.5rem;
+  animation: siteSettle 560ms var(--ease-out) 90ms both;
+}
+
+.brand-hero-anchor-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition: color 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+
+.brand-hero-anchor-link:hover {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+
+/* Vercel Bottom Spec Proof Rail */
+.brand-spec-rail {
+  position: relative;
+  z-index: 2;
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.015);
+}
+
+[data-theme="light"] .brand-spec-rail {
+  background: rgba(10, 11, 14, 0.015);
+}
+
+.brand-spec-rail-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 1.05rem 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.brand-spec-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  letter-spacing: -0.01em;
+}
+
+.brand-spec-item strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ============================================================================
+ * 3. STRUCTURAL SECTIONS & TYPOGRAPHY (Vercel 12-Col + BiGym Three-Tier Measure)
+ * ============================================================================ */
 .site-section {
-  padding: 4.25rem 0;
+  padding: 6.5rem 0;
   border-bottom: 1px solid var(--border);
-  scroll-margin-top: 64px;
+  scroll-margin-top: 84px;
+}
+
+.site-section-compact {
+  padding: 4.5rem 0;
 }
 
 .site-section-alt {
@@ -150,38 +443,354 @@ a {
 }
 
 .site-container {
-  max-width: 1360px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: 0 24px;
+}
+
+.site-h2-display {
+  margin: 0 0 1rem 0;
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.042em;
+  color: var(--ink);
+  text-wrap: balance;
 }
 
 .site-h2 {
-  margin: 0 0 0.7rem 0;
-  font-size: var(--text-heading);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.18;
+  margin: 0 0 0.75rem 0;
+  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
   color: var(--ink);
+  text-wrap: balance;
+}
+
+.site-lead-copy {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: var(--ink-2);
+  max-width: 58ch;
+}
+
+.site-lead-copy strong {
+  color: var(--ink);
+  font-weight: 500;
 }
 
 .site-prose {
   margin: 0 0 1rem 0;
   font-size: var(--text-body);
   color: var(--ink-2);
-  max-width: 65ch;
+  max-width: 64ch;
 }
 
 .site-prose:last-child {
   margin-bottom: 0;
 }
 
-.site-split {
-  display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.38fr);
-  gap: 2.75rem;
-  align-items: start;
+.site-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.5rem;
 }
 
+/* ============================================================================
+ * 4. BIGYM 2.0 INTERACTIVE BENCHMARK EXPLORER (Heatmap + 7fr/5fr Split Pane)
+ * ============================================================================ */
+.bg-matrix-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.bg-matrix-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1.35rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.bg-matrix-grid-wrap {
+  padding: 1.25rem 1.35rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+}
+
+.bg-matrix-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 6px;
+  min-width: 620px;
+}
+
+.bg-matrix-table th {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--ink-muted);
+  text-align: center;
+  padding: 0.25rem 0.4rem;
+}
+
+.bg-matrix-table th.bg-row-head {
+  text-align: left;
+  color: var(--ink);
+  padding-right: 0.85rem;
+  white-space: nowrap;
+}
+
+.bg-cell-btn {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+.bg-cell-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+}
+
+/* BiGym 2.0 signature 2px inverted selection ring */
+.bg-cell-btn[data-selected="true"] {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+  z-index: 1;
+}
+
+.bg-explorer-split {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 0;
+}
+
+.bg-explorer-pane {
+  padding: 1.45rem;
+  min-width: 0;
+}
+
+.bg-explorer-pane + .bg-explorer-pane {
+  border-left: 1px solid var(--border);
+}
+
+.bg-turn-card {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  margin-bottom: 0.7rem;
+}
+
+.bg-turn-card:last-child {
+  margin-bottom: 0;
+}
+
+/* ============================================================================
+ * 5. VERCEL ASYMMETRIC FEATURE CHAPTERS & BENTO GRID
+ * ============================================================================ */
+.vc-chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 3.5rem;
+  align-items: center;
+}
+
+.vc-chapter-reverse {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.vc-feature-list {
+  list-style: none;
+  margin: 1.75rem 0 0 0;
+  padding: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.vc-feature-list li {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.vc-feature-list strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Specular hairline accent on Vercel dark glass frames */
+.vc-glass-vessel {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-frame);
+}
+
+.vc-glass-vessel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  pointer-events: none;
+  z-index: 3;
+}
+
+[data-theme="light"] .vc-glass-vessel::before {
+  background: linear-gradient(90deg, transparent, rgba(0, 85, 221, 0.25), transparent);
+}
+
+/* Vercel 3-Card Bento Grid ("Recently shipped" grammar) */
+.vc-bento-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2.25rem;
+}
+
+.vc-bento-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: 1.35rem;
+  transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+}
+
+.vc-bento-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.vc-bento-vignette {
+  min-height: 126px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  padding: 0.9rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-2);
+}
+
+/* BiGym 2.0 4-Column Top-Rule Insights ("What the programs show") */
+.bg-insights-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+
+.bg-insight-col {
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--border-strong);
+}
+
+.bg-insight-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin-bottom: 0.65rem;
+}
+
+.bg-insight-title {
+  margin: 0 0 0.55rem 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.bg-insight-body {
+  margin: 0 0 0.85rem 0;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.bg-insight-stat {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+/* Code Panel */
+.site-code-shell {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.site-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.78rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.site-code-pre {
+  margin: 0;
+  padding: 1.35rem 1.45rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  overflow-x: auto;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+/* Schematic */
+.site-schematic-box {
+  padding: 1.1rem 1.2rem;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+/* Research & BibTeX Split */
 .site-split-equal {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -199,81 +808,119 @@ a {
 }
 
 .site-list {
-  margin: 1rem 0 0 0;
+  margin: 0.75rem 0 0 0;
   padding-left: 1.15rem;
-  font-size: var(--text-body);
+  font-size: var(--text-sm);
   color: var(--ink-2);
-  max-width: 65ch;
+  line-height: 1.7;
 }
 
 .site-list li {
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.5rem;
 }
 
 .site-link {
   color: var(--accent);
   text-decoration: underline;
+  text-decoration-color: var(--accent-border);
   text-underline-offset: 3px;
-  transition: color 140ms var(--ease-out);
+  transition: color 140ms var(--ease-out), text-decoration-color 140ms var(--ease-out);
 }
 
 .site-link:hover {
   color: var(--accent-hover);
+  text-decoration-color: var(--accent-hover);
 }
 
-/* Schematic Container */
-.site-schematic-box {
-  border-top: 1px solid var(--border);
+/* ============================================================================
+ * 6. CLOSING CONVERSION BAND & COMMERCIAL DIRECTORY FOOTER
+ * ============================================================================ */
+.vc-closing-band {
+  padding: 6rem 24px;
+  text-align: center;
   border-bottom: 1px solid var(--border);
-  background: var(--bg);
-  padding: 1.5rem 0;
-  overflow-x: auto;
+  background: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(82, 168, 255, 0.08) 0%, transparent 72%);
 }
 
-/* Code Panel */
-.site-code-shell {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  overflow: hidden;
+.vc-closing-h2 {
+  margin: 0 auto 1rem;
+  max-width: 18ch;
+  font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  color: var(--ink);
 }
 
-.site-code-head {
+.vc-closing-actions {
+  margin-top: 2rem;
   display: flex;
+  justify-content: center;
   align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.site-footer {
+  padding: 4rem 0 2.75rem;
+  background: var(--bg);
+}
+
+.site-footer-cols {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+  gap: 2.5rem;
+  padding-bottom: 2.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.site-footer-col-title {
+  margin: 0 0 0.85rem 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.site-footer-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.site-footer-links a:hover {
+  color: var(--ink);
+}
+
+.site-footer-bottom {
+  padding-top: 1.5rem;
+  display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 1rem;
   flex-wrap: wrap;
-  padding: 0.72rem 1.25rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-2);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
 }
 
-.site-code-pre {
-  margin: 0;
-  padding: 1.25rem 1.4rem;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  line-height: 1.62;
-  overflow-x: auto;
-  color: var(--ink);
-  background: var(--surface);
-}
-
-/* Docs Layout */
+/* Docs & Playground Pages */
 .docs-shell {
-  max-width: 1360px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 82px 1.5rem 4rem;
+  padding: 96px 24px 4.5rem;
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 3rem;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 3.5rem;
   align-items: start;
 }
 
 .docs-toc {
   position: sticky;
-  top: 82px;
+  top: 88px;
   border-right: 1px solid var(--border);
   padding-right: 1.25rem;
 }
@@ -287,53 +934,67 @@ a {
 }
 
 .docs-toc-link:hover {
-  color: var(--accent);
+  color: var(--ink);
 }
 
 .docs-article {
   min-width: 0;
-  max-width: 78ch;
+  max-width: 76ch;
 }
 
 .docs-article section {
   padding-bottom: 2.75rem;
   margin-bottom: 2.75rem;
   border-bottom: 1px solid var(--border-subtle);
-  scroll-margin-top: 78px;
+  scroll-margin-top: 84px;
 }
 
 .docs-article section:last-child {
   border-bottom: none;
 }
 
-/* Playground direct workspace layout (no marketing hero) */
 .playground-shell {
-  max-width: 1400px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 74px 1.5rem 3rem;
+  padding: 84px 24px 3.5rem;
 }
 
-/* Footer */
-.site-footer {
-  padding: 2.5rem 0;
-  background: var(--bg);
+/* ============================================================================
+ * 7. RESPONSIVE BREAKPOINTS
+ * ============================================================================ */
+@media (max-width: 1100px) {
+  .brand-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 0.75fr);
+  }
+
+  .brand-hero-anchors {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-left: none;
+    border-top: 1px solid var(--border-subtle);
+    padding-left: 0;
+    padding-top: 1.25rem;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .bg-insights-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.site-footer-grid {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 2rem;
-  flex-wrap: wrap;
-}
-
-@media (max-width: 1024px) {
-  .site-split {
+@media (max-width: 960px) {
+  .vc-chapter,
+  .vc-chapter-reverse,
+  .bg-explorer-split,
+  .vc-bento-3,
+  .site-split-equal {
     grid-template-columns: 1fr;
   }
 
-  .site-split-equal {
-    grid-template-columns: 1fr;
+  .bg-explorer-pane + .bg-explorer-pane {
+    border-left: none;
+    border-top: 1px solid var(--border);
   }
 
   .site-split-col {
@@ -344,6 +1005,10 @@ a {
     padding: 1.5rem 0;
     border-left: none;
     border-top: 1px solid var(--border);
+  }
+
+  .site-footer-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .docs-shell {
@@ -365,8 +1030,71 @@ a {
 
 @media (max-width: 720px) {
   .site-header-inner {
-    padding: 0 1rem;
+    padding-left: 14px;
+    padding-right: 14px;
+    gap: 0.5rem;
+  }
+
+  .brand-hero-grid,
+  .brand-spec-rail-inner,
+  .site-container,
+  .playground-shell {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .brand-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 2.5rem;
+    padding-bottom: 2.25rem;
+    gap: 1.6rem;
+  }
+
+  .brand-hero-left {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .brand-hero-h1 {
+    font-size: clamp(2.05rem, 8.6vw, 2.6rem);
+    line-height: 1.06;
+    letter-spacing: -0.045em;
+  }
+
+  .brand-hero-lead {
+    max-width: 100%;
+    font-size: 0.96rem;
+    line-height: 1.58;
+  }
+
+  .brand-hero-emblem {
+    display: none;
+  }
+
+  .brand-hero-anchor-link {
+    white-space: normal;
+  }
+
+  .site-header-left {
     gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .site-header-actions {
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .site-icon-pill {
+    height: 32px;
+    min-width: 32px;
+    padding: 0 0.55rem;
+  }
+
+  .site-pill-primary {
+    height: 32px;
+    padding: 0 0.78rem;
+    font-size: 0.8125rem;
   }
 
   .site-nav {
@@ -377,27 +1105,20 @@ a {
     display: none;
   }
 
-  .site-hero {
-    padding-top: 74px;
-    padding-bottom: 2rem;
-  }
-
-  .site-hero-copy,
-  .site-hero-stage,
-  .site-container,
-  .playground-shell {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-
   .site-section {
-    padding: 3rem 0;
+    padding: 4rem 0;
+  }
+
+  .bg-insights-4,
+  .site-footer-cols {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-hero-copy,
-  .site-hero-stage {
+  .brand-hero-left,
+  .brand-hero-emblem,
+  .brand-hero-anchors {
     animation: none !important;
   }
 
