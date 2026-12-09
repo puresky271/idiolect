@@ -121,6 +121,7 @@ def test_closed_literals_do_not_hide_subsequent_protocol():
     for body in (f"{fence}py\r\nprint(1)\r\n{fence}", f"{fence}inline{fence}", "~~~py\npass\n~~~"):
         raw = body + "\r\n<think>private</think>Visible."
         assert enforce_response_boundary(raw)["clean_text"] == body + "\r\nVisible."
+    assert strip_protocol_and_thinking("] } ] fine")[0] == "fine"
 
 
 def test_boundary_cli_and_schema(tmp_path, capsys):
@@ -176,6 +177,13 @@ def test_fatigue_and_exemptions():
         assert select_facts("archive", [row | overrides], injection_ledger=ledger)
     assert select_facts("archive label", [row], injection_ledger={"k": {"seen": 20}}, trace=trace)
     assert trace["facts"][0]["fatigue_multiplier"] == .65 ** 6
+
+
+def test_blank_and_punctuation_candidates_keep_the_legacy_filter():
+    trace = {}
+    assert select_facts("--", [{"text": "--"}, {"id": "blank", "text": " "}], trace=trace) == []
+    assert trace["candidate_count"] == 2
+    assert [r["status"] for r in trace["facts"]] == ["below_threshold", "below_threshold"]
 
 
 def test_window_density_and_hysteresis():

@@ -457,6 +457,22 @@ def cmd_bundle(args: argparse.Namespace) -> int:
     return 0 if report["ok"] else 1
 
 
+def cmd_review(args: argparse.Namespace) -> int:
+    """从本地 JSON 计算评审一致性或人机判决对齐。"""
+    from .review import review_alignment, review_irr
+
+    def read(path):
+        return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+
+    try:
+        output = (review_irr(read(args.ratings)) if args.action == "irr"
+                  else review_alignment(read(args.human), read(args.results)))
+    except (TypeError, AttributeError, IndexError) as exc:
+        raise ValueError(f"评分输入无效：{exc}") from exc
+    _print_json(output)
+    return 0
+
+
 def register(sub: argparse._SubParsersAction) -> None:
     """把评测子命令挂到 `python -m idiolect` 的子命令解析器上。"""
     schema = sub.add_parser("schema", help="Inspect bundled JSON Schemas")
@@ -469,6 +485,13 @@ def register(sub: argparse._SubParsersAction) -> None:
     pack.add_argument("experiment_dir", type=Path)
     pack.add_argument("--out", type=Path, required=True)
     actions.add_parser("verify").add_argument("bundle_path", type=Path)
+
+    review = sub.add_parser("review", help="评审一致性与人机判决对齐")
+    actions = review.add_subparsers(dest="action", required=True)
+    actions.add_parser("irr").add_argument("ratings")
+    align = actions.add_parser("align")
+    align.add_argument("--human", required=True)
+    align.add_argument("--results", required=True)
 
     p = sub.add_parser("capabilities", help="列出默认与可选评测能力")
     p.add_argument("--json", action="store_true")
@@ -532,7 +555,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--html", default="")
 
 
-HANDLERS = {"capabilities": cmd_capabilities, "contract": cmd_contract, "bench": cmd_bench,
+HANDLERS = {"review": cmd_review, "capabilities": cmd_capabilities, "contract": cmd_contract, "bench": cmd_bench,
             "eval": cmd_eval, "run": cmd_run, "compare": cmd_compare, "report": cmd_report,
             "selftest": cmd_selftest, "schema": cmd_schema, "bundle": cmd_bundle}
 

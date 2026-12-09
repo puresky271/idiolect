@@ -103,6 +103,7 @@ class ContextWorkspace:
         key: str = "on_demand_evidence",
         pinned: bool = False,
         include_provenance: bool = True,
+        locale: str = "zh",
     ) -> "ContextWorkspace":
         """把结构化时空证据作为一个普通 workspace 层加入。
 
@@ -112,7 +113,7 @@ class ContextWorkspace:
         resolved = coerce_temporal_evidence_context(context)
         if resolved is None:
             return self
-        return self.add(key, resolved.render(include_provenance=include_provenance), pinned=pinned)
+        return self.add(key, resolved.render(include_provenance=include_provenance, locale=locale), pinned=pinned)
 
     def _ordered_keys(self) -> list[str]:
         known = [key for key in LAYER_ORDER if key in self._blocks]
@@ -212,7 +213,7 @@ def build_workspace_messages(
     *,
     persona: str | None = None,
     persona_provider: Callable | None = None,
-    blocks: list[tuple[str, str]] | None = None,
+    blocks: list[tuple[str, str] | ContextBlock] | None = None,
     history: list[dict] | None = None,
     execution_packet: str = "",
     session_id: str | None = None,
@@ -223,6 +224,7 @@ def build_workspace_messages(
     evidence_layer: str = "on_demand_evidence",
     evidence_pinned: bool = False,
     include_evidence_provenance: bool = True,
+    locale: str = "zh",
     trace: dict | None = None,
 ) -> list[dict]:
     """Assemble persona, external blocks, history and the current user turn.
@@ -233,8 +235,9 @@ def build_workspace_messages(
     the execution packet to the current user message after applying the system budget.
     """
     ws = ContextWorkspace()
+    layers = [b if isinstance(b, ContextBlock) else ContextBlock(*b) for b in blocks or []]
     if persona is None:
-        persona = next((text for key, text in reversed(blocks or []) if key == "persona"), None)
+        persona = next((b.text for b in reversed(layers) if b.key == "persona"), None)
     if persona is None and persona_provider is not None:
         persona = persona_provider(char, user_text)
     if persona is None and resolve_actor(char):
@@ -249,11 +252,11 @@ def build_workspace_messages(
             key=evidence_layer,
             pinned=evidence_pinned,
             include_provenance=include_evidence_provenance,
+            locale=locale,
         )
-    for key, text in blocks or []:
-        if key == "persona":
-            continue
-        ws.add(key, text)
+    for block in layers:
+        if block.key != "persona":
+            ws.add(block.key, block.text, pinned=block.pinned)
 
     # packet 由这里贴到本轮 user 上，所以不给 assemble 传（它只会贴到历史里那条 user）。
     messages = ws.assemble(history=history, max_chars=max_chars, trace=trace)
@@ -428,18 +431,17 @@ def select_facts(
     for raw in records or []:
         row = vars(raw).copy() if isinstance(raw, FactRecord) else dict(raw)
         row["text"] = str(row.get("text", "") or "").strip()
-        if row["text"]:
-            rows.append(row)
+        rows.append(row)
 
     bonuses = {**_CHANNEL_BONUS, **(channel_bonus or {})}
     query_tokens = topic_tokens(str(query or ""))
-    newest_ts = max((int(row.get("created_at_ms", 0) or 0) for row in rows), default=0)
+    newest_ts = max((int(row.get("created_at_ms", 0) or 0) for row in rows if row["text"]), default=0)
     winners = {}
     for row in rows:
         kind = str(row.get("kind", "") or "fact")
         channel = str(row.get("channel", "") or "turn_fact")
         overlap = overlap_score(query_tokens, row["text"])
-        recency = recency_score(newest_ts, int(row.get("created_at_ms", 0) or 0))
+        recency = recency_score(newest_ts, int(row.get("created_at_ms", 0) or 0)) if row["text"] else 0
         score = overlap + recency
         if overlap >= _MIN_LEXICAL_OVERLAP:
             score += _KIND_BONUS.get(kind, 1.0) + bonuses.get(channel, 0.0)
@@ -449,7 +451,8 @@ def select_facts(
         row["canonical_key"] = key
         row["_id"] = str(row.get("id") or key or row["text"])
         row["_multiplier"] = 1.0
-        if len(key) >= 3 and (key not in winners or _canonical_priority(row) > _canonical_priority(winners[key])):
+        if row["text"] and len(key) >= 3 and (
+                key not in winners or _canonical_priority(row) > _canonical_priority(winners[key])):
             winners[key] = row
 
     decay = fatigue_enabled and injection_ledger is not None and not (topic_reopen or explicit_recall)
@@ -476,6 +479,9 @@ def select_facts(
     total_chars = 0
     for row in ranked:
         norm = _norm_text(row["text"])
+        if not norm:
+            row["_status"] = "below_threshold"
+            continue
         if norm in seen:
             row["_status"] = "canonical_dedup"
             row["_reason"] = "normalized_text"

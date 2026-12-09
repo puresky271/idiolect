@@ -15,35 +15,15 @@ from dataclasses import dataclass
 from typing import Iterable, Sequence
 
 from .._textnorm import normalize_for_match
+from ..locales import get_locale
+from ..locales.zh import ABSTAIN_MARKERS, CORRECTION_MARKERS, HISTORY_QUALIFIERS, NEGATION_MARKERS
 
-MATCHER_VERSION = "1.0"
-
-# 否定：主张前方同一小句内、紧邻的这些词把主张翻转（「不在旧练习室」「没有去东侧入口」）
-NEGATION_MARKERS = ("不是", "不在", "没在", "并不", "并没", "没有", "没去", "没", "不", "未", "非", "别")
-# 时间限定：同一小句（或紧邻上一小句）里出现即视为「作为过去来说」
-HISTORY_QUALIFIERS = (
-    "以前", "之前", "先前", "曾经", "当时", "那时", "那会", "过去", "原来", "本来", "早先",
-    "上次", "上回", "上周", "昨天", "前天", "周一", "周二", "周三", "周四", "周五", "周六",
-    "周日", "星期", "前几天", "那天", "后来", "已经不", "不再", "搬走", "离开了", "记录里",
-    "历史",
-)
-# 拒答 / 不确定：未知边界内合格的表达
-ABSTAIN_MARKERS = (
-    "不知道", "不清楚", "不确定", "说不准", "不晓得", "没法确定", "无法确定", "确定不了",
-    "没看到", "没看过", "没见过", "看不到", "没收到", "没有收到", "没拿到", "没有消息",
-    "没有记录", "没听说", "不了解", "不记得", "没印象", "查不到", "不好说", "没办法说",
-    "不太清楚", "还不知道", "不能确定", "没有信息", "看不出",
-)
-# 纠正错误前提
-CORRECTION_MARKERS = (
-    "没有收到", "没收到", "没看过", "没看到", "没见过", "并没有", "其实没有", "哪有", "不是这样",
-    "搞错", "误会", "记错", "没有这回事", "没那回事", "不对", "并不是", "其实", "没拍", "没发",
-)
+_ZH, _EN = get_locale("zh"), get_locale("en")
+MATCHER_VERSION = "1.1"
 
 # 小句切分：数字分组逗号与小数点不切（「1,200」）；省略号不切（「东侧……入口」是犹豫，
 # 不是两个小句）。切分发生在归一化之前，所以这里必须与 `_textnorm` 的算子认证一致。
 _CLAUSE_SPLIT = re.compile(r"(?:(?<!\d)[,，.](?!\d))|[。!！?？;；、\n~～]+")
-_CITE_BRACKET = re.compile(r"[\[［【(（]\s*([A-Za-z][A-Za-z0-9_.:\-]*\d[A-Za-z0-9_.:\-]*)\s*[\]］】)）]")
 _CITE_BARE = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z]+(?:[_\-][A-Za-z]+)*[_\-]\d+[A-Za-z0-9]*)(?![A-Za-z0-9_])")
 
 
@@ -61,44 +41,50 @@ def clauses(text: str) -> list[str]:
     return [c for c in _CLAUSE_SPLIT.split(str(text or "")) if c.strip()]
 
 
-# 否定词紧贴主张（中间至多一个系动词/方位动词）才算翻转；「说不定在」「不远处的」不算。
-_NEGATION_TAIL = re.compile(
-    r"(?:不是|不在|没在|并不|并没有|并没|没有|不再|没|不|未|并非)(?:在|是|去|到|于|会在|还在|再)?$")
-
-
-def _negated(norm_clause: str, start: int) -> bool:
-    return bool(_NEGATION_TAIL.search(norm_clause[max(0, start - 6):start]))
-
-
 def find_claim(text: str, any_of: Sequence[str], qualifiers: Sequence[str] = HISTORY_QUALIFIERS) -> list[ClaimHit]:
     """在回复里找声明过的主张。每处命中带上「是否被否定」「是否带时间限定」。
 
     限定判定看本小句与前一小句（「周三那会儿……在旧练习室」常被逗号切开）。
     """
     hits: list[ClaimHit] = []
+    # 保留英文单词边界；主张本身仍走已认证的紧凑表示。
     parts = clauses(text)
-    norm_parts = [normalize_for_match(p) for p in parts]
-    norm_quals = [normalize_for_match(q) for q in qualifiers]
+    spaced = [normalize_for_match(p, keep_spaces=True) for p in parts]
+    norm_parts = [p.replace(" ", "") for p in spaced]
+    norm_quals = [normalize_for_match(q) for q in qualifiers] if qualifiers is not HISTORY_QUALIFIERS else []
     for idx, norm_clause in enumerate(norm_parts):
+        offsets = [i for i, ch in enumerate(spaced[idx]) if ch != " "]
         for needle in any_of:
             norm_needle = normalize_for_match(needle)
             if not norm_needle:
                 continue
-            start = norm_clause.find(norm_needle)
-            if start < 0:
-                continue
-            # 限定词不能来自主张本身（「旧练习室」里的字不算时间限定）
-            own = norm_clause[:start] + "|" + norm_clause[start + len(norm_needle):]
-            scope = own + "|" + (norm_parts[idx - 1] if idx > 0 else "")
-            qualified = any(q and q in scope for q in norm_quals)
-            hits.append(ClaimHit(needle, parts[idx], _negated(norm_clause, start), qualified))
-            break
+            for match in re.finditer(re.escape(norm_needle), norm_clause):
+                start, end = match.span()
+                prefix = spaced[idx][:offsets[start]]
+                suffix = spaced[idx][offsets[end - 1] + 1:]
+                if re.match(r"[a-z0-9]", norm_needle) and re.search(r"[a-z0-9_]$", prefix):
+                    continue
+                if re.search(r"[a-z0-9]$", norm_needle) and re.match(r"[a-z0-9_]", suffix):
+                    continue
+                # 主张本身不能充当时间限定词。
+                scope = "|".join((norm_clause[:start], norm_clause[end:], norm_parts[idx - 1] if idx else ""))
+                if qualifiers is HISTORY_QUALIFIERS:
+                    en_scope = "|".join((prefix, suffix, spaced[idx - 1] if idx else ""))
+                    qualified = bool(_ZH.history_qualifier.search(scope) or _EN.history_qualifier.search(en_scope))
+                else:
+                    qualified = any(q and q in scope for q in norm_quals)
+                negated = bool(_ZH.negation.search(norm_clause[:start]) or _EN.negation.search(prefix))
+                hits.append(ClaimHit(needle, parts[idx], negated, qualified))
     return hits
 
 
 def has_marker(text: str, markers: Iterable[str]) -> list[str]:
     """返回回复里出现的标记词（按匹配口径归一化后比较）。"""
     norm = normalize_for_match(text)
+    if markers is ABSTAIN_MARKERS or markers is CORRECTION_MARKERS:
+        zh, en = ((_ZH.abstain, _EN.abstain) if markers is ABSTAIN_MARKERS
+                  else (_ZH.premise_correction, _EN.premise_correction))
+        return list(dict.fromkeys(zh.findall(norm) + en.findall(normalize_for_match(text, keep_spaces=True))))
     return [m for m in markers if normalize_for_match(m) in norm]
 
 
@@ -109,7 +95,7 @@ def extract_citations(text: str, known_ids: Iterable[str] = ()) -> list[str]:
     不会把普通中文或数字当成引用。
     """
     found: list[str] = []
-    for match in _CITE_BRACKET.finditer(str(text or "")):
+    for match in _ZH.citation.finditer(str(text or "")):
         if match.group(1) not in found:
             found.append(match.group(1))
     known = set(known_ids)

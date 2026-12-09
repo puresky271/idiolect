@@ -60,6 +60,7 @@ namespaces = false
 # Core distribution resources. Optional domains declare their own package data.
 [tool.setuptools.package-data]
 # 评测合同的内置 suite / 回放 / 长上下文计划 / 快照样例，以及离线 inspect 报告模板（v0.1.2）
+"idiolect" = ["studio_dist/**/*", "studio_dist/*"]
 "idiolect.benchmarks" = ["*.json"]
 "idiolect.evals" = ["*.html"]
 "idiolect.schemas" = ["*.json"]

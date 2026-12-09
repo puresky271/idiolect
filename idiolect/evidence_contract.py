@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Iterable, Mapping
 
+from .locales import get_locale
 from ._textnorm import normalize_for_match
 
 EVIDENCE_CONTEXT_SCHEMA = "evidence-context/v1"
@@ -326,9 +327,9 @@ class TemporalEvidenceContext:
             unknown=tuple(value.get("unknown", ()) or ()),
         )
 
-    def render(self, *, include_provenance: bool = True) -> str:
+    def render(self, *, include_provenance: bool = True, locale: str = "zh") -> str:
         """生成模型可见的证据块（安全渲染，见 `render_evidence_block`）。"""
-        return render_evidence_block(self, include_provenance=include_provenance)
+        return render_evidence_block(self, include_provenance=include_provenance, locale=locale)
 
 
 def _strip_none(row: dict[str, Any]) -> dict[str, Any]:
@@ -531,12 +532,8 @@ def coerce_temporal_evidence_context(
 
 # ── 渲染 ─────────────────────────────────────────────────────────────────
 
-_LABELS = {"current": "当前证据", "history": "历史证据", "unknown": "未知边界"}
-_GUIDE = ("（当前证据可以直接用；历史证据只说明过去，提到时带上时间；"
-          "未知边界里的事不要编，也不要说成已经被否定。）")
-
-
-def render_evidence_block(context: TemporalEvidenceContext, *, include_provenance: bool = True) -> str:
+def render_evidence_block(context: TemporalEvidenceContext, *, include_provenance: bool = True,
+                          locale: str = "zh") -> str:
     """把证据投影渲染成模型可见文本，只输出白名单元数据。
 
     输出：头 + as_of/scene_id + 一行用法说明 + 三个分节。每条：`- <id>[ 时间]: 正文`，
@@ -548,24 +545,25 @@ def render_evidence_block(context: TemporalEvidenceContext, *, include_provenanc
     extra = context.permissions.get("render_provenance_keys") if context.permissions else None
     if isinstance(extra, (list, tuple)):
         allowed.update(str(k) for k in extra)
-    lines = ["【时空证据上下文】"]
+    pack = get_locale(locale)
+    lines = [pack.block_header]
     if context.as_of:
-        lines.append(f"as_of: {context.as_of}")
+        lines.append(f"{pack.as_of_label}: {context.as_of}")
     if context.scene_id:
-        lines.append(f"scene_id: {context.scene_id}")
-    lines.append(_GUIDE)
+        lines.append(f"{pack.scene_label}: {context.scene_id}")
+    lines.append(pack.guidance_line)
     for status in EVIDENCE_STATUSES:
-        lines.append(f"[{_LABELS[status]}]")
+        lines.append(getattr(pack, f"section_{status}"))
         items = getattr(context, status)
         if not items:
-            lines.append("- （无）")
+            lines.append(f"- {pack.empty_label}")
             continue
         for item in items:
             head = item.evidence_id or ""
             if status == "history" and item.as_of:
                 head = f"{head} [as_of: {item.as_of}]" if head else f"[as_of: {item.as_of}]"
             if item.supersedes:
-                head += f" [更正: {', '.join(item.supersedes)}]"
+                head += f" [{pack.supersedes_label}: {', '.join(item.supersedes)}]"
             line = f"- {head}: {item.text}" if head else f"- {item.text}"
             refs = [ref if is_safe_locator(ref) else "<redacted>" for ref in item.evidence_refs]
             if refs:

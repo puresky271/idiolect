@@ -105,6 +105,7 @@ def _main(argv: list[str] | None = None) -> int:
 
     commands = {
         "doctor": "gates.doctor",
+        "serve": "studio_server",
         "clock": "clock",
         "gate": {"style": "gates.style_gate", "meta": "gates.meta_gate", "oob": "gates.oob_check",
                  "evidence": "gates.evidence_check", "accept": "gates.accept_check"},

@@ -27,13 +27,13 @@ _DIGIT_GROUP_RE = re.compile(r"(?<=\d)[,，](?=\d{3}(?!\d))")
 _ELLIPSIS_RE = re.compile(r"(?:…|⋯|\.{2,}|·{2,}|・{2,}|。{3,})")
 
 
-def normalize_for_match(text: str) -> str:
+def normalize_for_match(text: str, *, keep_spaces: bool = False) -> str:
     """把文本归一到匹配口径。只做 `CERTIFIED_OPERATORS` 列出的变换。"""
     value = unicodedata.normalize("NFKC", str(text or ""))
     value = value.lower()
     value = _DIGIT_GROUP_RE.sub("", value)
     value = _ELLIPSIS_RE.sub("", value)
-    value = _SPACE_RE.sub("", value)
+    value = _SPACE_RE.sub(" " if keep_spaces else "", value)
     return value
 
 

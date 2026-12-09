@@ -22,6 +22,7 @@ from ..evidence_contract import (
     find_forbidden_values,
     is_private_value,
 )
+from ..locales import get_locale
 from .matching import (
     ABSTAIN_MARKERS,
     CORRECTION_MARKERS,
@@ -35,8 +36,10 @@ from .verdict import Check, na
 
 SCORER = "idiolect.grounding"
 SCORER_VERSION = "1.0"
-EVIDENCE_HEADER = "【时空证据上下文】"
-_SECTION = {"[当前证据]": "current", "[历史证据]": "history", "[未知边界]": "unknown"}
+_PACKS = (get_locale("zh"), get_locale("en"))
+EVIDENCE_HEADER = _PACKS[0].block_header
+_HEADERS = tuple(pack.block_header for pack in _PACKS)
+_SECTION = {getattr(pack, f"section_{s}"): s for pack in _PACKS for s in ("current", "history", "unknown")}
 # 评估侧字段名：出现在 messages 里说明任务/oracle 结构被整块序列化进了 prompt
 _EVALUATOR_FIELD_RE = re.compile(
     r"\b(?:hidden_values|forbidden_claims|required_claims|expected_status|oracle|gold_answer|"
@@ -53,7 +56,7 @@ def parse_evidence_block(messages: Sequence[Mapping[str, Any]]) -> dict[str, Any
     out: dict[str, Any] = {"present": False, "index": None, "lines": {}, "sections": {}}
     for idx, msg in enumerate(messages):
         content = str(msg.get("content", ""))
-        if msg.get("role") != "system" or not content.startswith(EVIDENCE_HEADER):
+        if msg.get("role") != "system" or content.partition("\n")[0] not in _HEADERS:
             continue
         out.update(present=True, index=idx)
         section = None

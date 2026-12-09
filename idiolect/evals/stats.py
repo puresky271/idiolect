@@ -6,7 +6,11 @@
 """
 from __future__ import annotations
 
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from fractions import Fraction
 from math import comb
+from typing import Any
 
 
 def poisson_decrease_pvalue(hits_b: int, chars_b: int, hits_a: int, chars_a: int) -> float:
@@ -61,4 +65,103 @@ def sign_test(improved: int, regressed: int, alpha: float = 0.05) -> dict:
             "conclusive": n >= min_n, "alpha": alpha}
 
 
-__all__ = ["critical_drop", "poisson_decrease_pvalue", "sign_test"]
+def _ratio(a, b):
+    return float(Fraction(a, b)) if b else None
+
+
+def _ratings(values):
+    if isinstance(values, (str, bytes)) or not isinstance(values, Sequence):
+        raise ValueError("评分必须是数组")
+    return values
+
+
+def cohens_kappa(rater_a: Sequence[Any], rater_b: Sequence[Any]) -> dict:
+    """两位评审逐项一致率与机会校正 κ。无样本或机会一致率为一时 κ 未定义。"""
+    n = len(_ratings(rater_a))
+    if n != len(_ratings(rater_b)):
+        raise ValueError("两位评审的评分必须等长")
+    a, b = Counter(rater_a), Counter(rater_b)
+    if None in a or None in b:
+        raise ValueError("含缺测的评分请使用 Krippendorff α")
+    matches = sum(x == y for x, y in zip(rater_a, rater_b))
+    chance = sum(count * b[label] for label, count in a.items())
+    return {"n": n, "observed_agreement": _ratio(matches, n), "expected_agreement": _ratio(chance, n * n),
+            "kappa": _ratio(n * matches - chance, n * n - chance)}
+
+
+def fleiss_kappa(ratings_by_item: Sequence[Sequence[Any]], categories: Sequence[Any] | None = None) -> dict:
+    """每行一个项目、每列一位评审。输入是类别标签，所有项目须有相同数量的评审。"""
+    n = len(_ratings(ratings_by_item))
+    k = len(_ratings(ratings_by_item[0])) if n else 0
+    totals = Counter()
+    agreements = 0
+    for row in ratings_by_item:
+        if len(_ratings(row)) != k or k < 2:
+            raise ValueError("Fleiss κ 要求每个项目至少两位评审且人数相同")
+        counts = Counter(row)
+        totals.update(counts)
+        agreements += sum(v * (v - 1) for v in counts.values())
+    if categories is not None and totals.keys() - set(categories):
+        raise ValueError("出现未声明的评分类别")
+    if None in totals:
+        raise ValueError("含缺测的评分请使用 Krippendorff α")
+    chance = sum(v * v for v in totals.values())
+    pe = Fraction(chance, (n * k) ** 2) if n else None
+    observed = Fraction(agreements, n * k * (k - 1)) if n else None
+    return {"n_items": n, "n_raters": k, "p_e": float(pe) if n else None,
+            "p_bar": float(observed) if n else None,
+            "kappa": _ratio(observed - pe, 1 - pe) if n else None}
+
+
+def krippendorffs_alpha(reliability_data: Sequence[Sequence[Any]], level: str = "nominal") -> dict:
+    """行是评审，列是单位。n_units 包括缺测列，n_pairs 是同单位内可比较的无序对数。
+
+    单位内有序不一致对以 (m-1) 加权。只有至少两次有效评分的单位进入全局类别边际。
+    """
+    if level != "nominal":
+        raise ValueError("只支持 nominal 测量水平")
+    _ratings(reliability_data)
+    units = len(_ratings(reliability_data[0])) if reliability_data else 0
+    if any(len(_ratings(row)) != units for row in reliability_data):
+        raise ValueError("每位评审须有相同数量的列，缺测写为 null")
+    totals = Counter()
+    pairs = 0
+    discord = Fraction(0)
+    for unit in zip(*reliability_data):
+        counts = Counter(x for x in unit if x is not None)
+        m = counts.total()
+        if m < 2:
+            continue
+        totals.update(counts)
+        pairs += m * (m - 1) // 2
+        discord += Fraction(m * m - sum(v * v for v in counts.values()), m - 1)
+    total = totals.total()
+    do = discord / total if total else None
+    de = Fraction(total * total - sum(v * v for v in totals.values()), total * (total - 1)) if total else None
+    return {"n_units": units, "n_pairs": pairs, "observed_disagreement": float(do) if total else None,
+            "expected_disagreement": float(de) if total else None, "alpha": float(1 - do / de) if de else None}
+
+
+def validator_alignment(human_labels: Mapping[str, str], auto_verdicts: Mapping[str, str],
+                        *, positive: str = "fail") -> dict:
+    """按键对齐确定的判决；缺评与未决不进分母。无分母的比率用 None 表示。"""
+    if not isinstance(human_labels, Mapping) or not isinstance(auto_verdicts, Mapping):
+        raise ValueError("评审标签与自动判决必须是映射")
+    keys = human_labels.keys() | auto_verdicts.keys()
+    valid = {"pass", "fail", positive}
+    pairs = [(human_labels[k], auto_verdicts[k]) for k in keys
+             if human_labels.get(k) in valid and auto_verdicts.get(k) in valid]
+    human = [h == positive for h, _ in pairs]
+    auto = [a == positive for _, a in pairs]
+    cells = Counter(zip(human, auto))
+    tp, fp, tn, fn = (cells[k] for k in ((True, True), (False, True), (False, False), (True, False)))
+    n = len(pairs)
+    tpr = _ratio(tp, tp + fn)
+    return {"tp": tp, "fp": fp, "tn": tn, "fn": fn, "tpr": tpr, "tnr": _ratio(tn, tn + fp),
+            "precision": _ratio(tp, tp + fp), "recall": tpr, "f1": _ratio(2 * tp, 2 * tp + fp + fn),
+            "accuracy": _ratio(tp + tn, n), "cohens_kappa": cohens_kappa(human, auto)["kappa"],
+            "n_compared": n, "n_skipped": len(keys) - n}
+
+
+__all__ = ["critical_drop", "poisson_decrease_pvalue", "sign_test", "cohens_kappa", "fleiss_kappa",
+           "krippendorffs_alpha", "validator_alignment"]

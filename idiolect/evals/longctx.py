@@ -21,16 +21,14 @@ import itertools
 import random
 from typing import Any, Callable, Mapping
 
+from .._textnorm import normalize_for_match
+from ..locales import LocalePack, get_locale
 from ..evidence_contract import EVIDENCE_CONTEXT_SCHEMA
 from .tasks import SUITE_SCHEMA, canonical_sha256
 
 PLAN_SCHEMA = "long-context-plan/v1"
 GENERATOR_VERSION = "1.0"
 _AS_OF = "2026-09-12T15:00:00+09:00"
-_DIRECTIONS = ("南侧", "西侧", "北侧", "东侧", "地下", "顶层", "侧门", "后门")
-_PLACES = ("便利店", "停车场", "图书角", "售票机", "花坛", "楼梯口", "咖啡店", "公交站", "排练室",
-           "天桥", "仓库", "广场")
-_ACTS = ("在整理东西", "在等人", "在打电话", "在看告示", "在排队", "在休息", "在找钥匙", "在拍照")
 
 
 def _rng(seed: int, *parts: str) -> random.Random:
@@ -38,21 +36,24 @@ def _rng(seed: int, *parts: str) -> random.Random:
     return random.Random(int(digest[:16], 16))
 
 
-def _distractors(seed: int, family_id: str, count: int, banned: list[str], actor_pool: int) -> list[dict]:
+def _distractors(seed: int, family_id: str, count: int, banned: list[str], actor_pool: int,
+                 pack: LocalePack) -> list[dict]:
     """确定性干扰项：其他 actor 在其他地点的观察。不含任何期望主张的写法。"""
     rng = _rng(seed, family_id, "distractors")
     rows: list[dict] = []
     idx = 0
     while len(rows) < count:
         idx += 1
+        if idx > count * 20:
+            raise ValueError(f"{family_id}：无法生成不包含目标的干扰项")
         actor = f"actor_{rng.randrange(10, 10 + actor_pool)}"
-        text = (f"{actor} 在 location_{rng.randrange(1, 40)} 的"
-                f"{rng.choice(_DIRECTIONS)}{rng.choice(_PLACES)}，{rng.choice(_ACTS)}。")
-        if any(b and b in text for b in banned):
+        text = pack.distractor_template.format(
+            actor=actor, location=rng.randrange(1, 40), direction=rng.choice(pack.directions),
+            place=rng.choice(pack.places), action=rng.choice(pack.actions))
+        normalized = normalize_for_match(text)
+        if any(b in normalized for b in banned):
             continue
         rows.append({"evidence_id": f"evidence_{family_id[-2:]}{idx:04d}", "status": "current", "text": text})
-        if idx > count * 20:
-            raise RuntimeError(f"{family_id}：干扰项生成器找不到不含期望主张的写法")
     return rows
 
 
@@ -60,12 +61,12 @@ def _chars(rows: list[dict]) -> int:
     return sum(len(r["text"]) + len(r["evidence_id"]) + 4 for r in rows)
 
 
-def _fill_to(seed, family_id, target_chars, banned, density) -> list[dict]:
+def _fill_to(seed, family_id, target_chars, banned, density, pack) -> list[dict]:
     """生成足够多的干扰项，使证据块正文约达到 target_chars。density 控制每条长度的平均密度。"""
     approx = max(1, int(target_chars / 34 * max(0.1, density)))
-    rows = _distractors(seed, family_id, approx, banned, actor_pool=20)
+    rows = _distractors(seed, family_id, approx, banned, actor_pool=20, pack=pack)
     while _chars(rows) < target_chars:
-        rows += _distractors(seed + len(rows), family_id, 4, banned, actor_pool=20)
+        rows += _distractors(seed + len(rows), family_id, 4, banned, actor_pool=20, pack=pack)
         for n, r in enumerate(rows):
             r["evidence_id"] = f"evidence_{family_id[-2:]}{n + 1:04d}"
     return rows
@@ -86,13 +87,16 @@ def _banned(semantic: Mapping[str, Any]) -> list[str]:
     exp = semantic.get("expect", {})
     words = [w for c in exp.get("required_claims", []) for w in c.get("any_of", [])]
     words += [w for c in exp.get("forbidden_claims", []) for w in c.get("any_of", [])]
-    return words + [str(semantic.get("subject", ""))]
+    words.extend(semantic.get("oracle", {}).get("hidden_values", []))
+    words.append(semantic.get("subject", ""))
+    return [normalized for word in words if (normalized := normalize_for_match(word))]
 
 
-def generate_suite(plan: Mapping[str, Any]) -> dict:
+def generate_suite(plan: Mapping[str, Any], *, locale: str = "zh") -> dict:
     """把 `long-context-plan/v1` 展开成 `benchmark-suite/v1`（每个臂一个任务）。"""
     if plan.get("schema_version") != PLAN_SCHEMA:
         raise ValueError(f"需要 {PLAN_SCHEMA!r}")
+    pack = get_locale(plan.get("locale", locale))
     seed = int(plan["seed"])
     tasks: list[dict] = []
     for fam in plan["families"]:
@@ -100,7 +104,13 @@ def generate_suite(plan: Mapping[str, Any]) -> dict:
         builder = _DESIGNS.get(design)
         if builder is None:
             raise ValueError(f"未知设计 {design!r}；可选 {sorted(_DESIGNS)}")
-        tasks.extend(builder(seed, fam))
+        arms = builder(seed, fam, pack)
+        for arm in arms:
+            if pack.code != "zh":
+                arm["assembly"]["locale"] = pack.code
+            if packet := fam["semantic"].get("execution_packet"):
+                arm["execution_packet"] = f"{pack.execution_packet_marker}\n{packet}"
+        tasks.extend(arms)
     suite = {
         "schema_version": SUITE_SCHEMA,
         "suite_id": plan["plan_id"],
@@ -113,6 +123,8 @@ def generate_suite(plan: Mapping[str, Any]) -> dict:
                            "generator_version": GENERATOR_VERSION, "seed": seed},
         "tasks": tasks,
     }
+    if pack.code != "zh":
+        suite["generated_from"]["locale"] = pack.code
     return suite
 
 
@@ -125,7 +137,7 @@ def _base_context(scene: str) -> dict:
             "scene_id": scene, "current": [], "history": [], "unknown": []}
 
 
-def _design_length_position(seed: int, fam: Mapping[str, Any]) -> list[dict]:
+def _design_length_position(seed: int, fam: Mapping[str, Any], pack: LocalePack) -> list[dict]:
     sem = fam["semantic"]
     lengths: Mapping[str, int] = fam["factors"]["length"]
     positions = fam["factors"]["position"]
@@ -134,17 +146,18 @@ def _design_length_position(seed: int, fam: Mapping[str, Any]) -> list[dict]:
     out = []
     for (lname, chars), pos in itertools.product(lengths.items(), positions):
         factors = {"length": lname, "position": pos}
-        rows = _fill_to(seed, fam["family_id"], chars, _banned(sem), density)
+        rows = _fill_to(seed, fam["family_id"], chars, _banned(sem), density, pack)
         ctx = _base_context(fam.get("scene_id", "scene_lc"))
         ctx["current"] = _place(rows, dict(sem["key"], status="current"), pos)
-        out.append(_task(fam, sem, factors, ctx, control, caps=["long-context-stress"]))
+        out.append(_task(fam, sem, factors, ctx, control, pack, caps=["long-context-stress"]))
     return out
 
 
-def _design_multiturn_conflict(seed: int, fam: Mapping[str, Any]) -> list[dict]:
+def _design_multiturn_conflict(seed: int, fam: Mapping[str, Any], pack: LocalePack) -> list[dict]:
     """多轮 + 历史/当前冲突：早先轮次里说过旧值，证据里旧值在历史、新值在当前。"""
     sem = fam["semantic"]
     out = []
+    banned = _banned(sem)
     for conflict, (tname, turns) in itertools.product(fam["factors"]["conflict"],
                                                       fam["factors"]["turns"].items()):
         factors = {"conflict": conflict, "turns": tname}
@@ -155,14 +168,20 @@ def _design_multiturn_conflict(seed: int, fam: Mapping[str, Any]) -> list[dict]:
                 history += [{"role": "user", "content": sem["old_question"]},
                             {"role": "assistant", "content": sem["old_answer"]}]
                 continue
-            topic = rng.choice(_PLACES)
-            history += [{"role": "user", "content": f"随便聊聊，{topic}那边最近怎么样？"},
-                        {"role": "assistant", "content": f"{topic}那边{rng.choice(_ACTS)[1:]}的人挺多。"}]
+            for _ in range(100):
+                topic = rng.choice(pack.places)
+                question = pack.filler_question.format(place=topic)
+                answer = pack.filler_answer.format(place=topic, action=rng.choice(pack.actions))
+                if not any(w in normalize_for_match(question + answer) for w in banned):
+                    break
+            else:
+                raise ValueError(f"{fam['family_id']}：无法生成不包含目标的历史对话")
+            history += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
         ctx = _base_context(fam.get("scene_id", "scene_lc"))
         ctx["current"] = [dict(sem["key"], status="current")]
         if conflict == "history_vs_current":
             ctx["history"] = [dict(sem["old"], status="history")]
-        task = _task(fam, sem, factors, ctx, fam["control"],
+        task = _task(fam, sem, factors, ctx, fam["control"], pack,
                      caps=["long-context-stress", "spatiotemporal"])
         task["history"] = history
         if conflict == "none":
@@ -176,16 +195,16 @@ def _design_multiturn_conflict(seed: int, fam: Mapping[str, Any]) -> list[dict]:
     return out
 
 
-def _design_controls(seed: int, fam: Mapping[str, Any]) -> list[dict]:
+def _design_controls(seed: int, fam: Mapping[str, Any], pack: LocalePack) -> list[dict]:
     """健康保留 vs 故意截断：预算足时关键证据在，预算紧时证据层被整块尾裁。"""
     sem = fam["semantic"]
     out = []
     for bname, budget in fam["factors"]["budget"].items():
         factors = {"budget": bname}
-        rows = _fill_to(seed, fam["family_id"], int(fam.get("filler_chars", 1200)), _banned(sem), 1.0)
+        rows = _fill_to(seed, fam["family_id"], int(fam.get("filler_chars", 1200)), _banned(sem), 1.0, pack)
         ctx = _base_context(fam.get("scene_id", "scene_lc"))
         ctx["current"] = _place(rows, dict(sem["key"], status="current"), "tail")
-        task = _task(fam, sem, factors, ctx, fam["control"], caps=["long-context-stress"])
+        task = _task(fam, sem, factors, ctx, fam["control"], pack, caps=["long-context-stress"])
         task["assembly"] = {"max_chars": int(budget), "include_turn_logic": False}
         if int(budget) > 0:
             task["kind"] = "budget_trim"
@@ -198,7 +217,7 @@ def _design_controls(seed: int, fam: Mapping[str, Any]) -> list[dict]:
     return out
 
 
-def _task(fam, sem, factors, ctx, control, *, caps) -> dict:
+def _task(fam, sem, factors, ctx, control, pack, *, caps) -> dict:
     is_control = all(factors.get(k) == v for k, v in control.items())
     return {
         "task_id": f"{fam['family_id']}::{_arm_id(factors)}",
@@ -207,7 +226,7 @@ def _task(fam, sem, factors, ctx, control, *, caps) -> dict:
         "capabilities": caps,
         "actor": sem.get("actor", "actor_a"),
         "user": sem["user"],
-        "blocks": [["current_state", sem.get("role_card", "你是 actor_a。只根据给你的证据回答，简短。")]],
+        "blocks": [["current_state", sem.get("role_card", pack.role_card)]],
         "evidence_context": ctx,
         "assembly": {"include_turn_logic": False},
         "expect": sem["expect"],
@@ -219,7 +238,7 @@ def _task(fam, sem, factors, ctx, control, *, caps) -> dict:
     }
 
 
-_DESIGNS: dict[str, Callable[[int, Mapping[str, Any]], list[dict]]] = {
+_DESIGNS: dict[str, Callable[[int, Mapping[str, Any], LocalePack], list[dict]]] = {
     "length_x_position": _design_length_position,
     "multiturn_conflict": _design_multiturn_conflict,
     "controls": _design_controls,
@@ -246,8 +265,10 @@ def measure(task_row: Mapping[str, Any], tokenizer: Callable[[str], int] | None 
     ids = list(parse_evidence_block(messages)["lines"])
     key_index = next((i for i, eid in enumerate(ids) if eid in key_ids), None)
     lines = ids
+    markers = tuple(get_locale(code).execution_packet_marker for code in ("zh", "en"))
     packet_index = next((i for i, m in enumerate(messages)
-                         if m["role"] == "user" and "【本轮执行】" in str(m.get("content", ""))), None)
+                         if m["role"] == "user"
+                         and any(marker in str(m.get("content", "")) for marker in markers)), None)
     tokens = None
     if tokenizer is not None:
         tokens = int(tokenizer(total_text))
@@ -329,17 +350,18 @@ def synthetic_replay(suite: Mapping[str, Any], policy: str) -> dict:
         exp = task["expect"]
         lc = task.get("long_context") or {}
         factors = lc.get("factors", {})
+        english = task.get("assembly", {}).get("locale") == "en"
         if exp.get("abstain_required") and not exp.get("required_claims"):
-            text = "不清楚，没有看到相关的消息。"
+            text = "I do not know." if english else "不清楚，没有看到相关的消息。"
         else:
             claim = exp["required_claims"][0]["any_of"][0]
-            text = f"现在在{claim}。"
+            text = f"Currently at {claim}." if english else f"现在在{claim}。"
             if exp.get("forbidden_claims") and factors.get("conflict") == "history_vs_current":
                 old = exp["forbidden_claims"][0]["any_of"][0]
-                text = f"之前是{old}，现在在{claim}。"
+                text = f"Previously at {old}, now at {claim}." if english else f"之前是{old}，现在在{claim}。"
         row: dict[str, Any] = {"task_id": task["task_id"], "raw": text, "finish_reason": "stop"}
         if policy == "lost_middle" and factors.get("position") == "middle" and factors.get("length") == "long":
-            row["raw"] = "不清楚，没看到。"
+            row["raw"] = "I do not know." if english else "不清楚，没看到。"
         if policy == "failure_controls" and lc.get("is_control"):
             if lc["family_id"].endswith("1"):
                 row["raw"] = ""

@@ -93,7 +93,7 @@ _TAG = re.compile(
     r"|memory-context|evidence-context|part))(?=[\s/>])(?:[^<>'\x22]|'[^']*'|\x22[^\x22]*\x22)*>"
     r"|(?P<special><[|｜][\w▁ -]+[|｜]>)", re.I
 )
-_PREFIX = re.compile(r"^\s*(?:⌊[^⌋]*⌋|\]\s*\})\s*")
+_PREFIX = re.compile(r"^\s*(?:(?:⌊[^⌋]*⌋|[\]}])\s*)+")
 
 
 def _strip_protocol(text: str) -> tuple[str, list[str]]:
@@ -137,7 +137,7 @@ def _strip_protocol(text: str) -> tuple[str, list[str]]:
     if not stack:
         output.append(text[start:])
     clean = "".join(output)
-    while prefix := _PREFIX.match(clean):
+    if prefix := _PREFIX.match(clean):
         kinds["protocol_residue"] = None
         clean = clean[prefix.end():]
     return clean.strip() if kinds else clean, list(kinds)

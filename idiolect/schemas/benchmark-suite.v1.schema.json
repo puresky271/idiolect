@@ -77,6 +77,7 @@
         "assembly": {
           "type": "object",
           "properties": {
+            "locale": {"enum": ["zh", "en"]},
             "include_turn_logic": {"type": "boolean"},
             "max_chars": {"type": "integer"},
             "evidence_pinned": {"type": "boolean"}

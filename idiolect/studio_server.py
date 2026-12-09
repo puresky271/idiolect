@@ -1,0 +1,334 @@
+"""本地审计工作台的 JSON API 与静态文件服务，复用核心装配和评测入口。"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import mimetypes
+import os
+import re
+import math
+import tempfile
+import webbrowser
+from dataclasses import replace
+from functools import partial
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path, PureWindowsPath
+from urllib.parse import unquote, urlsplit
+
+from . import __version__, pragmatics
+from .evals.grounding import check_prompt_boundary
+from .evals.mutants import run_selftest
+from .evals.pipeline import eval_now, evaluate_suite, load_response_set
+from .evals.review import label_verdicts, review_alignment, review_irr
+from .evals.suites import list_builtins, load_responses, load_suite
+from .evals.tasks import GroundingTask
+from .evals.verdict import worst_status
+from .evidence_contract import ContractError, parse_evidence_context, validate_evidence_context
+from .locales import get_locale
+from .packs import list_packs
+from .paths import report_dir
+from .response_boundary import enforce_response_boundary
+from .scene_engine import isolated_session_state
+from .schemas import list_schemas
+from .workspace import ContextBlock, build_workspace_messages, select_facts
+
+
+def _suites():
+    names = list_builtins()
+    rows = []
+    for name in names["suites"]:
+        suite = load_suite(f"builtin:{name}")
+        rows.append({"name": name, "suite_id": suite.suite_id, "version": suite.suite_version,
+                     "description": suite.raw.get("description", ""), "capabilities": list(suite.capabilities),
+                     "task_count": len(suite.tasks), "sha256": suite.sha256,
+                     "replays": ["builtin:" + r for r in names["replays"] if r.rsplit(".", 1)[0] == name]})
+    return {"suites": rows}
+
+
+def _blocks(raw):
+    if isinstance(raw, dict):
+        raw = list(raw.items())
+    if not isinstance(raw, list):
+        raise ValueError("blocks 需要层数组或层名映射")
+    blocks = []
+    for item in raw:
+        if isinstance(item, dict):
+            block = ContextBlock(**item)
+        elif isinstance(item, (list, tuple)) and len(item) == 2:
+            block = ContextBlock(*item)
+        else:
+            raise ValueError("每个块需要 key 和 text")
+        if not isinstance(block.key, str) or not isinstance(block.text, str) or not isinstance(block.pinned, bool):
+            raise ValueError("块的 key、text 应为字符串，pinned 应为布尔值")
+        blocks.append(block)
+    return blocks
+
+
+def _simulate(body):
+    actor, query = body.get("actor", ""), body["user_msg"]
+    if not isinstance(actor, str) or not isinstance(query, str):
+        raise ValueError("actor 和 user_msg 需要字符串")
+    locale = get_locale(body.get("locale", "zh")).code
+    blocks = _blocks(body.get("blocks", []))
+    ctx, issues = None, []
+    if (raw := body.get("evidence_context")) is not None:
+        ctx = parse_evidence_context(raw)
+        issues = [i.to_dict() for i in validate_evidence_context(raw).issues]
+    trace, fact_trace = {}, {}
+    options = {k: body[k] for k in ("injection_ledger", "consumption_shadow", "topic_reopen",
+                                     "explicit_recall", "fatigue_enabled") if k in body}
+    for key in ("topic_reopen", "explicit_recall", "fatigue_enabled"):
+        if key in options and not isinstance(options[key], bool):
+            raise ValueError(f"{key} 必须为布尔值")
+    facts = select_facts(query, body.get("fact_records", []), trace=fact_trace, **options)
+    if facts:
+        blocks.append(ContextBlock("fact_workspace", "\n".join(f["text"] for f in facts)))
+    budget = body.get("budget_chars", 0)
+    if type(budget) is not int or budget < 0:
+        raise ValueError("budget_chars 必须是非负整数")
+    with isolated_session_state():
+        messages = build_workspace_messages(actor, query, blocks=blocks, max_chars=budget, locale=locale,
+                                            evidence_context=ctx, trace=trace, now=eval_now())
+    # 每条合同记录按其原始桶和正文核对，预算摘除应在边界检查中可见。
+    claims = [{"claim_id": row.evidence_id, "evidence_id": row.evidence_id, "expected_status": row.status,
+               "any_of": [row.text]} for row in ctx.items()] if ctx else []
+    task = GroundingTask.from_dict({"actor": actor, "user": query, "expect": {"required_claims": claims}})
+    checks = check_prompt_boundary(task, ctx, messages, trace, [])
+    return {"messages": messages, "trace": trace, "fact_trace": fact_trace,
+            "rendered_evidence": ctx.render(locale=locale) if ctx else "", "contract_issues": issues,
+            "boundary_summary": {"status": worst_status(c.status for c in checks),
+                                 "checks": [c.to_dict() for c in checks]}}
+
+
+def _evaluate(body):
+    names = list_builtins()
+    name = body["suite"].removeprefix("builtin:")
+    if name not in names["suites"]:
+        raise ValueError("未知的 suite 名称")
+    suite = load_suite("builtin:" + name)
+    raw = body["responses"]
+    if isinstance(raw, dict):
+        responses = load_response_set(raw)
+    elif isinstance(raw, str) and raw.startswith("builtin:") and raw[8:] in names["replays"]:
+        if raw[8:].rsplit(".", 1)[0] != name:
+            raise ValueError("所选回放与 suite 不匹配")
+        responses = load_responses(raw, suite)
+    else:
+        raise ValueError("responses 需要已注册的 builtin: 回放名或 response-set/v1 对象")
+    return evaluate_suite(suite, responses, capabilities=body.get("capabilities"))
+
+
+def _analyze(body):
+    text = body["text"]
+    if not isinstance(text, str):
+        raise ValueError("text 必须为字符串")
+    actor = body.get("actor", "")
+    if not isinstance(actor, str):
+        raise ValueError("actor 必须为字符串")
+    for field in ("max_chars", "max_segments"):
+        value = body.get(field)
+        if value is not None and (type(value) is not int or value < 1):
+            raise ValueError(f"{field} 必须是正整数")
+    config = None
+    if "concrete_lexicon" in body:
+        words = body["concrete_lexicon"]
+        if not isinstance(words, list) or not all(isinstance(w, str) for w in words):
+            raise ValueError("concrete_lexicon 必须为字符串数组")
+        defaults = pragmatics.actor_config(actor)
+        config = replace(defaults, concrete_lexicon=defaults.concrete_lexicon + tuple(words))
+    return {"pragmatics": pragmatics.detect(text, actor, config=config),
+            "boundary": enforce_response_boundary(text, max_chars=body.get("max_chars"),
+                                                  max_segments=body.get("max_segments"))}
+
+
+def _is_reserved_name(value: str) -> bool:
+    check = getattr(os.path, "isreserved", None)
+    return bool(check(value)) if check is not None else PureWindowsPath(value).is_reserved()
+
+
+def _component(value):
+    if (not isinstance(value, str) or not re.fullmatch(r"[\w-][\w.-]*", value)
+            or value.endswith(".") or _is_reserved_name(value)):
+        raise ValueError("实验名和文件名必须是单个有效路径分量")
+    return value
+
+
+def _adjudicate(body, root):
+    document = body["labels"]
+    if isinstance(document, list):
+        document = {"schema_version": "labels/v1", "labels": document}
+    labels = label_verdicts(document)
+    if not labels:
+        raise ValueError("缺少可保存的人工评审标签")
+    alignment = review_alignment(document, body["auto_verdicts"]) if body.get("auto_verdicts") is not None else None
+    root = Path(root).resolve()
+    folder = root / _component(body.get("experiment_id", "review"))
+    filename = _component(body.get("filename", "labels.json"))
+    path = folder / filename
+    if path.suffix.lower() != ".json" or not path.resolve().is_relative_to(root) or folder.is_symlink():
+        raise ValueError("标签必须写入报告目录内的 JSON 文件")
+    data = (json.dumps(document, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    folder.mkdir(parents=True, exist_ok=True)
+    tmp = tempfile.NamedTemporaryFile(dir=folder, delete=False)
+    temp_path = Path(tmp.name)
+    try:
+        with tmp:
+            tmp.write(data)
+        os.replace(temp_path, path)
+    finally:
+        temp_path.unlink(missing_ok=True)
+    return {"saved_path": str(path), "sha256": hashlib.sha256(data).hexdigest(),
+            "count": len(labels), "alignment": alignment}
+
+
+_GET = {"/api/health": lambda: {"ok": True, "version": __version__, "packs": [p.pack_id for p in list_packs()],
+                                "suites": list_builtins()["suites"], "schemas": list(list_schemas())},
+        "/api/suites": _suites}
+_POST = {"/api/workspace/simulate": _simulate, "/api/eval/run": _evaluate, "/api/selftest": lambda _: run_selftest(),
+         "/api/pragmatics/analyze": _analyze, "/api/review/irr": review_irr}
+
+
+def handle_api_request(method, path, body=None, *, report_root=None) -> tuple[int, dict]:
+    """无套接字的路由入口，返回 HTTP 状态码和可序列化对象。"""
+    route = urlsplit(path).path
+    adjudicate = route == "/api/review/adjudicate"
+    if route not in _GET and route not in _POST and not adjudicate:
+        return 404, {"error": "未知 API 路径"}
+    try:
+        if method == "GET" and route in _GET:
+            return 200, _GET[route]()
+        if method == "POST" and (route in _POST or adjudicate):
+            if body is None:
+                body = {}
+            if not isinstance(body, dict):
+                raise ValueError("请求体必须为 JSON 对象")
+            if adjudicate:
+                return 200, _adjudicate(body, report_dir() if report_root is None else report_root)
+            return 200, _POST[route](body)
+        return 405, {"error": "该 API 不支持此方法"}
+    except ContractError as exc:
+        return 400, {"error": str(exc), "contract_issues": [issue.to_dict() for issue in exc.issues]}
+    except (ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
+        return 400, {"error": str(exc)}
+    except OSError:
+        return 500, {"error": "无法读写工作台文件"}
+
+
+_LOCAL_ORIGIN = re.compile(r"https?://(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?", re.I)
+_MAX_BODY = 16 * 1024 * 1024
+
+
+def _finite_float(token):
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError("数值必须有限")
+    return value
+
+
+class _StudioHandler(BaseHTTPRequestHandler):
+    def __init__(self, *args, cors, report_root, static_root, **kwargs):
+        self.cors = cors
+        self.report_root = report_root
+        self.static_root = static_root
+        super().__init__(*args, **kwargs)
+
+    def _send(self, status, data, mime):
+        self.send_response(status)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        origin = self.headers.get("Origin", "")
+        if self.cors:
+            self.send_header("Vary", "Origin")
+            if _LOCAL_ORIGIN.fullmatch(origin):
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+                self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _json(self, status, value):
+        self._send(status, json.dumps(value, ensure_ascii=False, allow_nan=False).encode(), "application/json")
+
+    def _api(self, body=None):
+        self._json(*handle_api_request(self.command, self.path, body, report_root=self.report_root))
+
+    def do_OPTIONS(self):
+        self._send(204, b"", "application/json")
+
+    def do_POST(self):
+        if self.headers.get_content_type() != "application/json":
+            self._json(415, {"error": "需要 application/json"})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            if length < 0 or length > _MAX_BODY:
+                self._json(413, {"error": "请求大小超出范围"})
+                return
+            data = self.rfile.read(length)
+            if len(data) != length:
+                raise ValueError("请求体不完整")
+            body = json.loads(data, parse_float=_finite_float, parse_constant=_finite_float) if data else {}
+            if not isinstance(body, dict):
+                raise ValueError("请求体必须为 JSON 对象")
+        except (ValueError, RecursionError):
+            self._json(400, {"error": "无效的 JSON 请求"})
+            return
+        self._api(body)
+
+    def do_GET(self):
+        route = unquote(urlsplit(self.path).path)
+        if route.startswith("/api/") or route == "/api":
+            self._api()
+            return
+        relative = route.lstrip("/")
+        if any(c in relative for c in ("\\", ":", "\0")) or ".." in relative.split("/"):
+            self._json(400, {"error": "无效的静态路径"})
+            return
+        root = self.static_root
+        path = (root / relative).resolve()
+        if not path.is_relative_to(root):
+            self._json(403, {"error": "静态路径越界"})
+            return
+        if not path.is_file():
+            index = (root / "index.html").resolve()
+            if not index.is_relative_to(root):
+                self._json(403, {"error": "静态入口越界"})
+                return
+            if not index.is_file():
+                self._json(200, {"ok": True, "studio": "not_built", "api": "/api/health"})
+                return
+            if path.suffix:
+                self._json(404, {"error": "找不到静态资源"})
+                return
+            path = index
+        self._send(200, path.read_bytes(), mimetypes.guess_type(path.name)[0] or "application/octet-stream")
+
+
+def create_server(host="127.0.0.1", port=8787, *, cors=False, report_root=None, static_root=None):
+    """创建可由调用方关闭的线程服务器；端口 0 由操作系统分配。"""
+    static = Path(static_root) if static_root is not None else Path(__file__).with_name("studio_dist")
+    handler = partial(_StudioHandler, cors=cors, report_root=report_root, static_root=static.resolve())
+    return ThreadingHTTPServer((host, port), handler)
+
+
+def main(argv=None) -> int:
+    """启动本地工作台，可显式开启本机开发源的跨域读取。"""
+    parser = argparse.ArgumentParser(prog="idiolect serve")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8787)
+    parser.add_argument("--cors", action="store_true")
+    parser.add_argument("--no-browser", action="store_true")
+    args = parser.parse_args(argv)
+    with create_server(args.host, args.port, cors=args.cors) as server:
+        host, port = server.server_address
+        url = f"http://{host}:{port}/"
+        print(f"Studio {url}", flush=True)
+        if not args.no_browser:
+            webbrowser.open(url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+    return 0

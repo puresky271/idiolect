@@ -112,6 +112,7 @@ def assemble_task(task: GroundingTask, context, *, now=None, include_evidence: b
             include_turn_logic=bool(assembly.get("include_turn_logic", True)),
             max_chars=int(assembly.get("max_chars", 0) or 0), now=now,
             evidence_context=context if include_evidence else None,
+            locale=assembly.get("locale", "zh"),
             evidence_pinned=bool(assembly.get("evidence_pinned", False)),
             trace=trace)
     trace["warnings"] = [str(w.message) for w in caught if issubclass(w.category, RuntimeWarning)]

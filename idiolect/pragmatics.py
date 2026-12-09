@@ -17,7 +17,8 @@ class PragmaticsConfig:
     locale: str = "auto"
 
 
-def _actor_config(actor: str) -> PragmaticsConfig:
+def actor_config(actor: str) -> PragmaticsConfig:
+    """读取已加载角色的具体词表和豁免责语。"""
     match = resolve_actor(actor) if actor else None
     if not match:
         return PragmaticsConfig()
@@ -129,7 +130,7 @@ def _sentence_hits(sentence, config, locale):
 
 def detect(text: str, actor: str = "", config: PragmaticsConfig | None = None) -> dict[str, list[str]]:
     """Return rule names and short matched spans, scoped to individual sentences."""
-    config = config if config is not None else _actor_config(actor)
+    config = config if config is not None else actor_config(actor)
     locale = config.locale.lower().split("-")[0]
     if locale not in {"zh", "en", "auto"}:
         raise ValueError("locale must be auto, zh or en")
