@@ -1,5 +1,4 @@
 """dump 读取同一装配器、替换末条 user，并保持诊断无副作用。"""
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -8,10 +7,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('dump_consistency',ROOT/'tools/gates/dump_prompt.py')
-dump=importlib.util.module_from_spec(spec)
-spec.loader.exec_module(dump)
+import pytest
+
+from idiolect.gates import dump
+
+pytestmark = pytest.mark.usefixtures("mygo_pack")
 
 
 class DumpConsistencyTests(unittest.TestCase):
@@ -22,11 +22,12 @@ class DumpConsistencyTests(unittest.TestCase):
             fixture=[{'role':'system','content':'old'},{'role':'user','content':'prior user'},
                      {'role':'assistant','content':'prior reply'},{'role':'user','content':'placeholder'}]
             (root/'fixtures/messages_乐奈.json').write_text(json.dumps(fixture),encoding='utf8')
-            with patch.object(dump,'ROOT',root),patch.object(dump,'REPORT',root/'out'):
-                dump.write_dump('乐奈','one','你今天又想去哪找猫','current',dump.LAYERS,quiet=True)
-                first=json.loads((root/'out/prompt_rana_current_one.json').read_text(encoding='utf8'))
-                dump.write_dump('乐奈','one','你今天又想去哪找猫','current',dump.LAYERS,quiet=True)
-                second=json.loads((root/'out/prompt_rana_current_one.json').read_text(encoding='utf8'))
+            dump.write_dump('乐奈', 'one', '你今天又想去哪找猫', 'current', dump.LAYERS,
+                            quiet=True, root=root, output=root / 'out')
+            first = json.loads((root / 'out/prompt_rana_current_one.json').read_text(encoding='utf8'))
+            dump.write_dump('乐奈', 'one', '你今天又想去哪找猫', 'current', dump.LAYERS,
+                            quiet=True, root=root, output=root / 'out')
+            second = json.loads((root / 'out/prompt_rana_current_one.json').read_text(encoding='utf8'))
             self.assertEqual(first,second)
             self.assertEqual(first[1:-1],fixture[1:-1])
             self.assertEqual(first[-1],{'role':'user','content':'你今天又想去哪找猫'})

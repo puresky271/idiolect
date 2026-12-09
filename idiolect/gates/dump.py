@@ -36,7 +36,7 @@ import json
 import os
 from pathlib import PureWindowsPath
 
-from idiolect.paths import REPORT, fixtures_dir
+from idiolect.paths import REPORT, fixtures_dir, report_dir
 from idiolect.packs import LAYER_ORDER as LAYERS, list_packs, require_actor
 from idiolect import clock as MOCK
 from .dump_turn_logic_gate import CASES as GATE_CASES
@@ -92,8 +92,9 @@ def assemble(char: str, msg: str, session_id: str, want: tuple[str, ...]):
 
 
 def write_dump(char: str, label: str, msg: str, phase: str, want: tuple[str, ...],
-               quiet: bool = False, *, root=None, output=REPORT) -> dict:
+               quiet: bool = False, *, root=None, output=None) -> dict:
     """落盘一份 dump，返回摘要 dict。"""
+    output = output if output is not None else report_dir()
     session_id = f"dump:{phase}:{label}:{char}"
     system, pieces, scene = assemble(char, msg, session_id, want)
     messages = [{"role": "system", "content": system}]

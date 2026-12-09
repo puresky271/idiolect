@@ -49,8 +49,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
           python -m pip install .
-      - name: 离线 smoke（装配 + 红线 + 数据 + 门禁 + 单测 + 零写校验）
-        run: python -X utf8 tools/offline_smoke.py
+      - name: 离线 doctor（核心 + MyGO 参考包 + 门禁 + 单测 + 零写校验）
+        run: python -X utf8 -m idiolect doctor --with-mygo
       # smoke 的 PASS 明细平时只躺在 gitignore 的 report/ 里；把它搬进 job summary，
       # 「自检真的跑过」在 CI 页面上就有据可查（2026-09-13 评审 S4）
       - name: smoke 摘要写进 job summary
@@ -99,6 +99,7 @@ jobs:
               "benchmarks/long-context-smoke.plan.json",
               "benchmarks/snapshot.example.json",
               "evals/inspect_template.html",
+              "score/report_template.html",
           ]
           missing = [n for n in need if not any(name.endswith(n) for name in names)]
           assert not missing, f"包数据缺席 wheel（package-data 配置漂了）：{missing}"
@@ -141,5 +142,5 @@ jobs:
         run: python -m pip install "ruff==0.14.14"
       - name: 代码风格（ruff：pyflakes + 机械格式）
         run: ruff check --output-format github .
-      - name: 注释风格（中文 docstring / 注释格式 / 繁体字 / 纯英文注释）
-        run: python -X utf8 tools/gates/style_gate.py
+      - name: 代码与注释风格门禁（idiolect gate style）
+        run: python -X utf8 -m idiolect gate style

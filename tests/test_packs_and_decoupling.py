@@ -16,7 +16,7 @@ from idiolect.evals.suites import load_responses, load_suite
 from idiolect.packs import PackNotLoadedError, active_packs_context, load_pack_dir, resolve_actor
 from idiolect.scene_engine import isolated_session_state
 from idiolect.workspace import build_workspace_messages
-from tools.mock_clock import mock_now
+from idiolect.clock import mock_now
 
 ROOT = Path(__file__).resolve().parents[1]
 

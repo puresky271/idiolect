@@ -24,7 +24,6 @@ import pytest
 
 pytestmark = pytest.mark.usefixtures("mygo_pack")
 
-import importlib.util
 import json
 import os
 import subprocess
@@ -33,23 +32,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tools"))
+from idiolect import clock as MOCK
 
-import mock_clock as MOCK  # noqa: E402
+ROOT = Path(__file__).resolve().parents[1]
 
 CHARS = ["爱音", "灯", "立希", "素世", "乐奈"]
 GOLDEN_DIR = ROOT / "tests" / "golden"
-
-
-def _load(name: str, path: Path):
-    """按文件路径加载工具模块（工具不在包内，与现有契约测试同一做法）。"""
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    assert spec and spec.loader
-    spec.loader.exec_module(mod)
-    return mod
 
 
 def _tool_env(report_dir: Path, data_dir: Path | None = None) -> dict:
@@ -127,7 +115,9 @@ class PowerCalcTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.mod = _load("power_calc", ROOT / "tools" / "score" / "power_calc.py")
+        from idiolect.score import power_calc
+
+        cls.mod = power_calc
 
     def test_n_for_matches_documented_numbers(self):
         """docstring 与实测表引用的样本量必须能从公式复算出来（sd=0.382 口径）。"""
@@ -146,7 +136,7 @@ class PowerCalcTests(unittest.TestCase):
     def test_cli_sd_effect_writes_nothing(self):
         """`--sd 0.382 --effect 0.05` 是纯 stdout 计算——**零写盘**是它唯一能进 CI 的形态。"""
         with tempfile.TemporaryDirectory() as tmp:
-            r = _run_tool(["tools/score/power_calc.py", "--sd", "0.382", "--effect", "0.05"],
+            r = _run_tool(["-m", "idiolect.score.power_calc", "--sd", "0.382", "--effect", "0.05"],
                           _tool_env(Path(tmp)))
             self.assertEqual(r.returncode, 0, r.stderr[-400:])
             self.assertIn("效应 5pp 需 225 条/臂", r.stdout)
@@ -155,7 +145,7 @@ class PowerCalcTests(unittest.TestCase):
     def test_cli_table_mode_falls_back_to_measured_sd(self):
         """REPORT 里没有三个 rana_reg_* 探针产物时，回退到模块里的实测 sd 表（离线可跑）。"""
         with tempfile.TemporaryDirectory() as tmp:
-            r = _run_tool(["tools/score/power_calc.py"], _tool_env(Path(tmp)))
+            r = _run_tool(["-m", "idiolect.score.power_calc"], _tool_env(Path(tmp)))
             self.assertEqual(r.returncode, 0, r.stderr[-400:])
             self.assertIn("nominal_start", r.stdout)
             out = json.loads((Path(tmp) / "power_calc.json").read_text(encoding="utf-8"))
@@ -186,7 +176,7 @@ class SceneDistillGoldenTests(unittest.TestCase):
         (cls.data / "scene_char_baseline.json").write_text(
             json.dumps(SCENE_BASELINE, ensure_ascii=False), encoding="utf-8")
         cls.env = _tool_env(cls.report, cls.data)
-        cls.runs = [_run_tool(["tools/score/scene_distill.py", "--labels", "t1"], cls.env)
+        cls.runs = [_run_tool(["-m", "idiolect.score.scene_distill", "--labels", "t1"], cls.env)
                     for _ in range(2)]
         for r in cls.runs:
             if r.returncode != 0:
@@ -268,7 +258,7 @@ class PoolArmsTests(unittest.TestCase):
         (cls.data / "scene_char_baseline.json").write_text(
             json.dumps(SCENE_BASELINE, ensure_ascii=False), encoding="utf-8")
         cls.env = _tool_env(cls.report, cls.data)
-        cls.runs = [_run_tool(["tools/score/_pool_arms.py", "pooloff", "poolon"], cls.env)
+        cls.runs = [_run_tool(["-m", "idiolect.score._pool_arms", "pooloff", "poolon"], cls.env)
                     for _ in range(2)]
         for r in cls.runs:
             if r.returncode != 0:
@@ -298,7 +288,7 @@ class PoolArmsTests(unittest.TestCase):
 
     def test_missing_labels_skip_gracefully(self):
         """找不到探针产物 → 打 [skip] 提示并 rc 0（调用方常批量拼臂，缺一个不该炸全场）。"""
-        r = _run_tool(["tools/score/_pool_arms.py", "ghost1", "ghost2"], self.env)
+        r = _run_tool(["-m", "idiolect.score._pool_arms", "ghost1", "ghost2"], self.env)
         self.assertEqual(r.returncode, 0, r.stderr[-400:])
         self.assertIn("[skip]", r.stdout)
 
@@ -308,7 +298,9 @@ class CopyAuditPureTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.mod = _load("_copy_audit", ROOT / "tools" / "score" / "_copy_audit.py")
+        from idiolect.score import _copy_audit
+
+        cls.mod = _copy_audit
 
     def test_lcs_basics(self):
         """最长公共子串：空串为 0、全等即全长、中英混合按字符计、对参数对称。"""
@@ -358,9 +350,11 @@ class CopyAuditEndToEndTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.mod = _load("_copy_audit", ROOT / "tools" / "score" / "_copy_audit.py")
+        from idiolect.probe import probe_scenarios as PS
+        from idiolect.score import _copy_audit
         import idiolect.registry as RP
-        import probe_scenarios as PS  # noqa: E402  （_copy_audit 的引导已把 tools/probe 挂上 sys.path）
+
+        cls.mod = _copy_audit
 
         cls.fixture_text = next(sc["text"] for sc in PS.SCENARIOS["灯"] if sc["id"] == cls.FIXTURE_ID)
         block = RP.render_turn_special_block("灯", cls.fixture_text,
@@ -389,7 +383,7 @@ class CopyAuditEndToEndTests(unittest.TestCase):
             _write_jsonl(cls.report / f"probe_{lab}.jsonl", rows)
         cls.env = _tool_env(cls.report)
         cls.result = _run_tool(
-            ["tools/score/_copy_audit.py", "--cat", "通用场景",
+            ["-m", "idiolect.score._copy_audit", "--cat", "通用场景",
              "--labels", "cauditoff,cauditon", "--detail"], cls.env)
         if cls.result.returncode != 0:
             raise AssertionError(f"_copy_audit 跑失败：{cls.result.stdout[-400:]}"
@@ -462,7 +456,7 @@ class ProbeReportTests(unittest.TestCase):
     def test_minimal_run_executes_required_steps(self):
         with tempfile.TemporaryDirectory() as tmp:
             env = self._setup_report(tmp, DISTILL_ROWS[:2], "rep")
-            r = _run_tool(["tools/score/probe_report.py", "--label", "rep"], env)
+            r = _run_tool(["-m", "idiolect.score.probe_report", "--label", "rep"], env)
             self.assertEqual(r.returncode, 0, r.stderr[-400:])
             for marker in ("$ scene_distill.py --labels rep", "$ _repeat_rate.py rep",
                            "[probe_report] 完成"):
@@ -477,7 +471,7 @@ class ProbeReportTests(unittest.TestCase):
         """缺输入时 stderr 只有一行人话提示、不跑任何子步骤——编排器不许「半截报告」。"""
         with tempfile.TemporaryDirectory() as tmp:
             env = _tool_env(Path(tmp))
-            r = _run_tool(["tools/score/probe_report.py", "--label", "ghost"], env)
+            r = _run_tool(["-m", "idiolect.score.probe_report", "--label", "ghost"], env)
             self.assertEqual(r.returncode, 2)
             lines = r.stderr.strip().splitlines()
             self.assertEqual(len(lines), 1, f"stderr 应只有一行提示：{r.stderr!r}")
@@ -495,7 +489,7 @@ class ProbeReportTests(unittest.TestCase):
             report = Path(tmp) / "report"
             report.mkdir()
             (report / "probe_zero.jsonl").write_text("\n", encoding="utf-8")
-            r = _run_tool(["tools/score/probe_report.py", "--label", "zero"],
+            r = _run_tool(["-m", "idiolect.score.probe_report", "--label", "zero"],
                           _tool_env(report))
             self.assertEqual(r.returncode, 1, f"子步骤失败必须反映到退出码：{r.returncode}")
             self.assertIn("[probe_report] 完成", r.stdout, "子步骤失败不应中断后续步骤")

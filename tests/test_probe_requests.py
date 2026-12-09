@@ -6,7 +6,6 @@ pytestmark = pytest.mark.usefixtures("mygo_pack")
 
 import contextlib
 import hashlib
-import importlib.util
 import io
 import json
 import sys
@@ -20,9 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def capture_requests():
-    spec = importlib.util.spec_from_file_location('probe_request_test', ROOT / 'tools/probe/probe_runner.py')
-    runner = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(runner)
+    from idiolect.probe import probe_runner as runner
     from idiolect.assemble import build_system_prompt
     cases = ('在干嘛', '我一直在哭，快撑不住了', '你今天又想去哪找猫', '明天几点上课')
     plan = {char: [dict(id=f'case_{i}',cat='audit',text=text) for i,text in enumerate(cases)]

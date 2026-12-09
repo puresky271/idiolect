@@ -14,17 +14,10 @@ import pytest
 
 pytestmark = pytest.mark.usefixtures("mygo_pack")
 
-import sys
 import unittest
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-for _p in (ROOT, ROOT / "tools" / "probe"):
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
-
-import prompt_patch as pp  # noqa: E402
-from idiolect.assemble import build_system_prompt  # noqa: E402
+from idiolect.assemble import build_system_prompt
+from idiolect.probe import prompt_patch as pp
 
 CHARS = [("爱音", "anon"), ("灯", "tomori"), ("立希", "taki"),
          ("素世", "soyo"), ("乐奈", "rana")]

@@ -11,7 +11,7 @@
     1. 检查 Python 版本（需要 3.11+）
     2. 在仓库根建 .venv（已存在就复用）
     3. 装依赖：默认 requirements.txt；--no-tools 时只 `pip install -e .`
-    4. 跑 `tools/offline_smoke.py --fast` 自检，并打印一个角色的四层字数
+    4. 跑 `python -m idiolect doctor --fast` 自检，并打印内置参考包的四层字数
 
 不改动仓库里的任何已跟踪文件；`.venv/` 已在 .gitignore 里。
 """
@@ -75,10 +75,10 @@ def main() -> int:
         return 2
 
     if not args.skip_smoke:
-        say("smoke", "跑 tools/offline_smoke.py --fast（不调 LLM、不写仓库文件）")
-        if run([str(py), "-X", "utf8", "tools/offline_smoke.py", "--fast"]) != 0:
-            say("warn", "自检没过。多数情况是缺语料或某个依赖没装上；"
-                        "`tools/offline_smoke.py`（不带 --fast）会给出更细的项")
+        say("smoke", "跑 python -m idiolect doctor --fast（不调 LLM、不写仓库文件）")
+        if run([str(py), "-X", "utf8", "-m", "idiolect", "doctor", "--fast"]) != 0:
+            say("warn", "自检没过。多数情况是某个依赖没装上；"
+                        "`python -m idiolect doctor`（不带 --fast）会给出更细的项")
     else:
         say("smoke", "按参数跳过")
 
@@ -90,7 +90,7 @@ def main() -> int:
     say("done", "好了。接下来：")
     print(f"    激活环境： {activate}")
     print(f"    看 prompt： {py} -X utf8 -m idiolect --pack-dir packs/mygo prompt {args.char} \"{args.msg}\"")
-    print(f"    跑体检：   {py} -X utf8 tools/offline_smoke.py")
+    print(f"    跑体检：   {py} -X utf8 -m idiolect doctor")
     print("    换别的角色：读 .claude/skills/idiolect-pipeline/（语料 → 蒸馏 → 角色包 → 评测）")
     return 0
 

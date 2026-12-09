@@ -1,12 +1,7 @@
 """重复率只统计有效输出；错误、空白、零样本分别报告。"""
-import importlib.util
-from pathlib import Path
 import unittest
 
-ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('repeat_rate',ROOT/'tools/score/_repeat_rate.py')
-repeat=importlib.util.module_from_spec(spec)
-spec.loader.exec_module(repeat)
+from idiolect.score import _repeat_rate as repeat
 
 
 class RepetitionTests(unittest.TestCase):

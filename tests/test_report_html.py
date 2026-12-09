@@ -1,15 +1,11 @@
 """离线报告不得把模型输出当作 HTML，也不得把缺测补成零分。"""
-import importlib.util
 import json
 import hashlib
 from pathlib import Path
 import tempfile
 import unittest
 
-ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('report_html',ROOT/'tools/score/report_html.py')
-report=importlib.util.module_from_spec(spec)
-spec.loader.exec_module(report)
+from idiolect.score import report_html as report
 
 
 class ReportHtmlTests(unittest.TestCase):

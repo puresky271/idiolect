@@ -26,7 +26,6 @@
 """
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import subprocess
@@ -35,20 +34,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from idiolect import clock as MOCK
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tools"))
-
-import mock_clock as MOCK  # noqa: E402
-
-
-def _load(name: str, path: Path):
-    """按文件路径加载工具模块（与现有契约测试同一做法）。"""
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    assert spec and spec.loader
-    spec.loader.exec_module(mod)
-    return mod
 
 
 def _tool_env(report_dir: Path, data_dir: Path | None = None,
@@ -87,8 +75,11 @@ class ScoreArmCompositeTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.mod = _load("probe_runner", ROOT / "tools" / "probe" / "probe_runner.py")
-        cls.sf = _load("style_features", ROOT / "tools" / "distill" / "style_features.py")
+        from idiolect.distill import style_features
+        from idiolect.probe import probe_runner
+
+        cls.mod = probe_runner
+        cls.sf = style_features
 
     def _gold_rana(self) -> dict:
         """随仓库发布的乐奈画像（anchor_ref 由 score_arm 内部统一派生，画像不参与）。"""
@@ -171,7 +162,9 @@ class ExportProfilesAnchorTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.mod = _load("export_profiles", ROOT / "tools" / "distill" / "export_profiles.py")
+        from idiolect.distill import export_profiles
+
+        cls.mod = export_profiles
 
     def test_build_excludes_anchor_density(self):
         fake = {k: ["猫。抹茶。", "嗯……", "去学校。", "RiNG 见。"] for k in
@@ -200,7 +193,9 @@ class HoldoutSplitTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.mod = _load("scene_char_baseline", ROOT / "tools" / "distill" / "scene_char_baseline.py")
+        from idiolect.distill import scene_char_baseline
+
+        cls.mod = scene_char_baseline
 
     def _write_corpus(self, tmp: str, rows: list[dict]) -> Path:
         cdir = Path(tmp) / "corpus"
@@ -237,7 +232,7 @@ class HoldoutSplitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cdir = self._write_corpus(tmp, rows)
             env = _tool_env(Path(tmp) / "report", corpus_dir=cdir)
-            r = _run_tool(["tools/distill/scene_char_baseline.py", "--split", "holdout"], env)
+            r = _run_tool(["-m", "idiolect.distill.scene_char_baseline", "--split", "holdout"], env)
             self.assertNotEqual(r.returncode, 0, "holdout 为空必须失败，不许写出空基线")
             self.assertIn("[stop]", r.stdout + r.stderr)
 
@@ -266,7 +261,7 @@ class SceneDistillBaselineTests(unittest.TestCase):
             (report / "holdout_baseline.json").write_text(
                 json.dumps(base_holdout, ensure_ascii=False), encoding="utf-8")
             env = _tool_env(report, data)
-            r = _run_tool(["tools/score/scene_distill.py", "--labels", "t1",
+            r = _run_tool(["-m", "idiolect.score.scene_distill", "--labels", "t1",
                            "--baseline", str(report / "holdout_baseline.json")], env)
             self.assertEqual(r.returncode, 0, r.stderr[-400:])
             scored = json.loads((report / "scene_distill_t1_vs_holdout_baseline.json").read_text(encoding="utf-8"))
@@ -318,7 +313,7 @@ class AcceptCheckTests(unittest.TestCase):
         return _tool_env(report)
 
     def _run(self, env: dict) -> subprocess.CompletedProcess:
-        return _run_tool(["tools/gates/accept_check.py", "--before", "b1", "--after", "a1"], env)
+        return _run_tool(["-m", "idiolect.gates.accept_check", "--before", "b1", "--after", "a1"], env)
 
     def test_all_pass_rc0(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -448,7 +443,7 @@ class AbBlindTests(unittest.TestCase):
         return _tool_env(report), report
 
     def _run_blind(self, env: dict) -> subprocess.CompletedProcess:
-        return _run_tool(["tools/score/ab_blind.py", "--a", "armAlpha", "--b", "armBeta"], env)
+        return _run_tool(["-m", "idiolect.score.ab_blind", "--a", "armAlpha", "--b", "armBeta"], env)
 
     def test_worksheet_deterministic_and_leak_free(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -481,7 +476,7 @@ class AbBlindTests(unittest.TestCase):
             answers = {ids[0]: "left", ids[1]: "right", ids[2]: "tie"}
             ans_path = report / "answers.json"
             ans_path.write_text(json.dumps(answers, ensure_ascii=False), encoding="utf-8")
-            t = _run_tool(["tools/score/ab_blind.py", "--tally", str(ans_path),
+            t = _run_tool(["-m", "idiolect.score.ab_blind", "--tally", str(ans_path),
                            "--key", str(key_path)], env)
             self.assertEqual(t.returncode, 0, t.stderr[-400:])
             # 按 key 展开：左=left_arm 胜、右=right_arm 胜、平=各 0.5

@@ -3,13 +3,11 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'tools'))
-spec = importlib.util.spec_from_file_location('roleplay_export', ROOT / 'tools/export_roleplay_skill.py')
+spec = importlib.util.spec_from_file_location('roleplay_export', ROOT / 'packs/mygo/tools/export_roleplay_skill.py')
 exporter = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(exporter)
 

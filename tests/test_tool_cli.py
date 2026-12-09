@@ -26,3 +26,8 @@ assert not any(name.startswith('idiolect_pack_mygo') for name in sys.modules)
 """
     subprocess.run([sys.executable, "-X", "utf8", "-S", "-c", script],
                    cwd=Path(__file__).resolve().parents[1], check=True)
+
+
+def test_root_tools_directory_removed():
+    """Legacy root tools/ scripts have been fully internalized into idiolect/ and packs/."""
+    assert not (Path(__file__).resolve().parents[1] / "tools").exists()

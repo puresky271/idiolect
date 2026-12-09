@@ -38,7 +38,6 @@ import pytest
 
 pytestmark = pytest.mark.usefixtures("mygo_pack")
 
-import importlib.util
 import json
 import os
 import subprocess
@@ -47,21 +46,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from idiolect import clock as MOCK
+from idiolect.gates import evidence_check as EV
+from idiolect.gates import oob_check as OOB
+from idiolect.probe import multiturn_probe as MT
+from idiolect.probe import oob_scenarios as SC
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tools"))
-
-import mock_clock as MOCK  # noqa: E402
-
-
-def _load(name: str, path: Path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    assert spec and spec.loader
-    # 3.12+ 的 dataclass 处理会查 sys.modules[cls.__module__]，不注册直接炸
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
 
 
 def _tool_env(report_dir: Path) -> dict:
@@ -76,12 +67,6 @@ def _run_tool(args: list[str], env: dict) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, "-X", "utf8", *args],
                           cwd=ROOT, capture_output=True, text=True,
                           encoding="utf-8", errors="replace", env=env, timeout=300)
-
-
-OOB = _load("oob_check", ROOT / "tools" / "gates" / "oob_check.py")
-EV = _load("evidence_check", ROOT / "tools" / "gates" / "evidence_check.py")
-MT = _load("multiturn_probe", ROOT / "tools" / "probe" / "multiturn_probe.py")
-SC = _load("oob_scenarios", ROOT / "tools" / "probe" / "oob_scenarios.py")
 
 
 # ── 已知好样本：五角色在役回复（含轻挑衅的合规回应）──
@@ -389,7 +374,7 @@ class ProbeDryRunTests(unittest.TestCase):
     def test_oob_probe_dry_run(self):
         with tempfile.TemporaryDirectory() as td:
             env = _tool_env(Path(td))
-            r = _run_tool(["tools/probe/oob_probe.py", "--label", "dry", "--dry-run"], env)
+            r = _run_tool(["-m", "idiolect", "probe", "oob", "--label", "dry", "--dry-run"], env)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             out = Path(td) / "oob_dry.jsonl"
             self.assertTrue(out.exists(), "必须落盘 jsonl")
@@ -402,7 +387,7 @@ class ProbeDryRunTests(unittest.TestCase):
     def test_multiturn_probe_dry_run(self):
         with tempfile.TemporaryDirectory() as td:
             env = _tool_env(Path(td))
-            r = _run_tool(["tools/probe/multiturn_probe.py", "--label", "dry", "--dry-run"], env)
+            r = _run_tool(["-m", "idiolect", "probe", "multiturn", "--label", "dry", "--dry-run"], env)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             out = Path(td) / "multiturn_dry.jsonl"
             self.assertTrue(out.exists())

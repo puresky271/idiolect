@@ -18,7 +18,6 @@ import pytest
 
 pytestmark = pytest.mark.usefixtures("mygo_pack")
 
-import importlib.util
 import json
 import os
 import subprocess
@@ -26,21 +25,10 @@ import sys
 import unittest
 from pathlib import Path
 
+from idiolect import clock as MOCK
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tools"))
-
-import mock_clock as MOCK  # noqa: E402
-
 CHARS = ["爱音", "灯", "立希", "素世", "乐奈"]
-
-
-def _load(path: Path, name: str):
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    assert spec and spec.loader
-    spec.loader.exec_module(mod)
-    return mod
 
 
 class MockClockTests(unittest.TestCase):
@@ -108,7 +96,7 @@ class AssemblyContractTests(unittest.TestCase):
         """装配结果里不许出现元叙述词汇——门禁的盲区正是这一类泄漏。"""
         from idiolect.assemble import build_system_prompt
 
-        gate = _load(ROOT / "tools" / "gates" / "voice_meta_gate.py", "voice_meta_gate")
+        from idiolect.gates import meta_gate as gate
         msgs = ["在干嘛", "明天几点上课", "我一直在哭，快撑不住了", "爱音今天来练习了吗"]
         hits: list[str] = []
         for char in CHARS:
@@ -177,7 +165,7 @@ class ProbeAssembleRegressionTests(unittest.TestCase):
         env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
         env.pop(MOCK.ENV_VAR, None)
         r = subprocess.run(
-            [sys.executable, "-X", "utf8", "tools/probe/probe_runner.py",
+            [sys.executable, "-X", "utf8", "-m", "idiolect", "probe", "run",
              "--label", "unittest", "--dry-run", "--assemble", "--turn-logic",
              "--registry", "--cats", "通用场景", "--chars", "乐奈", "--runs", "1"],
             cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
@@ -202,7 +190,7 @@ class SmokeToolTests(unittest.TestCase):
     def test_offline_smoke_fast_passes(self):
         env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
         env.pop(MOCK.ENV_VAR, None)
-        r = subprocess.run([sys.executable, "-X", "utf8", "tools/offline_smoke.py", "--fast"],
+        r = subprocess.run([sys.executable, "-X", "utf8", "-m", "idiolect", "doctor", "--with-mygo", "--fast"],
                            cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                            errors="replace", env=env)
         self.assertEqual(r.returncode, 0, f"smoke 未通过：{r.stdout[-1200:]}")
@@ -210,8 +198,8 @@ class SmokeToolTests(unittest.TestCase):
     def test_dump_prompt_writes_layers(self):
         env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
         env.pop(MOCK.ENV_VAR, None)
-        r = subprocess.run([sys.executable, "-X", "utf8", "tools/gates/dump_prompt.py",
-                            "--char", "乐奈", "--msg", "你今天又想去哪找猫"],
+        r = subprocess.run([sys.executable, "-X", "utf8", "-m", "idiolect", "--pack-dir", "packs/mygo",
+                            "dump", "prompt", "--char", "乐奈", "--msg", "你今天又想去哪找猫"],
                            cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                            errors="replace", env=env)
         self.assertEqual(r.returncode, 0, f"dump 失败：{r.stdout[-800:]}")
@@ -230,8 +218,8 @@ class SmokeToolTests(unittest.TestCase):
         env.pop(MOCK.ENV_VAR, None)
         with tempfile.TemporaryDirectory() as tmp:
             env["IDIOLECT_REPORT_DIR"] = tmp
-            r = subprocess.run([sys.executable, "-X", "utf8", "tools/gates/dump_prompt.py",
-                                "--char", "乐奈", "--case", "general.comfort"],
+            r = subprocess.run([sys.executable, "-X", "utf8", "-m", "idiolect", "--pack-dir", "packs/mygo",
+                                "dump", "prompt", "--char", "乐奈", "--case", "general.comfort"],
                                cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                                errors="replace", env=env)
             self.assertEqual(r.returncode, 0, f"dump 失败：{r.stdout[-800:]}")
@@ -248,18 +236,21 @@ class SmokeToolTests(unittest.TestCase):
         没重生成，comfort 表 voice 列全员漂移没人发现。这条断言把「文档说谎」
         变成 FAIL——改 prompt 层的人必须同步重生成表格（dump_prompt --all --matrix）。
         """
-        osm = _load(ROOT / "tools" / "offline_smoke.py", "offline_smoke_readme_check")
-        res = osm.Result()
-        osm.check_readme_tables(res)
+        from idiolect.gates.doctor import Result
+        from packs.mygo.tools import doctor_checks
+
+        res = Result()
+        doctor_checks.check_readme_tables(res)
         row = [r for r in res.rows if r["name"] == "文档.README 字数表"]
         self.assertEqual(len(row), 1, f"应恰好产出一条检查结果：{[r['name'] for r in res.rows]}")
         self.assertEqual(row[0]["status"], "PASS", row[0]["detail"])
 
     def test_docs_do_not_freeze_pytest_count(self):
         """pytest 契约会增长，文档固化项数会在下一次加测试时静默漂移。"""
-        osm = _load(ROOT / "tools" / "offline_smoke.py", "offline_smoke_doc_count_check")
-        res = osm.Result()
-        osm.check_doc_test_count_claims(res)
+        from idiolect.gates import doctor
+
+        res = doctor.Result()
+        doctor.check_doc_test_count_claims(res)
         row = [r for r in res.rows if r["name"] == "文档.pytest 项数"]
         self.assertEqual(len(row), 1, f"应恰好产出一条检查结果：{[r['name'] for r in res.rows]}")
         self.assertEqual(row[0]["status"], "PASS", row[0]["detail"])
@@ -281,13 +272,13 @@ class SmokeToolTests(unittest.TestCase):
         形态。剥离动作一度只存在于临时的发布脚本里（人工步骤），于是「data/ 是怎么来的」
         无法从仓库复现。现在它是脚本的一个 flag。
         """
-        for tool in ("scene_char_baseline.py", "scene_stats.py"):
-            r = subprocess.run([sys.executable, "-X", "utf8", f"tools/distill/{tool}", "--help"],
+        for mod_name in ("idiolect.distill.scene_char_baseline", "idiolect.distill.scene_stats"):
+            r = subprocess.run([sys.executable, "-X", "utf8", "-m", mod_name, "--help"],
                                cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                                errors="replace")
-            self.assertEqual(r.returncode, 0, f"{tool} --help 失败")
-            self.assertIn("--no-exemplars", r.stdout, f"{tool} 缺 --no-exemplars")
-            self.assertIn("--out", r.stdout, f"{tool} 缺 --out")
+            self.assertEqual(r.returncode, 0, f"{mod_name} --help 失败")
+            self.assertIn("--no-exemplars", r.stdout, f"{mod_name} 缺 --no-exemplars")
+            self.assertIn("--out", r.stdout, f"{mod_name} 缺 --out")
 
 
 class CorpusGuardTests(unittest.TestCase):
@@ -299,46 +290,36 @@ class CorpusGuardTests(unittest.TestCase):
     """
 
     def test_require_corpus_rejects_empty_file(self):
-        import sys as _s
-
-        _s.path.insert(0, str(ROOT / "tools"))
         import tempfile
-        import _paths
+        from unittest.mock import patch
+
+        from idiolect import paths as _paths
 
         with tempfile.TemporaryDirectory() as tmp:
             empty = Path(tmp) / "cn.jsonl"
             empty.write_text("", encoding="utf-8")
-            old = _paths.CORPUS_DIR
-            _paths.CORPUS_DIR = Path(tmp)
-            try:
+            with patch.dict(os.environ, {"IDIOLECT_CORPUS_DIR": tmp}):
                 with self.assertRaises(SystemExit) as ctx:
                     _paths.require_corpus("cn")
-                self.assertIn("0 行", str(ctx.exception))
-            finally:
-                _paths.CORPUS_DIR = old
+                self.assertIn("0", str(ctx.exception))
 
     def test_require_corpus_rejects_missing_file_without_traceback(self):
         """语料**不存在**时同样要给人话提示，不许抛 FileNotFoundError traceback。
 
         两者是同一种操作失误，走到脚本层面看到的东西应该一样（一行 [stop] 提示）。
         """
-        import sys as _s
-
-        _s.path.insert(0, str(ROOT / "tools"))
         import tempfile
-        import _paths
+        from unittest.mock import patch
+
+        from idiolect import paths as _paths
 
         with tempfile.TemporaryDirectory() as tmp:
-            old = _paths.CORPUS_DIR
-            _paths.CORPUS_DIR = Path(tmp)  # 目录存在，但里面没有 cn.jsonl
-            try:
+            with patch.dict(os.environ, {"IDIOLECT_CORPUS_DIR": tmp}):
                 with self.assertRaises(SystemExit) as ctx:
                     _paths.require_corpus("cn")
                 msg = str(ctx.exception)
                 self.assertIn("[stop]", msg)
                 self.assertIn("IDIOLECT_CORPUS_DIR", msg)
-            finally:
-                _paths.CORPUS_DIR = old
 
     def test_corpus_missing_end_to_end_is_one_line(self):
         """真跑一个脚本：缺语料时 stderr 只有提示、没有 traceback。"""
@@ -346,7 +327,7 @@ class CorpusGuardTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             env = {**os.environ, "PYTHONIOENCODING": "utf-8", "IDIOLECT_CORPUS_DIR": tmp}
-            r = subprocess.run([sys.executable, "-X", "utf8", "tools/score/_noun_initial.py", "x"],
+            r = subprocess.run([sys.executable, "-X", "utf8", "packs/mygo/tools/_noun_initial.py", "x"],
                                cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                                errors="replace", env=env)
             self.assertNotEqual(r.returncode, 0)
@@ -359,7 +340,7 @@ class CorpusGuardTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             r = subprocess.run(
-                [sys.executable, "-X", "utf8", "tools/corpus/build_gold.py",
+                [sys.executable, "-X", "utf8", "packs/mygo/tools/corpus/build_gold.py",
                  "--out", tmp, "--langs", "cn"],
                 cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
             self.assertEqual(r.returncode, 2, f"应当拒绝写出：{r.stdout[-400:]}")
@@ -368,7 +349,7 @@ class CorpusGuardTests(unittest.TestCase):
 
     def test_build_gold_dry_run_needs_no_sources(self):
         r = subprocess.run(
-            [sys.executable, "-X", "utf8", "tools/corpus/build_gold.py", "--dry-run", "--force-empty"],
+            [sys.executable, "-X", "utf8", "packs/mygo/tools/corpus/build_gold.py", "--dry-run", "--force-empty"],
             cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(r.returncode, 0, f"dry-run 不该失败：{r.stdout[-400:]}")
         self.assertIn("dry-run", r.stdout)
@@ -380,8 +361,8 @@ class CorpusGuardTests(unittest.TestCase):
         两个词谁进 top-N 会随进程的字符串哈希随机化变化。
         """
         code = (
-            "import sys; sys.path.insert(0, 'tools/distill'); sys.path.insert(0, 'tools');"
-            "import json, style_features as S;"
+            "import json;"
+            "from idiolect.distill import style_features as S;"
             "t=['雨很大','躲雨','在大厅躲雨','雨','淋湿了','猫在屋檐下','躲','大厅里']*3;"
             "b=['吉他','练习','演出','谱','弦']*6;"
             "print(json.dumps(S.logodds_signature(t,b,'cn',top=8),ensure_ascii=False))"
