@@ -19,6 +19,7 @@ import math
 import re
 from collections import Counter
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Iterable, Sequence
 
 # ---------------------------------------------------------------- 常量
@@ -364,7 +365,11 @@ ANCHOR_WORDS = [
     "笔记本", "笔", "贴纸", "创可贴", "金平糖", "钥匙扣", "便条", "手账", "日历",
     "熊猫", "玩偶", "挂件", "礼物", "信", "卡片",
 ]
-_ANCHOR_RX = None
+
+
+@lru_cache(maxsize=128)
+def _anchor_pattern(words):
+    return re.compile("|".join(re.escape(word) for word in words if word) or "(?!)")
 
 
 def _tail_is_predicate(clause: str, lang: str) -> bool:
@@ -455,24 +460,20 @@ def rana_register_score(text: str, lang: str = "cn") -> dict:
     }
 
 
-def anchor_hits_chars(texts: Iterable[str]) -> tuple[int, int]:
+def anchor_hits_chars(texts: Iterable[str], *, anchor_lexicon: Sequence[str] | None = None) -> tuple[int, int]:
     """锚点命中数与总字数（原始计数）。
 
     计数必须单独可取（2026-09-13 复审 N7）：hits 是小整数（实测每角色 2~19 次
     /21 条），只暴露密度比值会让下游误以为它是连续精确量——泊松检验需要原始计数。
     """
-    import re as _re
-
-    global _ANCHOR_RX
-    if _ANCHOR_RX is None:
-        _ANCHOR_RX = _re.compile("|".join(ANCHOR_WORDS))
+    pattern = _anchor_pattern(tuple(ANCHOR_WORDS if anchor_lexicon is None else anchor_lexicon))
     hits = 0
     chars = 0
     for t in texts:
         if not t or not t.strip():
             continue
         chars += len(t)
-        hits += len(_ANCHOR_RX.findall(t))
+        hits += len(pattern.findall(t))
     return hits, chars
 
 

@@ -57,36 +57,58 @@ def _attributes(raw):
     return attrs
 
 
-def _require_redaction(obj):
-    declaration = _object(obj.get("redaction", {}), "redaction")
-    if any(value is not True for value in (obj.get("redacted", True), obj.get("idiolect.redacted", True),
-                                           declaration.get("applied", True))):
-        raise ValueError("Unredacted spans cannot be projected")
+def _require_redaction(*objects, inherited=False, required=True):
+    flags = []
+    for obj in objects:
+        declaration = _object(obj.get("redaction", {}), "redaction")
+        flags.extend(obj[key] for key in ("redacted", "idiolect.redacted", "redaction.applied") if key in obj)
+        if "applied" in declaration:
+            flags.append(declaration["applied"])
+    if any(flag is not True for flag in flags) or (required and not (inherited or flags)):
+        raise ValueError("Unredacted or undeclared capture: explicit redacted declaration required")
+    return inherited or bool(flags)
+
+
+def _reject_unredacted(value):
+    """任何层级的显式否定都优先于外层已脱敏声明。"""
+    if isinstance(value, list):
+        for item in value:
+            _reject_unredacted(item)
+    elif isinstance(value, Mapping):
+        _require_redaction(value, required=False)
+        if value.get("key") in ("redacted", "idiolect.redacted", "redaction.applied"):
+            if _any_value(value.get("value")) is not True:
+                raise ValueError("Unredacted capture attribute")
+        for child in value.values():
+            _reject_unredacted(child)
 
 
 def _groups(payload):
     if isinstance(payload, list):
-        yield payload
+        yield payload, False
         return
-    _require_redaction(_object(payload, "payload"))
+    declared = _require_redaction(_object(payload, "payload"), required=False)
     if "spans" in payload:
-        yield _array(payload["spans"], "spans")
+        yield _array(payload["spans"], "spans"), declared
         return
     for resource in _array(payload.get("resourceSpans"), "resourceSpans"):
-        for scope in _array(_object(resource, "resourceSpans entry").get("scopeSpans"), "scopeSpans"):
-            yield _array(_object(scope, "scopeSpans entry").get("spans"), "spans")
+        resource = _object(resource, "resourceSpans entry")
+        for scope in _array(resource.get("scopeSpans"), "scopeSpans"):
+            scope = _object(scope, "scopeSpans entry")
+            yield _array(scope.get("spans"), "spans"), declared
 
 
 def _spans(payload):
-    for group in _groups(payload):
+    _reject_unredacted(payload)
+    for group, declared in _groups(payload):
         for span in group:
-            _require_redaction(_object(span, "span"))
+            span = _object(span, "span")
             attrs = _attributes(span.get("attributes", []))
-            _require_redaction(attrs)
+            _require_redaction(span, attrs, inherited=declared)
             yield span, attrs
 
 
-def _messages(attrs, field):
+def _messages(attrs, field, *, strict_text=False):
     """Read structured OTLP messages or their JSON-string representation."""
     if field not in attrs:
         return []
@@ -94,11 +116,16 @@ def _messages(attrs, field):
     if isinstance(raw, str):
         raw = json.loads(raw)
     rows = []
-    for message in _array(raw, field):
+    raw = _array(raw, field)
+    if field == _SYSTEM and raw and all(isinstance(p, Mapping) and "type" in p and "role" not in p for p in raw):
+        raw = [{"role": "system", "parts": raw}]
+    for message in raw:
         message = _object(message, field)
         role = message.get("role", "system" if field == _SYSTEM else "")
         if not isinstance(role, str) or not role:
             raise ValueError(f"Missing message role in {field}")
+        if strict_text and set(message) - {"role", "parts", "content"}:
+            raise ValueError("Prompt contains unrepresented message fields")
         parts = message.get("parts", message.get("content", []))
         if isinstance(parts, str):
             text = parts
@@ -111,6 +138,8 @@ def _messages(attrs, field):
                     if not isinstance(content, str):
                         raise ValueError("Text parts require string content")
                     chunks.append(content)
+                elif strict_text:
+                    raise ValueError("Prompt contains a non-text part")
             text = "".join(chunks)
         rows.append((role, text, message.get("finish_reason")))
     return rows
@@ -123,7 +152,7 @@ def _metadata(attrs):
 
 
 def otel_spans_to_snapshot(otlp_payload: Mapping | list, *, observer_id: str, as_of: str,
-                           redacted: bool = True, permissions: Mapping | None = None) -> dict:
+                           redacted: bool = False, permissions: Mapping | None = None) -> dict:
     """Record captured messages as history visible to the declaring observer."""
     if redacted is not True:
         raise ValueError("An explicit redacted capture is required")
@@ -164,9 +193,14 @@ def otel_spans_to_snapshot(otlp_payload: Mapping | list, *, observer_id: str, as
     return snapshot
 
 
-def otel_spans_to_response_set(otlp_payload: Mapping | list, suite: BenchmarkSuite, *, arm: str = "otel") -> dict:
+def otel_spans_to_response_set(otlp_payload: Mapping | list, suite: BenchmarkSuite, *, arm: str = "otel",
+                               capabilities=None, now=None) -> dict:
     """Bind each output by explicit task ID or an unambiguous captured user turn."""
-    ids = {task.task_id for task in suite.tasks}
+    from ..evals.pipeline import messages_sha256
+    from ..evals.runners import plan_requests
+
+    expected = {r["task_id"]: r["messages_sha256"] for r in plan_requests(suite, capabilities=capabilities, now=now)}
+    ids = set(expected)
     records = {}
     for span, attrs in _spans(otlp_payload):
         if _OUTPUT not in attrs:
@@ -185,6 +219,15 @@ def otel_spans_to_response_set(otlp_payload: Mapping | list, suite: BenchmarkSui
             raise ValueError("Each task needs one captured assistant output")
         _, text, finish = outputs[0]
         record = {"task_id": task_id, "raw": text, "telemetry": _metadata(attrs)}
+        try:
+            captured = _messages(attrs, _SYSTEM, strict_text=True) + _messages(attrs, _INPUT, strict_text=True)
+        except ValueError:
+            captured = []
+        if any(role == "system" for role, _, _ in captured) and any(role == "user" for role, _, _ in captured):
+            digest = messages_sha256([{"role": role, "content": content} for role, content, _ in captured])
+            record.update(messages_sha256=digest, prompt_binding="bound" if digest == expected[task_id] else "mismatch")
+        else:
+            record["prompt_binding"] = "incomplete_telemetry"
         if finish:
             record["finish_reason"] = finish
         status = _object(span.get("status", {}), "status")
@@ -193,5 +236,11 @@ def otel_spans_to_response_set(otlp_payload: Mapping | list, suite: BenchmarkSui
         records[task_id] = record
     if not records:
         raise ValueError("No captured task outputs")
-    return {"schema_version": "response-set/v1", "suite_id": suite.suite_id, "suite_sha256": suite.sha256,
-            "arm": arm, "runner": {"kind": "otel"}, "responses": list(records.values())}
+    bindings = {r["prompt_binding"] for r in records.values()}
+    binding = ("incomplete_telemetry" if "incomplete_telemetry" in bindings else
+               "mismatch" if "mismatch" in bindings else "bound")
+    return {"schema_version": "response-set/v1", "suite_id": suite.suite_id,
+            **({"suite_sha256": suite.sha256} if binding == "bound" else {}),
+            "arm": arm, "runner": {"kind": "otel", "synthetic": None,
+                                   "prompt_binding": binding},
+            "responses": list(records.values())}

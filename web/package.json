@@ -1,0 +1,13 @@
+{
+  "name": "idiolect-web",
+  "private": true,
+  "packageManager": "pnpm@11.1.2",
+  "scripts": {
+    "dev:studio": "pnpm --filter @idiolect/studio dev",
+    "build:studio": "pnpm --filter @idiolect/studio build",
+    "dev:site": "pnpm --filter @idiolect/site dev",
+    "build:site": "pnpm --filter @idiolect/site build",
+    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm build:studio && pnpm build:site"
+  }
+}

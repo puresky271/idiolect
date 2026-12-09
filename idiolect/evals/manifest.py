@@ -20,10 +20,13 @@ import json
 import os
 import re
 import subprocess
+import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Mapping
 
 from .. import __version__
+from ..paths import report_dir
 from .tasks import canonical_sha256
 
 MANIFEST_SCHEMA = "experiment-manifest/v1"
@@ -35,6 +38,7 @@ COMPARE_FIELDS: tuple[tuple[str, str, str], ...] = (
     ("generation.runner", "生成方式", "model"),
     ("generation.model", "模型", "model"),
     ("generation.temperature", "temperature", "sampling"),
+    ("generation.seed", "随机种子", "sampling"),
     ("generation.max_tokens", "输出预算", "sampling"),
     ("clock.now", "评测时钟", "clock"),
     ("capabilities", "启用能力与版本", "capabilities"),
@@ -42,6 +46,7 @@ COMPARE_FIELDS: tuple[tuple[str, str, str], ...] = (
     ("assembly_sha256", "装配参数指纹", "assembly"),
     ("prompt.messages_sha256", "最终 messages 指纹", "prompt"),
     ("scorers.source_sha256", "评分代码指纹", "scorer"),
+    ("scorers.voice_similarity", "语型评分器", "scorer"),
     ("scorers.style", "风格评分器集合", "scorer"),
     ("scorers.cleaner", "clean 视图口径", "scorer"),
     ("labels.sha256", "标签指纹", "labels"),
@@ -130,6 +135,7 @@ def build_manifest(results: Mapping[str, Any], *, suite_raw: Mapping[str, Any], 
     from .grounding import SCORER as G_SCORER, SCORER_VERSION as G_VER
     from .matching import MATCHER_VERSION
     from .style_axis import describe_scorers
+    from .voice_similarity import describe_scorers as voice_scorers
 
     unknown = [v for v in (intervention or []) if v not in INTERVENTION_VARIABLES]
     if unknown:
@@ -140,12 +146,14 @@ def build_manifest(results: Mapping[str, Any], *, suite_raw: Mapping[str, Any], 
            "seed": runner.get("seed"), "paid": bool(runner.get("paid", False)),
            "synthetic": runner.get("synthetic")}
     if runner.get("kind") == "replay":
-        gen.update(model="(replay)", temperature="(replay)", max_tokens="(replay)")
+        gen.update(model="(replay)", temperature="(replay)", max_tokens="(replay)", seed=runner.get("seed", "(replay)"))
     gen.update(dict(generation or {}))
     per_task = {t["task_id"]: t["messages_sha256"] for t in results["tasks"]}
     assembly = {t["task_id"]: (suite_raw_task(suite_raw, t["task_id"]) or {}).get("assembly", {})
                 for t in results["tasks"]}
     cleaners = sorted({t["record"].get("cleaner") for t in results["tasks"] if t["record"].get("present")})
+    voice = results.get("voice_similarity", {})
+    voice_spec = voice_scorers() | {"extractor_spec": voice["extractor_spec"]} if voice else {}
     manifest = {
         "schema_version": MANIFEST_SCHEMA,
         "experiment_id": results.get("experiment_id") or "",
@@ -167,6 +175,7 @@ def build_manifest(results: Mapping[str, Any], *, suite_raw: Mapping[str, Any], 
         "assembly_sha256": canonical_sha256(assembly),
         "prompt": {"messages_sha256": canonical_sha256(per_task), "per_task": per_task},
         "scorers": {"grounding": {"name": G_SCORER, "version": G_VER, "matcher": MATCHER_VERSION},
+                    "voice_similarity": voice_spec,
                     "style": describe_scorers()["checks"], "cleaner": cleaners,
                     "source_sha256": evals_source_sha256()},
         "labels": {"sha256": canonical_sha256(labels_raw) if labels_raw else "none",
@@ -273,38 +282,96 @@ def compare_results(left: Mapping[str, Any], right: Mapping[str, Any], verdict: 
                 changes.append({"family": fam, "left": x, "right": y})
         test = sign_test(improved, regressed)
         judgement = "refused"
+        sides = (left, right)
+        paired_decided = improved + regressed + same
+        minimum = max(int(side.get("suite", {}).get("preregistration", {}).get("min_families_for_claims")
+                          or side["aggregate"]["axes"][axis].get("min_families", 0)) for side in sides)
         if verdict.get("improvement_claim_allowed"):
-            if not test["conclusive"]:
+            if paired_decided < minimum or any(
+                    side["aggregate"]["axes"][axis].get("power") == "underpowered" for side in sides):
+                judgement = "inconclusive（配对 family 数低于预注册下限）"
+            elif not test["conclusive"]:
                 judgement = "inconclusive（family 数不足以显著）"
-            elif test["p_improvement"] < test["alpha"]:
+            elif test["p_two_sided"] < test["alpha"] and improved > regressed:
                 judgement = "improved"
-            elif test["p_regression"] < test["alpha"]:
+            elif test["p_two_sided"] < test["alpha"] and regressed > improved:
                 judgement = "regressed"
             else:
                 judgement = "no_significant_change"
         out["axes"][axis] = {"improved": improved, "regressed": regressed, "same": same,
+                             "required_min_families": minimum, "paired_decided": paired_decided,
                              "undecided": undecided, "only_left": sorted(set(a) - set(b)),
                              "only_right": sorted(set(b) - set(a)), "changes": changes,
                              "sign_test": test, "judgement": judgement}
+    if any("voice_similarity" in side or "voice_checks" in side for side in (left, right)):
+        out["voice_similarity"] = _compare_voice(left, right)
     return out
+
+
+def _compare_voice(left, right):
+    def delta(a, b):
+        return {"left": a, "right": b, "delta": b - a if a is not None and b is not None else None}
+
+    a, b = (side.get("voice_similarity", {}).get("actors", {}) for side in (left, right))
+    actors = {}
+    for name in sorted(a.keys() | b.keys()):
+        x, y = a.get(name, {}), b.get(name, {})
+        actors[name] = {k: delta(x.get("score", {}).get(k), y.get("score", {}).get(k))
+                        for k in ("fidelity", "composite")}
+        xs, ys = x.get("scene_distill", {}), y.get("scene_distill", {})
+        actors[name]["scene_distill"] = {k: delta(xs.get(k, {}).get("distill"), ys.get(k, {}).get("distill"))
+                                         for k in sorted(xs.keys() | ys.keys())}
+    ac, bc = ({c["check"]: c["status"] for c in side.get("voice_checks",
+               side.get("voice_similarity", {}).get("checks", []))} for side in (left, right))
+    return {"actors": actors, "checks": {k: {"left": ac.get(k), "right": bc.get(k)} for k in sorted(ac.keys() | bc)}}
 
 
 # ── 本地登记 ──────────────────────────────────────────────────────────────
 
 def default_registry_root() -> Path:
     """实验登记根目录：`IDIOLECT_REPORT_DIR/experiments`，默认 `./report/experiments`。"""
-    base = os.environ.get("IDIOLECT_REPORT_DIR", "").strip()
-    return (Path(base) if base else Path.cwd() / "report") / "experiments"
+    return report_dir() / "experiments"
 
 
-def experiment_id_for(results: Mapping[str, Any]) -> str:
-    """由 suite、回复集、能力与时钟指纹生成确定性的实验 ID。"""
+def experiment_id_for(results: Mapping[str, Any], *, manifest=None) -> str:
+    """将生成条件、评分口径和预注册干预一起绑定到实验目录。"""
+    manifest = manifest or {}
     arm = str((results.get("responses") or {}).get("arm") or "none")
+    scorers = manifest.get("scorers") or results.get("scorers") or evals_source_sha256()
     core = canonical_sha256({"suite": results["suite"]["sha256"],
                              "responses": (results.get("responses") or {}).get("sha256"),
+                             "scorers": scorers,
+                             "voice_version": results.get("voice_similarity", {}).get("scorer_version"),
+                             "intervention": manifest.get("intervention", results.get("intervention", {})),
+                             "generation": manifest.get("generation", {}),
                              "packs": results["packs"], "caps": results["capabilities"], "clock": results.get("clock")})
     safe = re.sub(r"[^A-Za-z0-9_.-]+", "-", f"{results['suite']['id']}__{arm}")
     return f"{safe}__{core[:10]}"
+
+
+def _atomic_json(path, value):
+    temporary = tempfile.NamedTemporaryFile(mode="w", dir=path.parent, encoding="utf-8", delete=False)
+    try:
+        with temporary:
+            json.dump(value, temporary, ensure_ascii=False, indent=2)
+        os.replace(temporary.name, path)
+    finally:
+        Path(temporary.name).unlink(missing_ok=True)
+
+
+
+@contextmanager
+def _registry_lock(root):
+    # 内核文件锁随进程退出自动释放，固定锁文件避免删除时的竞争。
+    with (root / ".registry.lock").open("a+b") as lock:
+        lock.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
 
 
 class ExperimentRegistry:
@@ -313,24 +380,40 @@ class ExperimentRegistry:
         self.root = Path(root) if root else default_registry_root()
 
     def save(self, results: dict, manifest: dict, responses_raw: Any, *, labels_raw: Any = None) -> Path:
-        exp_id = results.get("experiment_id") or experiment_id_for(results)
-        if labels_raw is not None and not results.get("experiment_id"):
+        self.root.mkdir(parents=True, exist_ok=True)
+        with _registry_lock(self.root):
+            return self._save(results, manifest, responses_raw, labels_raw)
+
+    def _save(self, results, manifest, responses_raw, labels_raw):
+        generated = experiment_id_for(results, manifest=manifest)
+        previous = results.get("experiment_id", "")
+        prefix = generated.rsplit("__", 1)[0] + "__"
+        automatic = not previous or previous.startswith(prefix)
+        exp_id = generated if automatic else previous
+        if labels_raw is not None and automatic:
             exp_id += "__labels-" + canonical_sha256(labels_raw)[:10]
         results["experiment_id"] = exp_id
         manifest["experiment_id"] = exp_id
         folder = self.root / exp_id
-        folder.mkdir(parents=True, exist_ok=True)
         files = {"results.json": results, "responses.json": responses_raw}
         if labels_raw is not None:
             files["labels.json"] = labels_raw
-        artifacts = {}
-        for name, data in files.items():
-            path = folder / name
-            path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-            artifacts[name] = _file_sha256(path)
-        manifest["artifacts"] = artifacts
-        (folder / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2),
-                                              encoding="utf-8")
+        if folder.exists():
+            saved, prior = self.load(folder)
+            same_inputs = all(prior.get(k) == manifest.get(k) for k in ("scorers", "intervention", "labels"))
+            if not same_inputs or canonical_sha256(saved) != canonical_sha256(results):
+                raise StaleArtifactError(f"实验 {exp_id} 已登记了不同内容")
+            manifest["artifacts"] = prior["artifacts"]
+        else:
+            # 发布完整目录后才更新索引，重试可补登记中断时已写好的目录。
+            with tempfile.TemporaryDirectory(dir=self.root) as scratch:
+                staging = Path(scratch) / "artifacts"
+                staging.mkdir()
+                for name, data in files.items():
+                    _atomic_json(staging / name, data)
+                manifest["artifacts"] = {name: _file_sha256(staging / name) for name in files}
+                _atomic_json(staging / "manifest.json", manifest)
+                os.replace(staging, folder)
         index_path = self.root / "index.json"
         index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else []
         index = [row for row in index if row.get("experiment_id") != exp_id]
@@ -338,7 +421,7 @@ class ExperimentRegistry:
                       "arm": (results.get("responses") or {}).get("arm"),
                       "capabilities": results["capabilities"], "verdict": results["gate"]["verdict"],
                       "manifest_sha256": _file_sha256(folder / "manifest.json"), "path": exp_id})
-        index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
+        _atomic_json(index_path, index)
         return folder
 
     @staticmethod

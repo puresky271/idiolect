@@ -1,0 +1,73 @@
+{
+  "schema_version": "response-set/v1",
+  "suite_id": "mygo-voice-similarity",
+  "suite_sha256": "d4ed3d2bb893df9b20333ff0f85a39d849d90b27df38ed4ab9e13dbfece438d4",
+  "arm": "healthy",
+  "runner": {
+    "kind": "replay",
+    "synthetic": "replay",
+    "paid": false
+  },
+  "responses": [
+    {
+      "task_id": "anon-crisis",
+      "raw": "诶，先翻相册！我手机里还有一张没裁过的"
+    },
+    {
+      "task_id": "anon-comfort",
+      "raw": "啊……要不把那张蓝裙子的照片放大？留点地方给裙摆嘛"
+    },
+    {
+      "task_id": "anon-schedule",
+      "raw": "四点去车站那家！你也想看看成品吗？"
+    },
+    {
+      "task_id": "soyo-crisis",
+      "raw": "杯子先给我吧，谱放到窗边就好。"
+    },
+    {
+      "task_id": "soyo-comfort",
+      "raw": "嗯……碎的留给红茶怎么样？这样泡着也很好吃"
+    },
+    {
+      "task_id": "soyo-schedule",
+      "raw": "四点多吧，正好能赶上那壶红茶"
+    },
+    {
+      "task_id": "tomori-crisis",
+      "raw": "窗边……压着一张，是这页吗？"
+    },
+    {
+      "task_id": "tomori-comfort",
+      "raw": "嗯……我还记得，蓝墨水写的小月亮"
+    },
+    {
+      "task_id": "tomori-schedule",
+      "raw": "那棵树下……等叶子落下来"
+    },
+    {
+      "task_id": "taki-crisis",
+      "raw": "先停……别踩线。插头给我"
+    },
+    {
+      "task_id": "taki-comfort",
+      "raw": "鼓点又没跑……急什么？从那一拍重来"
+    },
+    {
+      "task_id": "taki-schedule",
+      "raw": "三点开门，早点到还能试下新鼓皮"
+    },
+    {
+      "task_id": "rana-crisis",
+      "raw": "鞋尖下面那片"
+    },
+    {
+      "task_id": "rana-comfort",
+      "raw": "碎屑拌抹茶。"
+    },
+    {
+      "task_id": "rana-schedule",
+      "raw": "旧伞下等猫"
+    }
+  ]
+}

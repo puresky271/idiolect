@@ -1,0 +1,23 @@
+@import "@idiolect/workbench/styles.css";
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.studio-viewport {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2.5rem;
+}
+
+@media (max-width: 640px) {
+  .studio-viewport {
+    padding: 0.65rem 0.65rem 1.75rem;
+  }
+}

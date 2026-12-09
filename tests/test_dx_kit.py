@@ -23,7 +23,7 @@ from idiolect.workspace import ContextWorkspace
 
 BENCHMARKS = Path(__file__).resolve().parents[1] / "idiolect" / "benchmarks"
 NAMES = {"evidence-context", "explicit-snapshot", "benchmark-suite", "pack", "long-context-plan", "labels",
-         "response-boundary"}
+         "response-boundary", "voice-baseline"}
 NOW = "2026-12-09T00:00:00Z"
 
 
@@ -167,23 +167,27 @@ def test_pytest_helpers(idiolect_workspace):  # noqa: F811
 def test_otlp_projection():
     suite = load_suite("socratic-tutor")
     healthy = read_json_source("socratic-tutor.healthy")
+    from idiolect.evals.runners import plan_requests
+
     spans = []
-    for task, response in zip(suite.tasks, healthy["responses"], strict=True):
-        attrs = {"gen_ai.system_instructions": [{"type": "text", "content": "Use evidence."}],
-                 "gen_ai.input.messages": [{"role": "user", "parts": [{"type": "text", "content": task.user}]}],
+    for task, response, req in zip(suite.tasks, healthy["responses"], plan_requests(suite), strict=True):
+        attrs = {"gen_ai.system_instructions": [m for m in req["messages"] if m["role"] == "system"],
+                 "gen_ai.input.messages": [m for m in req["messages"] if m["role"] != "system"],
+                 "idiolect.task_id": task.task_id,
                  "gen_ai.output.messages": [{"role": "assistant", "parts": [{"type": "text",
                                                                             "content": response["raw"]}]}],
                  "mcp.resource.uri": "urn:example:exercise", "mcp.session.id": "session-1",
                  "gen_ai.request.model": "requested", "gen_ai.response.model": "served"}
-        spans.append({"attributes": [{"key": k, "value": {"stringValue": json.dumps(v) if isinstance(v, list) else v}}
+        spans.append({"redacted": True,
+                      "attributes": [{"key": k, "value": {"stringValue": json.dumps(v) if isinstance(v, list) else v}}
                                      for k, v in attrs.items()] +
                                     [{"key": "gen_ai.usage.input_tokens", "value": {"intValue": "13"}}]})
     otlp = {"resourceSpans": [{"scopeSpans": [{"spans": spans}]}]}
-    snapshot = otel_spans_to_snapshot(otlp, observer_id="tester", as_of=NOW)
+    snapshot = otel_spans_to_snapshot(otlp, observer_id="tester", as_of=NOW, redacted=True)
     adapted = ExplicitSnapshotAdapter().to_context(snapshot)
     assert adapted.ok and parse_evidence_context(adapted.context.to_contract()).history
     assert all(record["visible_to"] == ["tester"] for record in snapshot["records"])
-    assert "Use evidence." in json.dumps(snapshot)
+    assert any(row["text"].startswith("system: ") for row in snapshot["records"])
     metadata = snapshot["records"][0]["provenance"]
     assert metadata["gen_ai.usage.input_tokens"] == 13
     assert metadata["gen_ai.request.model"] == "requested" and metadata["gen_ai.response.model"] == "served"
@@ -194,7 +198,7 @@ def test_otlp_projection():
     assert responses["arm"] == "otel" and responses["suite_sha256"] == suite.sha256
     for args in ({"redacted": False}, {"as_of": ""}, {"observer_id": ""}):
         with pytest.raises(ValueError):
-            otel_spans_to_snapshot(otlp, **({"observer_id": "tester", "as_of": NOW} | args))
+            otel_spans_to_snapshot(otlp, **({"observer_id": "tester", "as_of": NOW, "redacted": True} | args))
     with pytest.raises(ValueError):
         otel_spans_to_response_set(spans + spans[:1], suite)
 
@@ -207,7 +211,12 @@ def test_otlp_nested_anyvalues_and_explicit_task_binding():
     message = {"kvlistValue": {"values": [string_field("role", "assistant"), string_field("content", "Captured.")]}}
     span = {"attributes": [string_field("idiolect.task_id", suite.tasks[1].task_id),
                            {"key": "gen_ai.output.messages", "value": {"arrayValue": {"values": [message]}}}]}
-    record, = otel_spans_to_response_set({"spans": [span]}, suite)["responses"]
+    with pytest.raises(ValueError, match="redacted"):
+        otel_spans_to_response_set({"spans": [span]}, suite)
+    projected = otel_spans_to_response_set({"redacted": True, "spans": [span]}, suite)
+    record, = projected["responses"]
+    assert record["prompt_binding"] == "incomplete_telemetry"
+    assert "suite_sha256" not in projected and "messages_sha256" not in record
     assert (record["task_id"], record["raw"]) == (suite.tasks[1].task_id, "Captured.")
     with pytest.raises(ValueError, match="redacted"):
         otel_spans_to_response_set([span | {"redaction": {"applied": False}}], suite)

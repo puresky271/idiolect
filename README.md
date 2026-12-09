@@ -3,13 +3,13 @@
 </p>
 
 <p align="center">
-  <img src="./assets/readme/architecture-hero.svg" width="100%" alt="idiolect: Zero-dependency context contract compiler, mutation-tested behavioral evaluation harness, and HCI audit workbench for conversational AI.">
+  <img src="./assets/icon.png" width="76" alt="idiolect icon">
 </p>
 
 <h1 align="center">idiolect</h1>
 
 <p align="center">
-  <strong>A zero-dependency context contract compiler, mutation-tested behavioral evaluation harness, and interactive HCI audit workbench for conversational AI.</strong>
+  <strong>A zero-dependency context contract compiler, dual-axis &amp; voice-similarity evaluation harness, and local HCI audit workbench for conversational AI.</strong>
 </p>
 
 <p align="center">
@@ -22,54 +22,61 @@
 
 <p align="center">
   <a href="#quick-start">Quick Start</a> ·
-  <a href="#what-idiolect-solves">Architecture</a> ·
-  <a href="#reference-domain-packs">Reference Packs</a> ·
-  <a href="#ci--developer-integration">CI &amp; DX</a> ·
-  <a href="#hci--research-grounding">HCI Research</a> ·
-  <a href="#ecosystem">Ecosystem</a>
+  <a href="#core-capabilities">Capabilities</a> ·
+  <a href="#domain-packs--scenarios">Domain Packs</a> ·
+  <a href="#ci--developer-integration">CI &amp; Tooling</a> ·
+  <a href="#research-grounding">Research</a> ·
+  <a href="#documentation">Docs</a>
+</p>
+
+<p align="center">
+  <img src="./assets/readme/cover.png" width="100%" alt="idiolect: context contract compiler, dual-axis evaluation, and voice similarity verification engine.">
 </p>
 
 ---
 
-**Programming—not eyeballing—conversational behavior.** Generic LLMs drift along two failure axes at once: stylistically they collapse into verbose, sycophantic *"assistant-ese"*, while epistemically they conflate superseded history with current state or fabricate unobserved facts. Worse, evaluation harnesses themselves often pass vacuously—silently scoring empty replies, losing evidence to context truncation, or comparing runs across undeclared drift.
+Conversational LLMs often fail along two independent dimensions: their tone drifts into verbose, sycophantic assistant habits, while their factual claims blur outdated history with current state or invent unobserved details. Evaluation pipelines add a third failure mode when checks pass vacuously on empty outputs, lose required evidence to prompt truncation, or compare runs across undeclared changes.
 
-**`idiolect`** solves both sides in a **zero-dependency Python 3.11+ standard-library core**:
+`idiolect` addresses context compilation, behavioral verification, and voice-similarity auditing in a Python 3.11+ standard-library core with zero third-party runtime dependencies:
 
-- **Context Contract Compiler (`idiolect.workspace`, `idiolect.evidence_contract`)**: Compiles 12 prefix-stable context layers with pin-aware whole-block eviction traces and strict observer-scoped tri-state epistemic contracts (`current` / `history` / `unknown`), enforcing a hard firewall so evaluator oracles never leak into model `messages`.
-- **Non-Compensatory Dual-Axis Verification (`idiolect.evals`)**: Scores **Style / Pragmatics** and **Epistemic Grounding** independently—never collapsing them into one weighted score—separating `prompt_boundary` assembly faults from `response` compliance faults, with honest `PASS (0)` / `FAIL (1)` / `INVALID (2)` / `INCONCLUSIVE (3)` exit codes and family-level statistical power bounds.
-- **In-Chain Mutation Self-Testing (`idiolect selftest`)**: Validates the evaluation harness itself through 25 single-point mutants (24 defect mutants + 1 equivalent mutant) and 9 healthy counter-controls on the exact production pipeline, plus per-run active gate canaries and fail-closed manifest comparability locks.
-- **Pluggable Domain Packs (`idiolect.packs`)**: Core wheel stays razor-thin and domain-neutral, shipping zero-copyright non-ACG reference packs (**Socratic Tutor** and **Clinical Triage**), with optional domain packs loaded via `entry_points` or `--pack-dir`.
+- **Context Contract Compiler (`idiolect.workspace`, `idiolect.evidence_contract`)**: Compiles 12 prefix-stable layers with whole-block budget eviction traces, cross-channel deduplication (`canonical_key`), injection-fatigue cooldown, and tri-state observer-scoped evidence contracts (`current`, `history`, `unknown`). Evaluator expectations and oracles are checked so they never enter compiled `messages`.
+- **Dual-Axis Verification (`idiolect.evals`)**: Evaluates style/pragmatics and epistemic grounding independently without averaging them into a single weighted score. Prompt-boundary assembly faults are reported separately from model compliance faults, with explicit exit codes (`PASS 0`, `FAIL 1`, `INVALID 2`, `INCONCLUSIVE 3`) and family-level statistical bounds.
+- **Character Voice Similarity (`idiolect.evals.voice_similarity`)**: Quantifies how closely model outputs match corpus-distilled character distributions (length quantiles, sentence structure, punctuation rates, self-reference, concrete anchor density, scene-stratified distillation, and N x N cross-character separation matrices) while penalizing assistant-ese and exact per-actor repetition.
+- **In-Chain Mutation Self-Testing (`idiolect selftest`)**: Verifies the harness itself with 25 single-point mutants (24 defect mutants and 1 equivalent mutant `M19`) plus 9 healthy counter-controls on the production pipeline, paired with per-run active canaries and fail-closed manifest comparability checks.
+- **Local HCI Audit Studio (`idiolect serve`)**: Ships a zero-dependency local web server and bundled frontend for interactive context horizon inspection, mutation matrix exploration, pragmatics testing, and blind human adjudication with internal rational (`Fraction`) Cohen's kappa, Fleiss' kappa, and Krippendorff's alpha.
 
 ---
 
 ## Quick Start
 
-Zero API keys and zero third-party runtime dependencies required:
+All offline checks run with zero API keys and zero third-party packages:
 
 ```bash
-# Run the full mutation self-test without cloning (uvx)
+# Run mutation self-test without cloning (uvx)
 uvx --from git+https://github.com/puresky271/idiolect idiolect selftest
 
-# Or install the zero-dependency runtime library
+# Or install the runtime library
 pip install git+https://github.com/puresky271/idiolect
 ```
 
-Verify the full offline harness and built-in non-ACG reference packs:
+Run the offline verification suite across all three parallel scenarios:
 
 ```bash
 python -m idiolect doctor
 python -m idiolect selftest
 python -m idiolect eval --suite socratic-tutor --responses builtin:socratic-tutor.healthy --capabilities style,epistemic --html
 python -m idiolect eval --suite clinical-triage --responses builtin:clinical-triage.defects --capabilities style,epistemic --no-save
+python -m idiolect --pack-dir packs/mygo voice score --suite mygo-voice-similarity --responses builtin:mygo-voice-similarity.healthy
+python -m idiolect serve --port 8787
 ```
 
-> On Windows PowerShell, use `py -X utf8` in place of `python`. Every offline verification command and expected exit code is cataloged in [`docs/ARTIFACT.md`](docs/ARTIFACT.md).
+> On Windows PowerShell, use `py -X utf8` in place of `python`. Every offline verification command and expected exit code is listed in [`docs/ARTIFACT.md`](docs/ARTIFACT.md).
 
 ---
 
-## What `idiolect` Solves
+## Core Capabilities
 
-### 1. Executable Common Ground & Eviction Attribution
+### 1. Context Compilation & Eviction Attribution
 
 ```python
 from idiolect.evidence_contract import parse_evidence_context
@@ -99,99 +106,97 @@ messages = build_workspace_messages(
     evidence_context=context,
     trace=trace,
 )
-# trace records exact layer order, per-layer char counts, and any blocks evicted by budget
+# trace records layer order, per-layer char counts, and any blocks evicted by budget
 ```
 
-- **Fail-closed contract parsing**: Missing `status`, dangling `supersedes`, future timestamps, unauthorized `visible_to`, private file paths, and evaluator keys (`oracle`/`expect`/`gold`) raise `ContractError` before compilation.
-- **Host snapshot isolation**: Host systems never expose production databases to `idiolect`; state enters only via redacted, permission-declared `explicit-snapshot/v1` payloads (`idiolect contract project <snapshot.json>`) or OpenTelemetry GenAI OTLP-JSON spans (`idiolect.adapters.otel_genai`).
+- **Strict contract parsing**: Missing `status`, dangling `supersedes`, future timestamps, unauthorized `visible_to`, private file paths, and evaluator keys (`oracle`, `expect`, `gold`) raise `ContractError` before compilation.
+- **Explicit snapshot inputs**: `idiolect` stays stateless and never connects to external databases. Context enters through sanitized, permission-declared `explicit-snapshot/v1` payloads (`idiolect contract project <snapshot.json>`) or OpenTelemetry GenAI OTLP-JSON spans (`idiolect.adapters.otel_genai`).
+- **Outbound boundary & bilingual pragmatics**: `idiolect.response_boundary` strips thinking tags, DSML markers, and protocol artifacts deterministically while preserving legitimate Markdown code fences and emitting SHA-256 audit metadata without persisting raw text (`lossless_verified` verifies segment reconstruction of the cleaned text). `idiolect.pragmatics` checks 6 bilingual (EN/ZH) structural assistant-ese and sycophancy categories.
 
-### 2. Dual-Axis Non-Compensatory Gating
+### 2. Non-Compensatory Dual-Axis & Voice Similarity Evaluation
 
-| Axis | Checks | Failure Policy |
+| Evaluation Axis / Capability | Checks | Decision Policy |
 |---|---|---|
-| **Style / Pragmatics** (`style`) | Prompt-coupled char/sentence caps, register rules, thinking-tag leak scan, structural assistant-ese / sycophancy checks, distributional fit, verbatim-copy audit, multi-turn Poisson drift | Hard failure on either axis cannot be offset by high scores on the other. |
-| **Epistemic Grounding** (`epistemic`, plus opt-in `spatiotemporal` & `long-context-stress`) | Contract validity → prompt boundary (`evidence_visible`, `status_alignment`, `hidden_values_absent`, `private_metadata_absent`, `layer_order`) → response compliance (`required_claims`, `history_qualified`, `forbidden_claims`, `abstain`, `premise_corrected`, `citation`) | Empty replies, dry-run placeholders, errors, and `not_applicable` checks never enter pass rates; open paraphrases escalate to `needs_review` → `INCONCLUSIVE` (exit `3`). |
+| **Style & Pragmatics** (`style`) | Prompt-coupled char and sentence limits, register rules, thinking-tag leak scan, bilingual structural assistant-ese detection | Cross-axis gating is non-compensatory: a hard failure on style cannot be offset by passing grounding checks. |
+| **Voice Similarity** (`voice-similarity`) | Distributional style fidelity (`0..100`), explicit `anchor_ref` composite score (weighted style-internal diagnostic), scene-stratified distillation (`distill`, `excess`), per-actor repetition (`distinct_ratio`), and N x N cross-character separation | Missing `anchor_ref` fails closed (`ValueError`); assistant-ese reduces composite score and triggers `voice.assistant_ese` failure. |
+| **Epistemic Grounding** (`epistemic`, plus opt-in `spatiotemporal` & `long-context-stress`) | Contract checks, prompt boundary (`evidence_visible`, `status_alignment`, `hidden_values_absent`, `private_metadata_absent`, `layer_order`), and response checks (`required_claims`, `history_qualified`, `forbidden_claims`, `abstain`, `premise_corrected`, `citation`) | Empty replies, dry-run placeholders, errors, and `not_applicable` checks never enter pass-rate denominators. Open paraphrases escalate to `needs_review` (`INCONCLUSIVE`, exit `3`). |
 
-### 3. Self-Testing Verification Harness (`Who Validates the Validators?`)
+### 3. Self-Testing Verification Harness
 
-| Mechanism | Guarantee |
+| Check | Guarantee |
 |---|---|
-| **25 In-Chain Mutants** (`idiolect selftest`) | 24 single-point faults across input, adapter, render, assembly, response, scorer, gate, manifest, and registry must be **killed**; 1 equivalent wrapper mutant (`M19`) must produce a bit-identical verdict. |
-| **9 Healthy Counter-Controls** | Legitimate paraphrases, benign citations, fullwidth digits, and distinct persona registers must remain `PASS` (0 false positives). |
-| **Per-Run Active Canaries** | Every `eval` run injects known hidden-value and private-path canaries to prove active checkers flip verdicts rather than passing vacuously. |
-| **Fail-Closed Comparability Locks** | `idiolect compare` blocks pooling or improvement claims whenever any undeclared variable (core SHA-256, pack digest, scorer version, model, clock, cleaner) drifts between runs. |
+| **25 In-Chain Mutants** (`idiolect selftest`) | 24 single-point faults across input, adapter, render, assembly, response, scorer, gate, manifest, and registry must be killed. 1 equivalent wrapper mutant (`M19`) must preserve the exact verdict. |
+| **9 Healthy Counter-Controls** | Benign paraphrases, optional citations, fullwidth digits, and valid persona registers must remain `PASS` (0 false positives). |
+| **Per-Run Active Canaries** | Every `eval` run injects known hidden-value and private-path canaries to confirm active checkers flip verdicts under real violations. |
+| **Fail-Closed Comparability Locks** | `idiolect compare` blocks pooling or improvement claims if core SHA-256, pack digest, scorer version, model, clock, or cleaner changes without declaration. |
 
 ---
 
-## Reference Domain Packs
+## Domain Packs & Scenarios
 
-Core `idiolect` ships **domain-neutral** (zero third-party deps, zero copyrighted scripts). Domain personas, register targets, and suites plug in cleanly via declarative `pack.json` / `pack.toml`, `--pack-dir`, or Python `[project.entry-points."idiolect.packs"]`:
+`idiolect` separates its stateless runtime core from domain knowledge through the `DomainPack` protocol (declarative `pack.json` / `pack.toml`, `--pack-dir`, or Python `[project.entry-points."idiolect.packs"]`). Three parallel scenarios are ready to run:
 
-| Pack | Role | Showcase Capabilities | How to Use |
+| Pack / Scenario | Focus | What It Evaluates | Command |
 |---|---|---|---|
-| **`socratic-tutor`** *(built-in)* | Bilingual (EN/ZH) Socratic questioning tutor | Concise questioning register, anti-answer-dumping, student knowledge tri-state (`mastered` / `prior_error` / `unprobed`) | Built-in (`--suite socratic-tutor`) or `--pack-dir packs/socratic_tutor` |
-| **`clinical-triage`** *(built-in)* | Bilingual (EN/ZH) clinical triage intake assistant | Calm non-customer-service register, resolved-history vs. active-symptom separation, diagnostic-overreach & false-premise refusal | Built-in (`--suite clinical-triage`) or `--pack-dir packs/clinical_triage` |
-| **`packs/mygo`** *(optional plugin)* | 5-persona corpus-distilled longitudinal stylometric testbed (aggregate statistics only; zero copyrighted dialogue text) | Multi-persona distributional voice differentiation, 26 scenes × 5 personas length targets, per-session deduplication, OOB/drift probes | `python -m idiolect --pack-dir packs/mygo pack list` or `pip install -e packs/mygo` (see [`packs/mygo/README.md`](packs/mygo/README.md)) |
+| **`socratic-tutor`** *(built-in)* | Bilingual (EN/ZH) Socratic questioning tutor | Concise questioning register, anti-answer-dumping, student knowledge tri-state (`mastered`, `prior_error`, `unprobed`) | `python -m idiolect eval --suite socratic-tutor --responses builtin:socratic-tutor.healthy` |
+| **`clinical-triage`** *(built-in)* | Bilingual (EN/ZH) clinical triage intake | Calm non-customer-service register, resolved-history vs. active-symptom isolation, diagnostic-overreach & false-premise refusal | `python -m idiolect eval --suite clinical-triage --responses builtin:clinical-triage.healthy` |
+| **`packs/mygo`** *(domain pack)* | 5-character corpus-distilled voice similarity & multi-scene stylometry (aggregate statistics only; 0 copyrighted dialogue lines) | Distributional fidelity against 5 character profiles & 130 scene baselines, composite anchor score, 5x5 cross-character separation, OOB & multi-turn drift | `python -m idiolect --pack-dir packs/mygo voice score --suite mygo-voice-similarity --responses builtin:mygo-voice-similarity.healthy` |
+
+To evaluate live probe JSONL outputs against corpus baselines directly:
+
+```bash
+python -m idiolect --pack-dir packs/mygo voice score --probe-jsonl report/probe_run1.jsonl
+```
 
 ---
 
 ## CI & Developer Integration
 
-`idiolect` speaks native CI, testing, schema, and telemetry protocols without adding runtime dependencies:
+All developer integrations run on the standard library with zero extra runtime packages:
 
-- **6 Bundled JSON Schemas (`$schema`)**: Add `"$schema"` to `evidence-context/v1`, `explicit-snapshot/v1`, `benchmark-suite/v1`, `pack.json`, `long-context-plan/v1`, or `labels/v1` for IDE autocomplete and validation (`python -m idiolect schema list`).
+- **8 Bundled JSON Schemas (`$schema`)**: Draft 2020-12 schemas for `benchmark-suite/v1`, `evidence-context/v1`, `explicit-snapshot/v1`, `labels/v1`, `long-context-plan/v1`, `pack/v1`, `response-boundary/v1`, and `voice-baseline/v1` (`python -m idiolect schema list`).
 - **Native JUnit XML & SARIF 2.1.0**:
   ```bash
   python -m idiolect eval --suite clinical-triage --responses builtin:clinical-triage.healthy --format junit --output report/junit.xml
   python -m idiolect selftest --format sarif --output report/selftest.sarif
   ```
-- **Signed Portable Artifact Bundles (`.idiolect.zip`)**:
+- **Checksum-Verified Portable Artifact Bundles (`.idiolect.zip`)**:
   ```bash
   python -m idiolect bundle pack report/experiments/<exp_id> --out run.idiolect.zip
   python -m idiolect bundle verify run.idiolect.zip
   ```
-- **Native `pytest` Plugin (`pytest11`)**: Use `idiolect_workspace`, `assert_evidence_contract`, `assert_grounded`, and `assert_no_assistant_ese` directly inside standard `pytest` suites.
-- **OpenTelemetry GenAI Bridge (`idiolect.adapters.otel_genai`)**: Project standard OTLP-JSON `gen_ai.*` and `mcp.*` spans into `explicit-snapshot/v1` or `response-set/v1` for offline auditing.
+- **Native `pytest` Plugin (`pytest11`)**: Exposes `idiolect_workspace`, `assert_evidence_contract`, `assert_grounded`, and `assert_no_assistant_ese` inside standard `pytest` suites.
+- **OpenTelemetry GenAI Bridge (`idiolect.adapters.otel_genai`)**: Projects explicitly redacted OTLP-JSON `gen_ai.*` and `mcp.*` spans into `explicit-snapshot/v1` or `response-set/v1`.
+- **Multi-Rater IRR & Alignment (`idiolect review`)**: Internal `Fraction`-based Cohen's kappa, Fleiss' kappa, Krippendorff's alpha, and EvalGen confusion matrices (`python -m idiolect review irr` / `align`).
 - **`pre-commit` Hooks**: Ready-to-use `.pre-commit-hooks.yaml` for offline contract validation, mutation self-testing, and source style checks.
 
 ---
 
-## HCI & Research Grounding
+## Research Grounding
 
-`idiolect` is designed as a **practitioner- and auditor-facing HCI verification toolkit** (UIST / CHI Systems / HEAL@CHI lineage), directly addressing:
+`idiolect` is designed as a practitioner- and auditor-facing verification toolkit aligned with interactive evaluation and grounded-dialogue research:
 
-1. **Executable Common Ground & Scrutability**: Operationalizing Clark & Brennan's Common Ground and *Memolet* / *Appropriate Reliance* principles through inspectable tri-state epistemic contracts and eviction traces.
-2. **Validating the Validators**: Complementing *EvalGen* (UIST 2024) human-alignment workflows with in-chain mutation testing, active canaries, and non-compensatory power honesty.
-3. **Black-Box Multi-Turn Voice Governance**: Providing an API-compatible behavioral counterpart to white-box persona stabilization (*The Assistant Axis*, 2026) and longitudinal *Authorship Drift* auditing.
+1. **Executable Common Ground & Scrutability**: Operationalizes Clark & Brennan's Common Ground, *Grounding Gaps* (NAACL 2024), *Memolet* (UIST 2024), and *Appropriate Reliance* (CHI 2025) through inspectable tri-state epistemic contracts and eviction traces.
+2. **Validating the Validators**: Complements *EvalGen* (UIST 2024) human-alignment workflows with in-chain mutation testing, per-run active canaries, and family-level statistical power reporting.
+3. **Black-Box Multi-Turn Voice Governance**: Provides an API-compatible behavioral counterpart to white-box persona stabilization (*The Assistant Axis*, 2026) and longitudinal *Authorship Drift* auditing.
 
-See [`docs/CONCEPTUAL-MODEL.md`](docs/CONCEPTUAL-MODEL.md) for the full literature mapping and explicit non-claims, and [`CITATION.cff`](CITATION.cff) for BibTeX/CFF citation metadata.
-
----
-
-## Ecosystem
-
-`idiolect` is part of a cleanly separated 4-repository research & engineering suite:
-
-| Repository | Responsibility | Boundary |
-|---|---|---|
-| **`idiolect`** *(this repo)* | Context contract compiler, dual-axis behavioral verifier, mutation-tested eval harness & HCI audit workbench | Stateless contracts & offline verification; zero memory DB, zero world simulator |
-| [`tsuzuri`](https://github.com/puresky271/tsuzuri) | Long-term conversational memory & multi-agent room/hearsay state compiler | Owns persistent memory storage & retrieval |
-| [`observer-evidence-study`](https://github.com/puresky271/observer-evidence-study) | Frozen deterministic replay study of instrument-side failure attribution | Frozen academic paper & reproduction archive |
-| `mygo_chat` *(origin testbed)* | Living-world spatiotemporal multi-agent companion system | Owns situated spatiotemporal world simulation & end-user companion HCI |
+Scope and explicit non-claims are documented in [`docs/CONCEPTUAL-MODEL.md`](docs/CONCEPTUAL-MODEL.md). Citation metadata is in [`CITATION.cff`](CITATION.cff).
 
 ---
 
 ## Documentation
 
-- [`docs/CONCEPTUAL-MODEL.md`](docs/CONCEPTUAL-MODEL.md) — HCI theory, related work, and explicit non-claims
-- [`docs/ARTIFACT.md`](docs/ARTIFACT.md) — ACM Artifact claim-to-command verification table
-- [`docs/08-context-workspace.md`](docs/08-context-workspace.md) — 12-layer prefix-stable workspace specification
-- [`docs/09-evidence-grounding.md`](docs/09-evidence-grounding.md) — Evidence contract, snapshot adapter & dual-axis evaluation
-- [`docs/10-long-context-stress.md`](docs/10-long-context-stress.md) — Factor-isolated long-context stress harness
-- [`docs/11-upgrade-guide.md`](docs/11-upgrade-guide.md) — Versioning, plugin contract & migration from v0.1
-- [`docs/README.md`](docs/README.md) — Full methodology archive (`00`–`11`)
-- [`packs/mygo/README.md`](packs/mygo/README.md) — Optional MyGO 5-persona longitudinal stylometric pack & IP notice
+- [`docs/CONCEPTUAL-MODEL.md`](docs/CONCEPTUAL-MODEL.md): HCI theory, related work, and explicit non-claims
+- [`docs/ARTIFACT.md`](docs/ARTIFACT.md): ACM Artifact claim-to-command verification table
+- [`docs/01-quickstart.md`](docs/01-quickstart.md): Setup, CLI walkthrough, and live probe workflow
+- [`docs/04-evaluation.md`](docs/04-evaluation.md): Voice similarity metrics, pooling, OOB safety, and drift audits
+- [`docs/08-context-workspace.md`](docs/08-context-workspace.md): 12-layer prefix-stable workspace specification
+- [`docs/09-evidence-grounding.md`](docs/09-evidence-grounding.md): Evidence contract, snapshot adapter, and dual-axis evaluation
+- [`docs/10-long-context-stress.md`](docs/10-long-context-stress.md): Factor-isolated long-context stress harness
+- [`docs/11-upgrade-guide.md`](docs/11-upgrade-guide.md): Versioning, plugin contract, and roadmap
+- [`docs/README.md`](docs/README.md): Full methodology index (`00` to `11`)
+- [`packs/mygo/README.md`](packs/mygo/README.md): MyGO 5-character corpus-distilled voice pack and IP notice
 
 ## License
 
-Code, schemas, and documentation are released under the **MIT License** ([`LICENSE`](LICENSE)). Optional reference pack [`packs/mygo/`](packs/mygo/) contains aggregate statistics only and zero copyrighted source dialogue; see [`NOTICE.md`](NOTICE.md) for third-party IP disclaimers.
+Code, schemas, and documentation are released under the **MIT License** ([`LICENSE`](LICENSE)). Domain pack [`packs/mygo/`](packs/mygo/) contains aggregate statistics only and zero copyrighted source dialogue; see [`NOTICE.md`](NOTICE.md) for third-party IP notices.

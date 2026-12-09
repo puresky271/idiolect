@@ -1,7 +1,7 @@
 """评审输入适配层，让 CLI 与工作台共享评分矩阵和标签合同。"""
 from __future__ import annotations
 
-from ..schemas import load_schema
+from ..schemas import validate_document
 from .stats import cohens_kappa, fleiss_kappa, krippendorffs_alpha, validator_alignment
 
 
@@ -21,26 +21,6 @@ def review_irr(data: dict) -> dict:
     return krippendorffs_alpha(data["reliability_data"], data.get("level", "nominal"))
 
 
-def _check_label_field(value, spec, path):
-    # labels/v1 只用到对象、数组、字符串、布尔值与以下三个值约束。
-    types = {"object": dict, "array": list, "string": str, "boolean": bool}
-    if ("type" in spec and not isinstance(value, types[spec["type"]])
-            or "const" in spec and value != spec["const"]
-            or "enum" in spec and value not in spec["enum"]
-            or "minLength" in spec and len(value) < spec["minLength"]):
-        raise ValueError(f"labels/v1 字段无效：{path}")
-    if "properties" in spec:
-        for key in spec.get("required", []):
-            if key not in value:
-                raise ValueError(f"labels/v1 缺少 {path}.{key}")
-        for key, child in spec["properties"].items():
-            if key in value:
-                _check_label_field(value[key], child, f"{path}.{key}")
-    if "items" in spec:
-        for index, item in enumerate(value):
-            _check_label_field(item, spec["items"], f"{path}[{index}]")
-
-
 def _insert(labels, task_id, check, status):
     key = f"{task_id}:{check}"
     if key in labels:
@@ -50,7 +30,7 @@ def _insert(labels, task_id, check, status):
 
 def label_verdicts(document: dict) -> dict:
     """按随包发布的 labels/v1 校验，返回按任务和检查项索引的人工标签。"""
-    _check_label_field(document, load_schema("labels/v1"), "$")
+    validate_document(document, "labels/v1")
     result = {}
     for row in document.get("labels", []):
         _insert(result, row["task_id"], row["check"], row["status"])

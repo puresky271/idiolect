@@ -1,27 +1,22 @@
-# 升级指南：v0.1.2
+# 架构演进、版本策略与插件规范（v0.2.0）
 
-> 讲什么：从 v0.1.0 升级到 v0.1.2 时哪些行为变了、旧 API 怎么迁移、版本与合同的演进规则、怎么写插件、评测能下什么结论、接下来做什么。 ｜ 前置：无；细节分别在 [`09`](09-evidence-grounding.md) 与 [`10`](10-long-context-stress.md)。
+> 讲什么：`idiolect` 的契约演进与 API 规范、版本策略、领域包（`DomainPack`）与评分插件开发规范、评测结论边界与后续路线图。 ｜ 前置：无；细节分别在 [`CONCEPTUAL-MODEL.md`](CONCEPTUAL-MODEL.md)、[`09`](09-evidence-grounding.md) 与 [`10`](10-long-context-stress.md)。
 
-**目录**：[1 兼容性一览](#1-兼容性一览) ｜ [2 旧 API 迁移](#2-旧-api-迁移) ｜ [3 版本策略](#3-版本策略) ｜ [4 插件开发规范](#4-插件开发规范) ｜ [5 评测边界](#5-评测边界) ｜ [6 设计取舍](#6-本版的设计取舍) ｜ [7 路线图](#7-路线图)
+**目录**：[1 接口与架构总览](#1-接口与架构总览) ｜ [2 证据契约与接入规范](#2-证据契约与接入规范) ｜ [3 版本策略](#3-版本策略) ｜ [4 插件开发规范](#4-插件开发规范) ｜ [5 评测边界](#5-评测边界) ｜ [6 设计取舍](#6-设计取舍) ｜ [7 路线图](#7-路线图)
 
-## 1. 兼容性一览
+## 1. 接口与架构总览
 
-| 面 | v0.1.2 的变化 | 旧用法是否照常 |
-|---|---|---|
-| `build_messages` / `build_system_prompt` / 四层装配 | 无变化（四层矩阵 dump 前后逐字节一致） | 是 |
-| `build_workspace_messages`（不带证据） | 新增可选参数 `trace`；不传时输出与旧版逐字节一致 | 是 |
-| 证据块渲染 | 新增一行用法说明；历史条目带 `[as_of]`；provenance 只渲染白名单键 | 渲染文本变了（有意） |
-| `idiolect.workspace.EvidenceEnvelope` 等 | 实现迁到 `idiolect.evidence_contract`，workspace 继续 re-export | 是 |
-| 无版本证据字典 | 走兼容层，行为不变，发 `DeprecationWarning` | 是（建议迁移） |
-| CLI `list / prompt / sizes / showcase / chat` | 无变化 | 是 |
-| CLI 新命令 | `capabilities / contract / bench / eval / run / compare / report / selftest` | — |
-| `tools/gates/accept_check.py` | 精确检验的实现迁到 `idiolect.evals.stats`，原名字 re-export，数值逐位一致 | 是 |
-| `probe_runner` 产物 | metadata `schema_version` 1 → 2，新增 `code` 与 `intervention`；新增 `--intervention` | 读旧批次照常，但旧批次不可自动比较 |
-| `report_html.py` | 新增批次可比性判定；HTML 转义复用包内实现 | 是 |
-| 运行时依赖 | 仍为零 | 是 |
-| 开发依赖 | 新增 `lint` extra（钉死 ruff 版本） | — |
+| 模块面 | v0.2.0 架构能力 |
+|---|---|
+| 核心包与领域插件（`idiolect/packs.py`） | 内置双语参考包（`socratic-tutor`、`clinical-triage`），通过 `pack.json`/`pack.toml`、`--pack-dir` 或 `[project.entry-points."idiolect.packs"]` 挂载多角色语型包（如 `packs/mygo`） |
+| 上下文编译（`idiolect/workspace.py`） | 12 层前缀稳定装配、整块预算裁剪 `trace`、`canonical_key` 跨渠道去重、注入疲劳冷却（Injection Fatigue）与动态滑窗 |
+| 双端护栏（`idiolect/pragmatics.py`、`idiolect/response_boundary.py`） | 中英双语 6 类结构反谄媚检测；确定性出站边界 `response-boundary/v1` 与 SHA-256 无原文审计指纹 |
+| 角色语型相似度（`idiolect/evals/voice_similarity.py`） | 零依赖分布级语型保真度（fidelity）、锚点复合分（composite）、逐场景蒸馏（scene_distill）与多角色交叉辨识矩阵（separation），原生支持 `packs/mygo` 语料基线与自定义 `voice-baseline/v1` |
+| 双轴与多标注者裁决（`idiolect/evals/`） | `style` / `epistemic` / `voice-similarity` / `spatiotemporal` / `long-context-stress`；精确有理数 Cohen's κ、Fleiss' κ、Krippendorff's α 与 EvalGen 验证器对齐 |
+| 统一 CLI 与 DX 套件 | `python -m idiolect doctor|selftest|eval|voice|run|compare|review|serve|contract|bench|pack|schema|bundle|gate|dump|clock|distill|probe|score`；Draft 2020-12 JSON Schemas、JUnit/SARIF、`.idiolect.zip`、`pytest11`、OTLP-JSON 桥接与本地 Studio 工作台 |
+| 运行时依赖 | 零第三方运行时依赖（纯 Python 3.11+ 标准库，`dependencies = []`） |
 
-## 2. 旧 API 迁移
+## 2. 证据契约与接入规范
 
 **证据上下文**：
 
@@ -63,11 +58,17 @@ ctx = parse_evidence_context(raw)              # 有 error 级问题就抛 Contr
 - 返回 `Check`（或同形状的字典），每项带 `applicability`、`status`、`reason`、分子分母、证据与 `scorer_version`；
 - 空回复、报错、干跑占位绝不能给 `pass`（聚合层的完整性检查会抓）；
 - 判不了就给 `needs_review`，不要猜；
-- 自带的金丝雀会检验 `boundary` 与 `response` 能否翻转判决——新部件必须能通过 `idiolect selftest`。
+- 自带的金丝雀会检验 `boundary` 与 `response` 能否翻转判决；新部件必须通过 `idiolect selftest`。
 
 **新任务类型或新能力**：先写契约测试，再在 `idiolect/capabilities.py` 登记（版本、输入合同、适用任务、scorer、fixture、依赖、覆盖与不覆盖），再加至少一个会被抓到的变异体与一个健康反控制。
 
-**代码与注释风格**：`ruff check .`（钉死版本）与 `tools/gates/style_gate.py` 必须通过——模块 docstring 与公开函数 docstring 用简体中文，注释以 `# ` 开头，不写纯英文的说明性注释。
+**领域包（`idiolect.packs.DomainPack` / `DeclarativePack`）**：
+
+- 声明式领域包只需提供符合 `pack.v1.schema.json` 的 `pack.json` 或 `pack.toml`（含 `canon`、`voice`、`style_target`、`concrete_lexicon`、可选场景规则与 `voice_baseline`）；
+- 代码型领域包（如多角色语型包 `packs/mygo`）通过 `[project.entry-points."idiolect.packs"]` 暴露 `create_pack()`，可选实现 `voice_baselines()` 以接入 `voice-similarity` 分布评分与多角色辨识矩阵；
+- 领域包内容摘要（`source_digest()`）自动写入实验 manifest，包内容变更即阻断静默跨批次池化。
+
+**代码与注释风格**：`ruff check .` 与 `python -m idiolect gate style` 必须通过，要求模块与公开函数 docstring 清晰准确，保持 UTF-8 无 BOM 与统一换行规范。
 
 ## 5. 评测边界
 
@@ -79,7 +80,7 @@ ctx = parse_evidence_context(raw)              # 有 error 级问题就抛 Contr
 - 风格分与 grounding 分不合成总分；任何一轴的硬失败都不能被另一轴抵消；
 - 跨模型、跨夹具、跨时钟、跨 scorer 的数字不可比，除非 manifest 判 comparable。
 
-## 6. 本版的设计取舍
+## 6. 设计取舍
 
 以下几处会影响使用体验或公共合同。本版按「推荐」落地，若要改，改动面都在列出的模块里：
 
@@ -93,16 +94,14 @@ ctx = parse_evidence_context(raw)              # 有 error 级问题就抛 Contr
 
 ## 7. 路线图
 
-**本版已实现并有测试**：证据合同与兼容层、显式快照 adapter、grounding 任务与双轴门禁、能力注册与四种模式、实验 manifest 与可比性、同链变异自测与健康反控制、长上下文生成器与计量、离线 inspect 报告、付费 runner 的显式 opt-in、wheel 无依赖安装验收、代码与注释风格门禁。
+**v0.2.0 已实现并经过离线回归验证**：核心/领域包插件体系、12 层工作区（含去重、注入疲劳与动态滑窗）、三态证据契约与显式快照/OTLP-JSON 适配器、双语 `LocalePack`、双语反谄媚与出站边界、双轴非补偿评测、`voice-similarity` 角色语型相似度与交叉辨识矩阵、25 同链变异自测与运行期金丝雀、内部 `Fraction` 有理数 IRR 与 EvalGen 对齐、JUnit/SARIF/带校验和归档与本地零依赖 HCI 审计工作台。
 
-**尚未做（不应被当作已完成）**：
+**后续规划（不应被当作已完成）**：
 
-1. 真实模型的 grounding 与长上下文批次（需要预注册的 family 数达标，并显式付费）；
-2. 人工盲评标签的采集与标注一致性统计；
-3. 跨模型、跨 tokenizer 的长上下文对比；
-4. 图像、音频、位置等模态的文本化适配器（属于上游；idiolect 只消费文本化证据）；
-5. 未认证表示算子（中文数字、繁简）的认证与扩展；
-6. 宿主系统侧的快照导出器（属于宿主；idiolect 只定义 `explicit-snapshot/v1` 的消费合同）。
+1. 真实模型的端到端对比实测批次（涵盖 `socratic-tutor`、`clinical-triage`、`mygo-voice-similarity`、grounding 与长上下文压力矩阵）；
+2. 官方网站与交互式审计工作台的视觉重构与多实验批次对比视图；
+3. 跨模型、跨 tokenizer 的长上下文实证分析；
+4. 未认证表示算子（中文数字读法、繁简转换）的认证与扩展。
 
 ---
 

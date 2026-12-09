@@ -116,6 +116,7 @@ jobs:
           export PYTHONUTF8=1 IDIOLECT_REPORT_DIR=/tmp/idiolect-report
           PY=/tmp/wheelenv/bin/python
           $PY -c "import sys, idiolect.evals, idiolect.workspace; bad=[m for m in ('openai','numpy','jieba','requests') if m in sys.modules]; assert not bad, bad"
+          $PY -I "$GITHUB_WORKSPACE/.github/scripts/check_studio_wheel.py"
           $PY -m idiolect capabilities
           $PY -m idiolect contract validate builtin:snapshot.example
           $PY -m idiolect eval --suite socratic-tutor --responses builtin:socratic-tutor.healthy
@@ -136,6 +137,10 @@ jobs:
           $PY -m idiolect bundle verify experiment.idiolect.zip
           $PY -m pip install --no-deps "$GITHUB_WORKSPACE"/dist/idiolect_pack_mygo-*.whl
           $PY -m idiolect sizes rana test
+          $PY -m idiolect voice score --suite mygo-voice-similarity --responses builtin:mygo-voice-similarity.healthy
+          status=0
+          $PY -m idiolect voice score --suite mygo-voice-similarity --responses builtin:mygo-voice-similarity.defects || status=$?
+          test "$status" -eq 1
 
   lint:
     runs-on: ubuntu-latest

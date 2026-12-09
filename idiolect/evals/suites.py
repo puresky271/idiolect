@@ -52,6 +52,8 @@ def read_json_source(spec: str) -> Any:
     for table in (BUILTIN_SUITES, BUILTIN_REPLAYS, BUILTIN_EXAMPLES):
         if name in table and table[name]:
             return _read_builtin(table[name])
+    if name.startswith("mygo-voice-similarity"):
+        raise FileNotFoundError("mygo-voice-similarity: pass --pack-dir packs/mygo or install packs/mygo")
     raise FileNotFoundError(f"找不到 {spec!r}：既不是文件，也不是内置名（见 `idiolect bench list`）")
 
 

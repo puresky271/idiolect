@@ -14,6 +14,8 @@ def _eval_checks(results):
     for task in results["tasks"]:
         for check in task["checks"]:
             yield {**check, "task_id": task["task_id"], "family_id": task["family_id"]}
+    for check in results.get("voice_checks", ()):
+        yield {**check, "task_id": "", "family_id": ""}
     gate = results["gate"]
     yield {"check": "eval.gate", "task_id": "", "family_id": "", "axis": "", "stage": "gate",
            "status": gate["verdict"].lower(), "reason": "\n".join(gate.get("reasons", []))}

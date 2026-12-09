@@ -176,8 +176,9 @@ class ExplicitSnapshotAdapter:
             if visible and observer not in visible:
                 dropped.append({"record_id": rid, "reason": "not_visible_to_observer"})
                 continue
-            if scopes and rec.get("scene_id") and rec.get("scene_id") not in scopes:
-                dropped.append({"record_id": rid, "reason": "scene_out_of_scope"})
+            scene = rec.get("scene_id") or payload.get("scene_id")
+            if scopes and scene not in scopes:
+                dropped.append({"record_id": rid, "reason": "out_of_scope" if scene else "missing_scene_for_scope"})
                 continue
             locator = rec.get("locator")
             if locator is not None and is_private_value(locator):

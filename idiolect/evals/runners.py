@@ -15,9 +15,8 @@ import os
 import time
 from typing import Any, Mapping
 
-from ..adapters import ContractPassthroughAdapter
-from ..capabilities import suite_capabilities, task_applicability
-from .pipeline import RESPONSE_SCHEMA, assemble_task, eval_now, messages_sha256
+from ..capabilities import suite_capabilities
+from .pipeline import RESPONSE_SCHEMA, Components, compile_task_prompt, eval_now
 from .tasks import Suite
 
 
@@ -25,18 +24,14 @@ def plan_requests(suite: Suite, *, capabilities=None, runs: int = 1, now=None) -
     """按评分时同样的规则装配每个任务的 messages（能力未启用就不挂证据块）。"""
     enabled = suite_capabilities(suite.capabilities, capabilities)
     now = now or eval_now()
-    adapter = ContractPassthroughAdapter()
+    components = Components()
     rows = []
     for task in suite.tasks:
-        applicable, _ = task_applicability([c for c in task.capabilities if c != "style"], enabled)
-        context = None
-        if applicable and task.evidence_context is not None:
-            result = adapter.to_context(task.evidence_context)
-            context = result.context if result.ok else None
-        messages, _trace = assemble_task(task, context, now=now, include_evidence=applicable)
+        prompt = compile_task_prompt(task, enabled=enabled, components=components, now=now)
         for k in range(runs):
-            rows.append({"task_id": task.task_id, "k": k, "messages": messages,
-                         "messages_sha256": messages_sha256(messages)})
+            rows.append({"task_id": task.task_id, "k": k, "messages": prompt.messages,
+                         "trace": prompt.trace, "applicable": prompt.applicable, "requires_grounding": prompt.grounding,
+                         "boundary_status": prompt.boundary_status, "messages_sha256": prompt.messages_sha256})
     return rows
 
 
@@ -75,6 +70,8 @@ def run_openai_compatible(suite: Suite, requests: list[dict], *, allow_paid: boo
         raise PermissionError(f"本次计划 {len(requests)} 次调用，超过上限 --max-calls {max_calls}")
     if any(r["k"] > 0 for r in requests):
         raise ValueError("response-set/v1 每个任务一条回复；多次重复请分多个臂分别运行")
+    if any(r.get("boundary_status") not in ("pass", "not_applicable") for r in requests):
+        raise ValueError("发送前合同或 prompt 边界检查失败")
     if client is None:
         key = os.environ.get("LLM_API_KEY", "").strip()
         base = os.environ.get("LLM_BASE_URL", "").strip()

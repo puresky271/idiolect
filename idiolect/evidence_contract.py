@@ -378,6 +378,9 @@ def validate_evidence_context(value: Any) -> ValidationReport:
             for key in perms:
                 if key not in _PERMISSION_KEYS:
                     err("unknown_field", f"$.permissions.{key}", f"未知字段 {key!r}")
+            scopes = perms.get("scopes", [])
+            if not isinstance(scopes, list) or not all(isinstance(scope, str) for scope in scopes):
+                err("type_error", "$.permissions.scopes", "必须是字符串列表")
             extra = perms.get("render_provenance_keys", [])
             if not isinstance(extra, list) or not all(isinstance(k, str) for k in extra):
                 err("type_error", "$.permissions.render_provenance_keys", "必须是字符串列表")

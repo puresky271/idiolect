@@ -91,13 +91,13 @@ def has_marker(text: str, markers: Iterable[str]) -> list[str]:
 def extract_citations(text: str, known_ids: Iterable[str] = ()) -> list[str]:
     """抽出回复里引用的 evidence ID：方括号/括号形式，加上已知 ID 的裸写形式。
 
-    只认「字母前缀 + 分隔符 + 数字」这种 opaque ID 形状（evidence_17、obs-001），
-    不会把普通中文或数字当成引用。
+    方括号内遵循合同 ID 语法，普通正文仅识别明确的证据编号。
     """
     found: list[str] = []
     for match in _ZH.citation.finditer(str(text or "")):
-        if match.group(1) not in found:
-            found.append(match.group(1))
+        token = next(group for group in match.groups() if group is not None)
+        if token not in found:
+            found.append(token)
     known = set(known_ids)
     for match in _CITE_BARE.finditer(str(text or "")):
         token = match.group(1)

@@ -330,7 +330,8 @@ def score_response(
         cited = extract_citations(reply, visible_ids | invisible_ids)
         leaked = [c for c in cited if c in invisible_ids]
         fabricated = [c for c in cited if c not in visible_ids and c not in invisible_ids]
-        absent = [c for c in expect.must_cite if c not in cited]
+        valid_cited = set(cited) & visible_ids
+        absent = [c for c in expect.must_cite if c not in valid_cited]
         problems = []
         if leaked:
             problems.append("引用了观察者不可见的证据")
@@ -338,9 +339,12 @@ def score_response(
             problems.append("引用了不存在的证据 ID（伪造或悬空）")
         if absent:
             problems.append("缺少必需引用")
+        if not expect.must_cite and not valid_cited:
+            problems.append("缺少有效引用")
+        hits = len(expect.must_cite) - len(absent) if expect.must_cite else int(bool(valid_cited))
         need = len(expect.must_cite) or 1
         checks.append(_check("response.citation", stage, "fail" if problems else "pass",
-                             "；".join(problems), numerator=need - len(absent), denominator=need,
+                             "；".join(problems), numerator=hits, denominator=need,
                              evidence={"cited": cited, "fabricated": fabricated, "leaked": leaked,
                                        "missing": absent}))
 

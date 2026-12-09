@@ -6,6 +6,8 @@
   "properties": {
     "$schema": {"type": "string"},
     "schema_version": {"const": "labels/v1"},
+    "suite_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "response_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "labeler": {"type": "string"},
     "blind": {"type": "boolean"},
     "labels": {
@@ -14,6 +16,7 @@
         "type": "object",
         "properties": {
           "task_id": {"type": "string", "minLength": 1},
+          "raw_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
           "check": {"type": "string", "minLength": 1},
           "status": {"enum": ["pass", "fail"]},
           "note": {"type": "string"}

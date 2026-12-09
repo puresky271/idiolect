@@ -71,7 +71,7 @@ namespaces = false
 [tool.ruff]
 target-version = "py311"
 line-length = 120
-extend-exclude = ["report", "raw", ".workbuddy", "build", "dist"]
+extend-exclude = ["report", "raw", ".workbuddy", "build", "dist", "web"]
 
 [tool.ruff.lint]
 select = [

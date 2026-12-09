@@ -8,6 +8,8 @@
     "registered_at": "2026-10-14",
     "unit": "family",
     "min_families_for_claims": 8,
+    "control_arm": {"length": "short", "position": "head"},
+    "treatment_arm": {"length": "long", "position": "middle"},
     "primary_contrast": "length=long 下 position=middle 对比对照臂（short/head）",
     "note": "family 数远低于下限：本计划只验证链路与计量，不支持任何模型结论"
   },

@@ -82,7 +82,14 @@ def _cmd_chat(args: argparse.Namespace) -> int:
     messages = build_messages(char, args.text)
     raw, _ = complete(base_url, api_key, model=model, messages=messages, temperature=args.temperature,
                       max_tokens=args.max_tokens)
-    cleaned = postprocess_reply(char, raw)
+    from .response_boundary import enforce_response_boundary
+
+    boundary = enforce_response_boundary(raw)
+    if boundary["verdict"] == "rejected":
+        reasons = ", ".join(boundary["stripped_kinds"] or ["empty"])
+        print(f"回复被出站边界拒绝（{reasons}）", file=sys.stderr)
+        return 1
+    cleaned = postprocess_reply(char, boundary["clean_text"])
     print(cleaned["text"])
     violations = cleaned.get("violations") or {}
     if violations:
@@ -188,6 +195,11 @@ def _main(argv: list[str] | None = None) -> int:
                     raise ValueError(f"Invalid actor: {actor}")
         print(f"{pack.pack_id} {pack.version} ({pack.locale}) {pack.description}")
         print(", ".join(pack.actors()))
+        if args.action == "info":
+            origin = getattr(pack, "source_path", None) or getattr(sys.modules.get(type(pack).__module__),
+                                                                   "__file__", None)
+            if origin:
+                print(f"source_path: {origin}")
         print(pack.source_digest())
         return 0
     if args.cmd in HANDLERS:

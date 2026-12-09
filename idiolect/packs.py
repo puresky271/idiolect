@@ -94,8 +94,18 @@ class DeclarativePack:
         if root.is_dir():
             root = next((root / f for f in ("pack.json", "pack.toml") if (root / f).is_file()), root / "pack.json")
         self.path = root.resolve()
+        self.source_path = self.path
         with self.path.open("rb") as stream:
             spec = tomllib.load(stream) if self.path.suffix == ".toml" else json.load(stream)
+        self._load_spec(spec)
+
+    @classmethod
+    def validate_spec(cls, spec):
+        """从内存验证包定义，无需创建文件或注册角色。"""
+        pack = cls.__new__(cls)
+        pack._load_spec(spec)
+
+    def _load_spec(self, spec):
         if "$schema" in spec and not isinstance(spec["$schema"], str):
             raise ValueError("$schema must be a string")
         self.pack_id = spec["pack_id"]
@@ -111,7 +121,7 @@ class DeclarativePack:
                        ("canonical_name", "canon", "voice")):
                 raise ValueError("Each actor needs a nonempty name, canon and voice")
             validate_style_caps(actor.get("style_target", {}))
-            for field in ("aliases", "concrete_lexicon"):
+            for field in ("aliases", "concrete_lexicon", "signature_tics", "self_references"):
                 values = actor.get(field, [])
                 if not isinstance(values, list) or not all(isinstance(v, str) and v.strip() for v in values):
                     raise ValueError(f"{name}: {field} must contain strings")
@@ -191,6 +201,12 @@ class DeclarativePack:
     def concrete_lexicon(self, actor=""):
         names = (self.canonicalize_name(actor),) if actor else self.actors()
         return tuple(dict.fromkeys(w for n in names for w in self._actors[n].get("concrete_lexicon", [])))
+
+    def voice_baselines(self):
+        """导出声明式角色的评估侧画像与场景参照，不参与提示词装配。"""
+        return {name: {"profile": a["voice_baseline"], **{k: a[k] for k in (
+            "scene_baselines", "anchor_ref", "concrete_lexicon", "signature_tics", "self_references") if k in a}}
+                for name, a in self._actors.items() if "voice_baseline" in a}
 
     def benchmarks(self):
         if self.path.name.endswith(".pack.json"):
@@ -308,6 +324,13 @@ def load_pack_dir(path: str | Path) -> DomainPack:
         spec = importlib.util.spec_from_file_location(key, entry, submodule_search_locations=[str(root)])
         module = importlib.util.module_from_spec(spec)
         with _lock:
+            for directory in root.iterdir():
+                if not (directory / "__init__.py").is_file() or directory.name not in sys.modules:
+                    continue
+                cached = sys.modules[directory.name]
+                origin = getattr(cached, "__file__", None)
+                if origin is None or Path(origin).resolve().parent != directory.resolve():
+                    raise RuntimeError(f"Package origin conflict for {directory.name}: {origin} vs {directory}")
             previous = sys.modules.get(key)
             sys.modules[key] = module
             sys.path.insert(0, str(root))

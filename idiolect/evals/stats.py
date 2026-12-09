@@ -6,10 +6,10 @@
 """
 from __future__ import annotations
 
+import math
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from fractions import Fraction
-from math import comb
 from typing import Any
 
 
@@ -18,13 +18,18 @@ def poisson_decrease_pvalue(hits_b: int, chars_b: int, hits_a: int, chars_a: int
 
     条件检验（两泊松率比较的标准精确做法）：零假设两臂率相同，
     给定总命中 N = hits_a + hits_b，after 的命中数 ~ Binomial(N, p0)，
-    p0 = chars_a / (chars_a + chars_b)（按曝光量加权）。
+    两臂按曝光量分配命中概率。
     """
     n = hits_a + hits_b
-    if n == 0 or not chars_a or not chars_b:
+    if hits_a == n or not chars_a or not chars_b:
         return 1.0
     p0 = chars_a / (chars_a + chars_b)
-    return sum(comb(n, k) * p0 ** k * (1 - p0) ** (n - k) for k in range(hits_a + 1))
+    if n <= 64:
+        return sum(math.comb(n, k) * p0 ** k * (1 - p0) ** (n - k) for k in range(hits_a + 1))
+    log_n = math.lgamma(n + 1)
+    log_p, log_q = math.log(p0), math.log1p(-p0)
+    return min(1.0, math.fsum(math.exp(log_n - math.lgamma(k + 1) - math.lgamma(n - k + 1)
+                                       + k * log_p + (n - k) * log_q) for k in range(hits_a + 1)))
 
 
 def critical_drop(hits_b: int, chars_b: int, chars_a: int, alpha: float) -> float | None:
@@ -43,8 +48,8 @@ def critical_drop(hits_b: int, chars_b: int, chars_a: int, alpha: float) -> floa
     return 1.0 - (best / chars_a) / rate_b
 
 
-def sign_test(improved: int, regressed: int, alpha: float = 0.05) -> dict:
-    """family 级配对符号检验（单侧：after 是否显著更差 / 更好）。
+def sign_test(improved: int, regressed: int, *, alpha: float = 0.05, two_sided: bool = True) -> dict:
+    """family 级配对符号检验，默认按双侧显著性报告。
 
     平局不进 N。返回两个方向的 p 值、当前 N 下能判显著所需的最少同向 family 数，
     以及 `conclusive`：N 太小（任何结果都不可能显著）时为 False，调用方必须报
@@ -54,13 +59,14 @@ def sign_test(improved: int, regressed: int, alpha: float = 0.05) -> dict:
     # P(Bin(n, 0.5) <= improved)：退化方向；对称地 P(Bin <= regressed)：改善方向
     p_regression = poisson_decrease_pvalue(regressed, 1, improved, 1) if n else 1.0
     p_improvement = poisson_decrease_pvalue(improved, 1, regressed, 1) if n else 1.0
-    min_n = 0
-    while min_n < 64:
+    if not 0 < alpha < 1:
+        raise ValueError("alpha 须在 (0, 1) 内")
+    min_n = 1
+    while (2 if two_sided else 1) * 0.5 ** min_n >= alpha:
         min_n += 1
-        if poisson_decrease_pvalue(min_n, 1, 0, 1) < alpha:   # 全部同向时的 p = 0.5^n
-            break
     return {"n": n, "improved": improved, "regressed": regressed,
             "p_regression": p_regression, "p_improvement": p_improvement,
+            "p_two_sided": min(1., 2 * min(p_regression, p_improvement)),
             "min_families_for_significance": min_n,
             "conclusive": n >= min_n, "alpha": alpha}
 

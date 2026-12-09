@@ -2,16 +2,34 @@
 
 版本策略见 [`docs/11-upgrade-guide.md`](docs/11-upgrade-guide.md) 第 3 节。
 
-## 未发布
+## v0.2.0（2026-12-09）
 
-### 变更
+模块化插件架构、双语 I/O 契约、角色语型相似度评测能力与本地交互式 HCI 审计工作台发布。核心发行包保持 `dependencies = []`（纯 Python 3.11+ 标准库，零第三方运行时依赖）。
 
-- 三语 README 精简约四分之一：删掉重复论证与发布说明长表（v0.1.2 内容压缩为一段、文档索引改为单行链接、演示与工具链说明收紧）；两张实测字数表、历史探针批次表、全部命令与示例原样保留，数字与机械对账契约（smoke 字数表 27 格、三语数字多重集合、composite 领衔）全部不变。
+### 架构更新
+
+- **Core + DomainPack 插件架构（`idiolect/packs.py`）**：定义统一的 `DomainPack` 与声明式 `DeclarativePack` 协议，支持内置双语参考包（`socratic-tutor`、`clinical-triage`）以及通过 `[project.entry-points."idiolect.packs"]` 或 `--pack-dir` 挂载外部领域包（如 `packs/mygo` 五角色语料蒸馏语型包）；未挂载对应领域包时调用其角色名显式抛出 `PackNotLoadedError`。
+- **统一 CLI 与模块化工具链**：将门禁、蒸馏、探针与评分脚本收拢到 `idiolect/{gates,distill,probe,score,clock,paths,secrets,llm_patch}`，统一由 `python -m idiolect doctor|selftest|eval|voice|run|compare|review|serve|contract|bench|pack|schema|bundle|gate|dump|clock|distill|probe|score` 入口调度。
+- **三个并列参考评测场景**：`socratic-tutor`（双语苏格拉底教学导师）、`clinical-triage`（双语临床预检分诊）与 `mygo-voice-similarity`（基于 `packs/mygo` 五角色语料统计基线的语气相似度与 5x5 跨角色辨识矩阵）；`spatiotemporal` 与 `long-context-stress` 保持显式 opt-in。
+
+### 新增
+
+- **零依赖角色语型相似度引擎（`idiolect/evals/voice_similarity.py`、`voice-baseline.v1.schema.json`）**：注册 `voice-similarity` 评测能力，支持基于标准库的分布保真度（`fidelity`）、必填 `anchor_ref` 复合分（`composite`）、逐场景蒸馏（`scene_distill`）、同格重复率（`distinct_ratio`）与 N x N 跨角色分离矩阵，并新增 `idiolect voice score|profile` 与 `POST /api/voice/score`。
+- **双语结构反谄媚检测器（`idiolect/pragmatics.py`）**：覆盖 6 类中英双语结构语用规则（`presence_declaration`、`meta_comment`、`mind_reading`、`aphorism`、`customer_service`、`ungrounded_sensory_claim`），具体词汇由 `DomainPack` 参数化注入。
+- **出站响应边界合同（`idiolect/response_boundary.py`、`response-boundary.v1.schema.json`）**：确定性出站管线（剥离思考标签、DSML 与协议伪影，保护合法 Markdown 代码围栏与 Emoji ZWJ，执行无损切分并输出不含原文的 SHA-256 `ReplyBoundary` 审计指纹）。
+- **上下文工作区去重、注入疲劳冷却与动态滑窗（`idiolect/workspace.py`）**：新增 `canonical_key` 跨渠道去重、Injection Fatigue（`seen >= 3` 衰减、`seen >= 5` 冷却及 `topic_reopen` / `explicit_recall` 豁免）与滞回动态滑窗，全量写入 `trace` / `fact_trace`。
+- **双语 `LocalePack`（`idiolect/locales/{en,zh}.py`）**：抽离 `evidence_contract`、`grounding`、`matching`、`longctx` 中的语言硬编码，支持中英双轨证据渲染与压力测试。
+- **多标注者 IRR 与 EvalGen 对齐（`idiolect/evals/stats.py`、`idiolect/evals/review.py`）**：基于标准库精确有理数 `Fraction` 实现 Cohen's kappa、Fleiss' kappa、Krippendorff's alpha（支持缺测）与 `validator_alignment` 混淆矩阵，提供 `idiolect review irr|align` CLI。
+- **工程与 CI 集成套件**：8 份 Draft 2020-12 JSON Schema（`$schema` 支持）、`--format junit|sarif`、`.idiolect.zip` 带校验和产物归档、`pytest11` 插件、OTLP-JSON OpenTelemetry GenAI（`gen_ai.*` / `mcp.*`）Span 桥接、`.pre-commit-hooks.yaml`、`CITATION.cff`、`docs/CONCEPTUAL-MODEL.md`、`docs/ARTIFACT.md` 与 `llms.txt`。
+- **交互式 HCI 审计工作台与静态站点（`web/` + `idiolect serve`）**：
+  - 共享 `@idiolect/workbench`（上下文视野与预算/疲劳模拟器、双轴前沿与 25 变异体矩阵、双盲 A/B 与人工裁决工作台、实时双语语用沙盒）；
+  - Vite 封装构建至 `idiolect/studio_dist/`，由零依赖 `idiolect/studio_server.py` 本地提供服务并支持原子写入 `labels/v1`；
+  - Next.js 15 静态导出站点（`web/apps/site/`）及 GitHub Pages 部署流水线（`.github/workflows/pages.yml`）。
 
 ### 修复
 
-- 装配入口（`build_messages` / `build_system_prompt` / `layer_sizes`）先经 `registry.canonicalize_name` 归一化角色名：此前别名（如 `rana` / `要楽奈`）能解析到角色包，却会静默丢掉整个 `style_target` 层与场景化说话尺度数字，且没有任何报错。
-- 通用场景层的 per-session 去重键加角色作用域：此前同一 session 里先触发场景的角色会把其他角色的同 key 块（affection / crisis / …）静默吞掉；同角色只注入一次的原语义不变。
+- 装配入口先经 `registry.canonicalize_name` 归一化角色名，通用场景去重键加角色作用域。
+- `idiolect/gates/dump.py` 修复默认输出目录绑定时机问题；`idiolect/studio_server.py` 兼容 Python 3.11-3.15 的 Windows 保留文件名校验且零 `DeprecationWarning`。
 
 ## v0.1.2（2026-10-14）
 

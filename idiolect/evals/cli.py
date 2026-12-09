@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from .voice_cli import cmd_voice, register_voice
 from ..evidence_contract import EVIDENCE_CONTEXT_SCHEMA, ContractError, validate_evidence_context
 
 
@@ -47,6 +48,28 @@ def cmd_capabilities(args: argparse.Namespace) -> int:
 # ── contract ──
 
 def _validate_any(raw: Any) -> tuple[str, Any]:
+    from ..schemas import list_schemas, validate_document
+
+    schema = raw.get("schema_version") if isinstance(raw, dict) else None
+    if schema is None and isinstance(raw, dict) and "pack_id" in raw:
+        schema = "pack/v1"
+    try:
+        if isinstance(schema, str) and schema.replace("/v", ".v") + ".schema.json" in list_schemas():
+            validate_document(raw, schema)
+        if schema == "labels/v1":
+            from .review import label_verdicts
+            label_verdicts(raw)
+        elif schema == "pack/v1":
+            from ..packs import DeclarativePack
+            DeclarativePack.validate_spec(raw)
+        elif schema != "response-boundary/v1":
+            return _validate_runtime(raw)
+        return schema, {"ok": True, "issues": []}
+    except (ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
+        return schema, {"ok": False, "issues": [{"code": "invalid_contract", "path": "$", "message": str(exc)}]}
+
+
+def _validate_runtime(raw: Any) -> tuple[str, Any]:
     from ..adapters import SNAPSHOT_SCHEMA, ExplicitSnapshotAdapter
     from .longctx import PLAN_SCHEMA, generate_suite
     from .manifest import MANIFEST_SCHEMA
@@ -54,6 +77,14 @@ def _validate_any(raw: Any) -> tuple[str, Any]:
     from .tasks import SUITE_SCHEMA, validate_suite
 
     schema = raw.get("schema_version") if isinstance(raw, dict) else None
+    from .voice_similarity import VOICE_BASELINE_SCHEMA, validate_baseline
+
+    if schema == VOICE_BASELINE_SCHEMA:
+        try:
+            validate_baseline(raw)
+        except ValueError as exc:
+            return schema, {"ok": False, "issues": [{"code": "invalid_baseline", "path": "$", "message": str(exc)}]}
+        return schema, {"ok": True, "issues": []}
     if schema == EVIDENCE_CONTEXT_SCHEMA:
         return schema, validate_evidence_context(raw).to_dict()
     if schema == SNAPSHOT_SCHEMA:
@@ -312,6 +343,9 @@ def cmd_run(args: argparse.Namespace) -> int:
     out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[run] 回复集：{out}\n下一步：idiolect eval --suite {args.suite} --responses {out}"
           + (f" --capabilities {args.capabilities}" if args.capabilities else ""))
+    if not args.dry_run and not any(r.get("raw", "").strip() and not r.get("error") for r in data["responses"]):
+        print(f"[run] 全部 {len(data['responses'])} 次请求失败，错误记录已保存至 {out}", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -408,9 +442,13 @@ def _selftest_summary(report):
 def _emit_report(args, report):
     from .formats import selftest_to_junit_xml, selftest_to_sarif, to_junit_xml, to_sarif
 
-    is_eval = args.cmd == "eval"
+    is_eval = args.cmd in ("eval", "voice")
     if args.format == "text":
-        content = _eval_summary(report) if is_eval else _selftest_summary(report)
+        if args.cmd == "voice":
+            from .voice_cli import summary
+            content = summary(report)
+        else:
+            content = _eval_summary(report) if is_eval else _selftest_summary(report)
     elif args.format == "junit":
         content = to_junit_xml(report) if is_eval else selftest_to_junit_xml(report)
     else:
@@ -418,7 +456,7 @@ def _emit_report(args, report):
         if args.format == "sarif":
             data = to_sarif(report) if is_eval else selftest_to_sarif(report)
         elif is_eval:
-            data = {k: report[k] for k in ("gate", "aggregate")}
+            data = {k: report[k] for k in ("gate", "aggregate", "voice_similarity") if k in report}
         content = json.dumps(data, ensure_ascii=False, indent=2)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -475,6 +513,7 @@ def cmd_review(args: argparse.Namespace) -> int:
 
 def register(sub: argparse._SubParsersAction) -> None:
     """把评测子命令挂到 `python -m idiolect` 的子命令解析器上。"""
+    register_voice(sub, _format_options)
     schema = sub.add_parser("schema", help="Inspect bundled JSON Schemas")
     actions = schema.add_subparsers(dest="action", required=True)
     actions.add_parser("list")
@@ -555,7 +594,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--html", default="")
 
 
-HANDLERS = {"review": cmd_review, "capabilities": cmd_capabilities, "contract": cmd_contract, "bench": cmd_bench,
+HANDLERS = {"voice": cmd_voice, "review": cmd_review, "capabilities": cmd_capabilities, "contract": cmd_contract,
+            "bench": cmd_bench,
             "eval": cmd_eval, "run": cmd_run, "compare": cmd_compare, "report": cmd_report,
             "selftest": cmd_selftest, "schema": cmd_schema, "bundle": cmd_bundle}
 

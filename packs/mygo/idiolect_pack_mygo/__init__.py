@@ -1,6 +1,8 @@
 """Adapt the MyGO persona assembly and scoring rules to the domain pack interface."""
 from __future__ import annotations
 
+import json
+from importlib.resources import files
 from pathlib import Path
 
 from idiolect.packs import DomainPack, benchmark_paths, digest_files, pack_files
@@ -14,8 +16,9 @@ from .tone_profile import CONCRETE_TERMS, PRESENCE_EXEMPTIONS
 class MyGOPack:
     """Expose the five personas through their original assembly path."""
 
+    source_path = Path(__file__).resolve()
     pack_id = "mygo"
-    version = "0.2.0.dev0"
+    version = "0.2.0"
     description = "MyGO!!!!! five-persona dialogue pack"
     locale = "zh"
     canonicalize_name = staticmethod(registry.canonicalize_name)
@@ -54,6 +57,31 @@ class MyGOPack:
 
     def concrete_lexicon(self, actor=""):
         return CONCRETE_TERMS
+
+    def voice_baselines(self):
+        """读取随包发布的四份聚合数据，角色名沿用注册表。"""
+        from idiolect.distill.style_features import ANCHOR_WORDS
+        from idiolect.evals.voice_similarity import actor_scenes, derive_anchor_ref_from_scenes
+
+        try:
+            root = files("idiolect_pack_mygo.stats")
+        except ModuleNotFoundError:
+            root = Path(__file__).resolve().parent.parent / "data"
+
+        def read(name):
+            return json.loads(root.joinpath(name + ".json").read_text(encoding="utf-8"))
+
+        profiles, scenes = read("style_profiles"), read("scene_char_baseline")
+        targets, tics = read("style_targets")["cn"], read("tic_profile")
+        entries = {}
+        for key, targets_for_actor in targets.items():
+            actor = self.canonicalize_name(key)
+            cells = actor_scenes(scenes, actor)
+            entries[actor] = {"profile": profiles[key], "scene_baselines": cells,
+                              "anchor_ref": derive_anchor_ref_from_scenes(cells),
+                              "anchor_lexicon": list(ANCHOR_WORDS),
+                              "style_target": targets_for_actor, "signature_tics": [t["tic"] for t in tics[actor]]}
+        return entries
 
     def benchmarks(self):
         return benchmark_paths(Path(__file__).with_name("benchmarks").glob("*.json"))

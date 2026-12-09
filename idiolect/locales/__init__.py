@@ -35,7 +35,8 @@ class LocalePack:
     execution_packet_marker: str
 
 
-CITATION = re.compile(r"[\[［【(（]\s*([A-Za-z][A-Za-z0-9_.:\-]*\d[A-Za-z0-9_.:\-]*)\s*[\]］】)）]")
+CITATION = re.compile(r"\[\s*([A-Za-z0-9][A-Za-z0-9._:-]*)\s*\]|【\s*([A-Za-z0-9][A-Za-z0-9._:-]*)\s*】"
+                      r"|［\s*([A-Za-z0-9][A-Za-z0-9._:-]*)\s*］|[(（]\s*([A-Za-z][\w.:-]*\d[\w.:-]*)\s*[)）]")
 _CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff"
                   r"\U00020000-\U0002fa1f\U00030000-\U000323af]")
 

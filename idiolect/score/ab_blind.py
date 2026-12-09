@@ -30,20 +30,24 @@ from idiolect._text_rng import seeded_rng
 from idiolect.paths import REPORT
 
 
-def load_cells(label: str) -> dict[tuple[str, str], list[dict]]:
-    """读 probe_<label>.jsonl，按 (char, scenario) 分组，组内按 k 排序。"""
+def load_cells(label: str) -> dict[tuple[str, str, int], dict]:
+    """以角色、夹具与重复编号索引成功回复，禁止有歧义的重复键。"""
     p = REPORT / f"probe_{label}.jsonl"
     if not p.exists():
         raise SystemExit(f"[stop] 找不到 {p}——先跑 probe_runner --label {label}")
-    cells: dict[tuple[str, str], list[dict]] = {}
+    cells = {}
     for line in p.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
         r = json.loads(line)
         if r.get("reply") and not r.get("error"):
-            cells.setdefault((r.get("char", ""), r.get("scenario", "")), []).append(r)
-    for reps in cells.values():
-        reps.sort(key=lambda r: r.get("k", 0))
+            scenario = r.get("scenario_id") or r.get("scenario") or r.get("prompt") or r.get("user_text")
+            if not scenario or not r.get("char"):
+                raise ValueError("缺少配对所需的角色或夹具")
+            key = (r["char"], scenario, r.get("k", 0))
+            if key in cells:
+                raise ValueError(f"{label} 的配对键重复：{key}")
+            cells[key] = r
     return cells
 
 
@@ -52,20 +56,19 @@ def build_pairs(a: str, b: str) -> list[dict]:
     ca, cb = load_cells(a), load_cells(b)
     pairs: list[dict] = []
     for key in sorted(set(ca) & set(cb)):
-        char, scenario = key
-        for i, (ra, rb) in enumerate(zip(ca[key], cb[key])):
-            k = ra.get("k", i)
-            a_left = seeded_rng(f"ab_blind|{a}|{b}|{char}|{scenario}|{k}").random() < 0.5
-            pairs.append({
-                "char": char, "scenario": scenario, "k": k,
-                "left_arm": a if a_left else b, "right_arm": b if a_left else a,
-                "left": ra["reply"] if a_left else rb["reply"],
-                "right": rb["reply"] if a_left else ra["reply"],
-            })
+        char, scenario, k = key
+        ra, rb = ca[key], cb[key]
+        a_left = seeded_rng(f"ab_blind|{a}|{b}|{char}|{scenario}|{k}").random() < 0.5
+        pairs.append({
+            "char": char, "scenario": scenario, "k": k,
+            "left_arm": a if a_left else b, "right_arm": b if a_left else a,
+            "left": ra["reply"] if a_left else rb["reply"],
+            "right": rb["reply"] if a_left else ra["reply"],
+        })
     only_a = len(set(ca) - set(cb))
     only_b = len(set(cb) - set(ca))
     if not pairs:
-        raise SystemExit(f"[stop] {a} 与 {b} 没有共同 (角色, 夹具) 格可配对")
+        raise SystemExit(f"[stop] {a} 与 {b} 没有可配对的重复观测（仅左 {only_a}，仅右 {only_b}）")
     if only_a or only_b:
         print(f"[ab_blind] 注意：仅 {a} 有的格 {only_a} 个、仅 {b} 有的格 {only_b} 个，已跳过",
               flush=True)

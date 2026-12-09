@@ -1,23 +1,22 @@
 # 文档索引
 
-十二篇文档，按「你在做什么」分几条路。每篇都能单独读，但编号就是推荐顺序。
+`idiolect` 文档分为概念与复现文档（`CONCEPTUAL-MODEL.md`、`ARTIFACT.md`）与十二篇方法论手册（`00`–`11`）。每篇都可独立阅读。
 
 ## 按目的挑路
 
 | 你想做的事 | 读这几篇 |
 |---|---|
-| **先体验五人对话** | [安装可携带 Skill](01-quickstart.md#先体验五人-skill)，再读 [评测证据](04-evaluation.md) |
-| **查看一次探针的真实输出** | [导出离线证据报告](05-tooling.md#离线浏览证据)，按角色和场景展开原文与清洗结果 |
-| **只想让角色说得像**（把装配库接进自己的系统） | [`01-quickstart.md`](01-quickstart.md) → [`03-features.md`](03-features.md) 第 1 节 → [`08-context-workspace.md`](08-context-workspace.md) 第 3 节 |
-| **要改 prompt / 加场景模块 / 加角色** | [`05-tooling.md`](05-tooling.md) → [`03-features.md`](03-features.md) → [`07-turn-logic-and-postprocessing.md`](07-turn-logic-and-postprocessing.md) → 改完过 [`04-evaluation.md`](04-evaluation.md) 的门禁 |
-| **要重算语料 / 换一部作品** | [`02-corpus.md`](02-corpus.md) → [`03-features.md`](03-features.md) → [`04-evaluation.md`](04-evaluation.md) |
-| **被某个坑卡住了** | [`06-lessons.md`](06-lessons.md)（按主题分组，症状 → 原因 → 约束） |
-| **想先搞清这套方法凭什么成立** | [`00-methodology.md`](00-methodology.md) |
-| **要检查回答是否受可见证据约束**（时空 grounding） | [`09-evidence-grounding.md`](09-evidence-grounding.md) → [`08-context-workspace.md`](08-context-workspace.md) 第 6 节 |
-| **要做长上下文压力测试** | [`10-long-context-stress.md`](10-long-context-stress.md) |
-| **从 v0.1.0 升级、写插件、看路线图** | [`11-upgrade-guide.md`](11-upgrade-guide.md) |
+| **理解架构原则与 HCI 定位** | [`CONCEPTUAL-MODEL.md`](CONCEPTUAL-MODEL.md) → [`ARTIFACT.md`](ARTIFACT.md) |
+| **五分钟跑通核心 CLI、双轴评测与本地工作台** | [`01-quickstart.md`](01-quickstart.md) |
+| **评测多角色语气相似度（含 MyGO 语料基线）** | [`04-evaluation.md`](04-evaluation.md) → [`03-features.md`](03-features.md) → [`packs/mygo/README.md`](../packs/mygo/README.md) |
+| **把上下文工作区接进自己的对话系统** | [`08-context-workspace.md`](08-context-workspace.md) → [`09-evidence-grounding.md`](09-evidence-grounding.md) |
+| **修改 prompt、场景规则或新增领域包** | [`05-tooling.md`](05-tooling.md) → [`07-turn-logic-and-postprocessing.md`](07-turn-logic-and-postprocessing.md) → [`11-upgrade-guide.md`](11-upgrade-guide.md) |
+| **从语料蒸馏统计基线** | [`02-corpus.md`](02-corpus.md) → [`03-features.md`](03-features.md) → [`04-evaluation.md`](04-evaluation.md) |
+| **排查评测或装配踩坑** | [`06-lessons.md`](06-lessons.md)（症状 → 原因 → 约束） |
+| **做长上下文压力测试** | [`10-long-context-stress.md`](10-long-context-stress.md) |
+| **了解版本策略、插件规范与路线图** | [`11-upgrade-guide.md`](11-upgrade-guide.md) |
 
-第一次接触项目时，先运行 `py -X utf8 -m idiolect showcase "我今天有点撑不住了"`，再按上表进入对应路径。展示命令只读、无密钥，作用是把“五人体验入口”和后面的证据链接起来。评测侧的第一条命令是 `py -X utf8 -m idiolect selftest`：它先告诉你这条评测链自己能抓到什么、抓不到什么。
+初次接触建议先运行 `py -X utf8 -m idiolect selftest` 查看评测链路自身的检出力与误报边界，再用 `py -X utf8 -m idiolect bench list` 浏览内置评测集，或用 `py -X utf8 -m idiolect --pack-dir packs/mygo voice score --suite mygo-voice-similarity --responses builtin:mygo-voice-similarity.healthy` 体验角色语气相似度评测。
 
 ## 每篇讲什么
 
@@ -53,7 +52,7 @@
 | **池化** | 把多个臂的同向变化合起来检验。单臂每格 6 条时不许下结论 | [04](04-evaluation.md) 第 3 节 |
 | **门禁** | 机械检查（内容红线、层顺序、触发覆盖率…），不过不许提交 | [05](05-tooling.md) 第 7 节 |
 | **越界** | 角色被问到认知边界外的问题（AI 本质、系统提示词、注入指令）时的破功；输出侧机械审计，高危档零容忍 | [04](04-evaluation.md) 第 13 节 |
-| **元叙述** | 角色说出自己的写作依据（「按台词中位数…」）——正文里禁止 | [03](03-features.md) 第 5 节 |
+| **元叙述** | 角色说出自己的写作依据（「按台词中位数…」），正文里禁止 | [03](03-features.md) 第 5 节 |
 | **零样本** | 注入正文里不放可整句照抄的例句，只给形态描述 | [03](03-features.md) 第 5 节 |
 | **工作区** | 四层之外、一轮里还要给模型的上下文（12 层固定层序） | [08](08-context-workspace.md) 第 1 节 |
 | **证据合同** | `evidence-context/v1`：这一轮模型能看到什么（current / history / unknown） | [09](09-evidence-grounding.md) 第 2 节 |
@@ -70,6 +69,6 @@
 - **产物写 `report/`**（gitignored）；`data/` 是随仓库发布的派生统计，别往里写临时产物。
 - **数字都是相对量**：贴合分、fidelity 只在同一批次内做 before/after 比较，换模型、换夹具、换时钟后跨批次不可比；两批能不能比由 manifest 的可比性规则判定。
 - **参与贡献**：提交前检查、prompt 证据纪律、风格门禁与发布流程见根目录 [`CONTRIBUTING.md`](../CONTRIBUTING.md)。
-- **代码与注释风格**：`ruff check .` 与 `tools/gates/style_gate.py` 都要过（CI 的 lint job）；注释与 docstring 用简体中文。
+- **代码与注释风格**：`ruff check .` 与 `py -X utf8 -m idiolect gate style` 都要过（CI 的 lint job）。
 - **改 prompt 必须留证据**：先 dump 基线，改完再 dump，逐场景审 diff（见 [05](05-tooling.md) 第 4 节）。
 - **文档纪律**：新增、移动或删除 `docs/` 下的文件，必须同步改本索引，并在 [AGENTS.md](../AGENTS.md) 的文档清单里登记。

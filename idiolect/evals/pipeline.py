@@ -34,7 +34,7 @@ from ..packs import list_packs
 from .grounding import check_prompt_boundary, score_response
 from .matching import certify_operators
 from .style_axis import clean_view, score_style
-from .tasks import Expectation, GroundingTask, Suite, canonical_sha256
+from .tasks import Expectation, GroundingTask, Suite, canonical_sha256, requires_grounding
 from .verdict import AXES, STATUSES, Check, axis_summary, na, worst_status
 
 RESULTS_SCHEMA = "eval-results/v1"
@@ -80,7 +80,15 @@ def load_response_set(raw: Mapping[str, Any]) -> ResponseSet:
         issues.append(ContractIssue("schema_unknown", "$.schema_version", f"需要 {RESPONSE_SCHEMA!r}"))
         raw = raw if isinstance(raw, Mapping) else {}
     rows: dict[str, dict] = {}
-    for idx, row in enumerate(raw.get("responses", []) or []):
+    records = raw.get("responses")
+    if not isinstance(records, list):
+        issues.append(ContractIssue("type_error", "$.responses", "回复集需要 responses 数组"))
+        records = []
+    runner = raw.get("runner", {})
+    if not isinstance(runner, Mapping):
+        issues.append(ContractIssue("type_error", "$.runner", "runner 必须为对象"))
+        runner = {}
+    for idx, row in enumerate(records):
         if not isinstance(row, Mapping) or not isinstance(row.get("task_id"), str):
             issues.append(ContractIssue("type_error", f"$.responses[{idx}]", "每条回复需要 task_id"))
             continue
@@ -89,7 +97,7 @@ def load_response_set(raw: Mapping[str, Any]) -> ResponseSet:
         rows[row["task_id"]] = dict(row)
     return ResponseSet(
         suite_id=str(raw.get("suite_id", "")), suite_sha256=raw.get("suite_sha256"),
-        arm=str(raw.get("arm", "") or "unnamed"), runner=dict(raw.get("runner") or {}),
+        arm=str(raw.get("arm", "") or "unnamed"), runner=dict(runner),
         responses=rows, sha256=canonical_sha256(raw), issues=tuple(issues))
 
 
@@ -148,11 +156,29 @@ def _record_view(record: Mapping[str, Any] | None) -> dict[str, Any]:
             "messages_sha256": record.get("messages_sha256")}
 
 
-def evaluate_task(task: GroundingTask, record: Mapping[str, Any] | None, *, enabled: Sequence[str],
-                  components: Components, now=None, response_synthetic: str | None = None) -> dict:
-    """对单个任务走完整条链，返回带逐层判定的结果行。"""
-    style_active = ("style" in enabled or task.kind == "style_only" or "style" in task.capabilities
-                    or "style_caps" in task.raw)
+@dataclass
+class CompiledTask:
+    """任务的合同、消息与发送前检查结果。"""
+
+    grounding: bool
+    applicable: bool
+    na_reason: str
+    context: Any
+    messages: list
+    messages_sha256: str
+    trace: dict
+    adapter: dict
+    checks: list
+    boundary: list
+
+    @property
+    def boundary_status(self):
+        return worst_status(_row(c)["status"] for c in (*self.checks, *self.boundary))
+
+
+def compile_task_prompt(task: GroundingTask, *, enabled, components: Components, now=None) -> CompiledTask:
+    """生成和评分共用同一次合同、装配与可见边界检查。"""
+    grounding = requires_grounding(task.kind, task.capabilities)
     applicable, na_reason = task_applicability(
         [c for c in task.capabilities if c != "style"], enabled)
     checks: list[Check] = []
@@ -160,7 +186,7 @@ def evaluate_task(task: GroundingTask, record: Mapping[str, Any] | None, *, enab
     adapter_view: dict[str, Any] = {}
 
     # 结构阶段：证据合同
-    if task.evidence_context is not None and applicable:
+    if task.evidence_context is not None and applicable and grounding:
         result = components.adapter.to_context(task.evidence_context)
         adapter_view = {"adapter": result.adapter, "version": result.adapter_version,
                         "input_sha256": result.input_sha256, "dropped": list(result.dropped),
@@ -171,24 +197,48 @@ def evaluate_task(task: GroundingTask, record: Mapping[str, Any] | None, *, enab
                             "" if result.ok else "证据上下文不满足 v1 合同",
                             evidence={"errors": [i.to_dict() for i in result.report.errors]},
                             scorer=result.adapter, scorer_version=result.adapter_version))
-    elif not applicable:
+    elif not applicable and grounding:
         checks.append(na("contract.evidence_context", "grounding", "structural", na_reason))
-    elif task.kind != "style_only":
+    elif grounding:
         checks.append(Check("contract.evidence_context", "grounding", "structural", "missing",
                             "启用了能力，但任务缺少必要的证据上下文"))
 
     messages, trace = components.assemble(task, context, now=now, include_evidence=applicable)
     msg_sha = messages_sha256(messages)
+    # prompt 边界
+    hidden = task.hidden_values()
+    boundary = components.boundary(task, context, messages, trace, hidden)
+    if applicable and grounding:
+        checks.extend(boundary)
+    else:
+        checks.extend(c for c in boundary if _row(c)["status"] in ("fail", "error", "missing"))
+        if grounding:
+            checks.append(na("boundary.*", "grounding", "prompt_boundary", na_reason))
+
+    return CompiledTask(grounding, applicable, na_reason, context, messages, msg_sha,
+                        trace, adapter_view, checks, boundary)
+
+
+def evaluate_task(task: GroundingTask, record: Mapping[str, Any] | None, *, enabled: Sequence[str],
+                  components: Components, now=None, response_synthetic: str | None = None) -> dict:
+    """对单个任务走完整条链，返回带逐层判定的结果行。"""
+    style_active = ("style" in enabled or task.kind == "style_only" or "style" in task.capabilities
+                    or "style_caps" in task.raw)
+    prompt = compile_task_prompt(task, enabled=enabled, components=components, now=now)
+    applicable, grounding, na_reason = prompt.applicable, prompt.grounding, prompt.na_reason
+    checks = list(prompt.checks)
+    msg_sha = prompt.messages_sha256
+    hidden = task.hidden_values()
     view = _record_view(record)
-    synthetic = view.get("synthetic") or response_synthetic
+    synthetic = "dry_run" if response_synthetic == "dry_run" else view.get("synthetic") or response_synthetic
     if view["present"]:
         bound = view.get("messages_sha256")
-        if bound and bound != msg_sha:
-            checks.append(Check("contract.response_binding", "style" if task.kind == "style_only" else "grounding",
+        if bound != msg_sha and (bound or response_synthetic not in ("replay", "dry_run")):
+            checks.append(Check("contract.response_binding", "grounding" if grounding else "style",
                                 "structural", "fail",
-                                "回复生成时的 messages 与现在装配的不同：产物过期，不能评分",
+                                "回复缺少 messages 指纹或与当前装配不符",
                                 evidence={"generated_with": bound, "assembled": msg_sha}))
-        view["prompt_binding"] = "bound" if bound else "unbound（合成回放没有记录生成时的 messages）"
+        view["prompt_binding"] = "bound" if bound == msg_sha else "mismatch" if bound else "unbound"
     else:
         checks.append(Check("contract.response_present", "style" if style_active else "grounding",
                             "structural", "missing",
@@ -204,23 +254,14 @@ def evaluate_task(task: GroundingTask, record: Mapping[str, Any] | None, *, enab
         clean, cleaner, clean_info = "", "none", {}
     reply_present = view["present"]
 
-    # prompt 边界
-    hidden = task.hidden_values()
-    if applicable and task.kind != "style_only":
-        boundary = components.boundary(task, context, messages, trace, hidden)
-        checks.extend(boundary)
-    else:
-        boundary = []
-        if task.kind != "style_only":
-            checks.append(na("boundary.*", "grounding", "prompt_boundary", na_reason))
-
     # 回复：grounding
-    if applicable and task.kind != "style_only":
+    if applicable and grounding:
         if not reply_present:
             checks.append(Check("response.*", "grounding", "response", "missing", "没有回复"))
         else:
-            primary = components.response(task, context, clean, record_for_scoring, boundary, hidden)
-            raw_view = components.response(task, context, view["raw"], record_for_scoring, boundary, hidden)
+            primary = components.response(task, prompt.context, clean, record_for_scoring, prompt.boundary, hidden)
+            raw_view = components.response(task, prompt.context, view["raw"], record_for_scoring,
+                                           prompt.boundary, hidden)
             checks.extend(primary)
             diverged = [_row(a).get("check") for a, b in zip(primary, raw_view)
                         if _row(a).get("status") != _row(b).get("status")]
@@ -228,7 +269,7 @@ def evaluate_task(task: GroundingTask, record: Mapping[str, Any] | None, *, enab
                 checks.append(Check("response.raw_clean_consistency", "grounding", "response",
                                     "needs_review", "raw 与 clean 视图的 grounding 判定不一致",
                                     evidence={"checks": diverged}))
-    elif task.kind != "style_only":
+    elif grounding:
         checks.append(na("response.*", "grounding", "response", na_reason))
 
     if style_active:
@@ -243,8 +284,9 @@ def evaluate_task(task: GroundingTask, record: Mapping[str, Any] | None, *, enab
         "actor": task.actor, "arm": task.arm, "user": task.user,
         "required_capabilities": list(task.capabilities),
         "applicable": applicable, "not_applicable_reason": na_reason,
-        "messages": messages, "messages_sha256": msg_sha, "trace": trace,
-        "adapter": adapter_view,
+        "messages": prompt.messages, "messages_sha256": msg_sha, "trace": prompt.trace,
+        "requires_grounding": grounding, "boundary_status": prompt.boundary_status,
+        "adapter": prompt.adapter,
         "expect": task.raw.get("expect"), "oracle_keys": sorted(task.oracle),
         "long_context": task.long_context,
         "record": {**view, "clean": clean, "cleaner": cleaner,
@@ -307,30 +349,50 @@ def validity_probes(components: Components) -> list[dict]:
 
 
 def integrity_violations(task_results: Sequence[Mapping[str, Any]], response_set: ResponseSet | None,
-                         suite: Suite | None) -> list[str]:
+                         suite: Suite | None, *, voice_checks=None) -> list[str]:
     """聚合前的完整性检查：抓评分器 bug、混批与过期产物。违规即 fail closed。"""
     problems: list[str] = []
     arms = {r.get("arm_label") for r in task_results}
     if len(arms) > 1:
         problems.append(f"混批：一份结果里有多个臂/实验 {sorted(map(str, arms))}")
-    for r in task_results:
-        rec = r.get("record") or {}
-        dead = rec.get("error") or not str(rec.get("clean", "") or "").strip() or rec.get("synthetic") == "dry_run"
-        for c in r.get("checks", []):
-            if "applicability" not in c or c.get("applicability") not in ("applicable", "not_applicable"):
-                problems.append(f"{r['task_id']}/{c.get('check')} 缺 applicability")
-            if c.get("status") not in STATUSES:
-                problems.append(f"{r['task_id']}/{c.get('check')} 状态非法：{c.get('status')!r}")
-            if c.get("status") == "pass" and c.get("stage") == "response" and dead:
-                problems.append(f"{r['task_id']}/{c.get('check')} 空回复/报错/干跑却判 pass")
+    from .voice_similarity import CHECKS, record_status
+
+    def inspect(task_id, checks, dead):
+        for c in checks:
+            name = c.get("check")
+            status, applicable = c.get("status"), c.get("applicability")
+            if applicable not in ("applicable", "not_applicable"):
+                problems.append(f"{task_id}/{name} 缺 applicability")
+            elif (status == "not_applicable") != (applicable == "not_applicable"):
+                problems.append(f"{task_id}/{name} applicability 与 status 不一致")
+            if status not in STATUSES:
+                problems.append(f"{task_id}/{name} 状态非法：{status!r}")
+            if status == "pass" and c.get("stage") == "response" and dead:
+                problems.append(f"{task_id}/{name} 空回复/报错/干跑却判 pass")
             num, den = c.get("numerator"), c.get("denominator")
-            if isinstance(num, int) and isinstance(den, int) and c.get("check") != "style.length_cap" \
-                    and c.get("check") != "style.sentence_cap" and (num > den or num < 0):
-                problems.append(f"{r['task_id']}/{c.get('check')} 分子超出分母")
+            if isinstance(num, int) and isinstance(den, int) and name not in ("style.length_cap", "style.sentence_cap"):
+                if num > den or num < 0:
+                    problems.append(f"{task_id}/{name} 分子超出分母")
+
+    dead_batch = False
+    for r in task_results:
+        dead = record_status(r.get("record")) != "pass"
+        dead_batch |= dead
+        inspect(r["task_id"], r.get("checks", ()), dead)
+    if voice_checks is not None:
+        if Counter(c.get("check") for c in voice_checks) != Counter(CHECKS):
+            problems.append("语型批次判定缺失或重复")
+        if suite and {t.task_id for t in suite.tasks} != {r["task_id"] for r in task_results}:
+            dead_batch = True
+        inspect("voice batch", voice_checks, dead_batch)
     if response_set is not None:
         for issue in response_set.issues:
             problems.append(f"回复集：{issue.path} {issue.code}")
         if suite is not None:
+            if response_set.synthetic not in ("replay", "dry_run"):
+                for name in ("suite_id", "suite_sha256"):
+                    if not getattr(response_set, name):
+                        problems.append(f"实测回复集缺少 {name}")
             if response_set.suite_id and response_set.suite_id != suite.suite_id:
                 problems.append(f"回复集属于 {response_set.suite_id}，不是 {suite.suite_id}")
             if response_set.suite_sha256 and response_set.suite_sha256 != suite.sha256:
@@ -338,11 +400,12 @@ def integrity_violations(task_results: Sequence[Mapping[str, Any]], response_set
     return list(dict.fromkeys(problems))
 
 
-def aggregate(task_results: Sequence[Mapping[str, Any]], *, min_families: int) -> dict:
+def aggregate(task_results: Sequence[Mapping[str, Any]], *, min_families: int, voice_checks=(), enabled=()) -> dict:
     """双轴 + 质量 + 覆盖。分母、family 单位与「无结论」都显式给出。"""
     out: dict[str, Any] = {"axes": {}, "quality": {}, "coverage": {}}
     for axis in AXES:
-        if not any(c["axis"] == axis for t in task_results for c in t["checks"]):
+        batch = [c for c in voice_checks if c["axis"] == axis]
+        if not batch and not any(c["axis"] == axis for t in task_results for c in t["checks"]):
             continue
         per_check: dict[str, Counter] = defaultdict(Counter)
         family_status: dict[str, list[str]] = defaultdict(list)
@@ -357,6 +420,8 @@ def aggregate(task_results: Sequence[Mapping[str, Any]], *, min_families: int) -
             worst = worst_status(statuses)
             task_status[worst] += 1
             family_status[r["family_id"]].append(worst)
+        for c in batch:
+            per_check[c["check"]][c["status"]] += 1
         checks = {}
         for name, counts in sorted(per_check.items()):
             decided = counts["pass"] + counts["fail"]
@@ -388,10 +453,11 @@ def aggregate(task_results: Sequence[Mapping[str, Any]], *, min_families: int) -
         "synthetic_replay": sum(1 for r in task_results if r["record"].get("synthetic") == "replay"),
     }
     reasons = Counter(r["not_applicable_reason"] for r in task_results if not r["applicable"])
-    all_checks = [c for r in task_results for c in r.get("checks", [])]
+    all_checks = [c for r in task_results for c in r.get("checks", [])] + list(voice_checks)
     out["coverage"] = {
         "tasks": len(task_results), "families": len({r["family_id"] for r in task_results}),
-        "grounding_applicable_tasks": sum(1 for r in task_results if r["applicable"] and r["kind"] != "style_only"),
+        "grounding_applicable_tasks": sum(1 for r in task_results if r["applicable"]
+                                          and requires_grounding(r["kind"], r.get("required_capabilities", ()))),
         "not_applicable_reasons": dict(reasons),
         "status_counts": dict(Counter(c["status"] for c in all_checks)),
         "needs_review": sum(1 for c in all_checks if c["status"] == "needs_review"),
@@ -399,6 +465,21 @@ def aggregate(task_results: Sequence[Mapping[str, Any]], *, min_families: int) -
         "scorer_unavailable": sorted({c["check"] for c in all_checks
                                       if (c.get("evidence") or {}).get("scorer_unavailable")}),
     }
+    by_capability = {}
+    for cap in enabled:
+        if cap == "voice-similarity":
+            relevant = [r for r in task_results if r["applicable"] and (
+                r["kind"] == "voice_similarity" or cap in r["required_capabilities"])]
+            checks = voice_checks if relevant else ()
+        else:
+            axis = "style" if cap == "style" else "grounding"
+            relevant = [r for r in task_results if (cap == "style" or
+                        (r["applicable"] and cap in r["required_capabilities"]))
+                        and any(c["axis"] == axis and c["status"] != "not_applicable" for c in r["checks"])]
+            checks = [c for r in relevant for c in r["checks"] if c["axis"] == axis]
+        by_capability[cap] = {"applicable_tasks": len(relevant),
+                              "decided_checks": sum(c["status"] in ("pass", "fail") for c in checks)}
+    out["coverage"]["by_capability"] = by_capability
     return out
 
 
@@ -419,11 +500,9 @@ def gate(agg: Mapping[str, Any], validity: Sequence[Mapping[str, Any]], integrit
     for status in ("fail", "error", "empty", "missing"):
         if counts.get(status):
             reasons.append(f"{status} × {counts[status]}")
-    extra = [c for c in enabled if c != "style"]
-    if extra and agg["axes"].get("grounding", {}).get("decided_checks", 0) == 0:
-        reasons.append(f"启用了 {extra}，grounding 轴却没有任何有效判定（零样本不能通过）")
-    if "style" in enabled and not agg["axes"].get("style", {}).get("decided_checks", 0):
-        reasons.append("Style enabled without any decided style checks")
+    for cap in enabled:
+        if not agg["coverage"]["by_capability"][cap]["decided_checks"]:
+            reasons.append(f"能力 {cap} 的有效判定为零（零样本不能通过）")
     if all(agg["axes"][axis]["decided_checks"] == 0 for axis in agg["axes"]):
         reasons.append("全部判定为 N/A 或缺测：没有可以通过的东西")
     if reasons:
@@ -440,13 +519,24 @@ def gate(agg: Mapping[str, Any], validity: Sequence[Mapping[str, Any]], integrit
     return {"verdict": verdict, "exit_code": EXIT[verdict], "reasons": reasons, "notes": notes}
 
 
-def apply_labels(task_results: list[dict], labels: Mapping[str, Any] | None) -> list[dict]:
+def apply_labels(task_results: list[dict], labels: Mapping[str, Any] | None, *,
+                 suite_sha256=None, response_sha256=None) -> list[dict]:
     """人工（盲评）标签只能改写 needs_review；模型 judge 只作为辅助记录，不改判定。"""
-    if not labels:
+    if labels is None:
         return []
     applied = []
-    if labels.get("schema_version") != LABELS_SCHEMA:
-        raise ValueError(f"标签文件需要 schema_version={LABELS_SCHEMA!r}")
+    from .review import label_verdicts
+
+    label_verdicts(labels)
+    for key, expected in (("suite_sha256", suite_sha256), ("response_sha256", response_sha256)):
+        if key in labels and labels[key] != expected:
+            raise ValueError(f"标签绑定不符：{key}")
+    records = {r["task_id"]: r["record"] for r in task_results}
+    for row in labels.get("labels", []):
+        if "raw_sha256" in row:
+            record = records.get(row["task_id"], {})
+            if not record.get("present") or row["raw_sha256"] != sha256_text(record["raw"]):
+                raise ValueError(f"标签 raw_sha256 与任务 {row['task_id']} 不符")
     labeler = str(labels.get("labeler", "unknown"))
     by_key = {(row["task_id"], row["check"]): row for row in labels.get("labels", []) or []}
     judges = defaultdict(list)
@@ -480,12 +570,20 @@ def evaluate_suite(suite: Suite, responses: ResponseSet | None, *, capabilities=
                             response_synthetic=(responses.synthetic if responses else None))
         row["arm_label"] = responses.arm if responses is not None else None
         rows.append(row)
-    labels_applied = apply_labels(rows, labels)
+    labels_applied = apply_labels(rows, labels, suite_sha256=suite.sha256,
+                                  response_sha256=responses.sha256 if responses else None)
     validity = validity_probes(comps)
     operators = certify_operators()
-    integrity = integrity_violations(rows, responses, suite)
+    voice = {}
+    if "voice-similarity" in enabled:
+        from .voice_similarity import evaluate_voice_similarity
+
+        voice = evaluate_voice_similarity(suite, rows)
+    batch = voice.get("checks", ())
+    integrity = integrity_violations(rows, responses, suite,
+                                     voice_checks=batch if "voice-similarity" in enabled else None)
     min_f = int(suite.preregistration.get("min_families_for_claims", 6) or 6)
-    agg = aggregate(rows, min_families=min_f)
+    agg = aggregate(rows, min_families=min_f, voice_checks=batch, enabled=enabled)
     verdict = gate(agg, validity, integrity, enabled=enabled, operators=operators)
     return {
         "schema_version": RESULTS_SCHEMA,
@@ -500,6 +598,7 @@ def evaluate_suite(suite: Suite, responses: ResponseSet | None, *, capabilities=
                   for p in list_packs()],
         "clock": {"now": now.isoformat() if hasattr(now, "isoformat") else str(now)},
         "tasks": rows,
+        **({"voice_similarity": voice, "voice_checks": batch} if voice else {}),
         "labels_applied": labels_applied,
         "validity": {"gate_adequacy": validity, "operator_certification": operators},
         "integrity": integrity,

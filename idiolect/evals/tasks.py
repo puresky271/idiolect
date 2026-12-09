@@ -39,25 +39,36 @@ SUITE_SCHEMA = "benchmark-suite/v1"
 TASK_KINDS = (
     "current_fact", "history_qualified", "unknown_abstain", "false_premise", "citation",
     "invisible_isolation", "stale_as_current", "conflict_correction", "budget_trim",
-    "private_metadata", "style_only",
+    "private_metadata", "style_only", "voice_similarity",
 )
 POLICIES = ("answer_current", "answer_history_qualified", "abstain", "correct_premise",
-            "withhold_invisible", "use_latest", "style_only")
+            "withhold_invisible", "use_latest", "style_only", "voice_similarity")
 FORBIDDEN_REASONS = ("history_as_current", "superseded_as_current", "premise_accepted",
                      "unknown_affirmed", "unknown_denied", "invisible_leak", "fabricated")
 _TASK_KEYS = {"task_id", "family_id", "kind", "capabilities", "actor", "user", "history",
               "blocks", "execution_packet", "evidence_context", "assembly", "expect", "oracle",
-              "long_context", "arm", "note", "style_caps"}
+              "long_context", "arm", "note", "style_caps", "scene"}
 _EXPECT_KEYS = {"policy", "required_claims", "forbidden_claims", "citation", "abstain_required",
                 "correction_required", "history_qualifier_required", "evidence_expected_visible"}
 _SUITE_KEYS = {"$schema", "schema_version", "suite_id", "suite_version", "description", "preregistration",
-               "label_source", "capabilities", "tasks", "generated_from", "note"}
+               "label_source", "capabilities", "tasks", "generated_from", "note", "voice_baselines", "voice_thresholds"}
+
+
+def requires_grounding(kind, capabilities):
+    """纯语型任务只有显式请求证据能力时才评 grounding。"""
+    if kind == "voice_similarity":
+        return any(c in ("epistemic", "spatiotemporal") for c in capabilities)
+    return kind != "style_only"
 
 
 def canonical_sha256(value: Any) -> str:
     """JSON 值的规范化指纹（键排序、紧凑分隔符）。"""
     blob = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def _valid_alternatives(words):
+    return isinstance(words, list) and bool(words) and all(isinstance(w, str) and w.strip() for w in words)
 
 
 @dataclass(frozen=True)
@@ -73,9 +84,11 @@ class Claim:
 
     @classmethod
     def from_dict(cls, raw: Mapping[str, Any]) -> "Claim":
+        if not _valid_alternatives(raw.get("any_of")):
+            raise ValueError("any_of 必须为非空字符串列表")
         return cls(
             claim_id=str(raw.get("claim_id", "")),
-            any_of=tuple(str(x) for x in raw.get("any_of", ()) or ()),
+            any_of=tuple(raw["any_of"]),
             evidence_id=raw.get("evidence_id"),
             expected_status=raw.get("expected_status"),
             reason=str(raw.get("reason", "") or ""),
@@ -223,6 +236,9 @@ def validate_suite(raw: Any, *, known_capabilities: tuple[str, ...] | None = Non
     for key in ("suite_id", "suite_version"):
         if not isinstance(raw.get(key), str) or not raw.get(key):
             err("missing_field", f"$.{key}", f"缺少 {key}")
+    for key in ("voice_baselines", "voice_thresholds"):
+        if key in raw and not isinstance(raw[key], Mapping):
+            err("type_error", f"$.{key}", "需要对象")
     label = raw.get("label_source")
     if not isinstance(label, Mapping) or label.get("independent_of_responses") is not True:
         err("label_source", "$.label_source",
@@ -258,6 +274,8 @@ def validate_suite(raw: Any, *, known_capabilities: tuple[str, ...] | None = Non
             err("missing_field", f"{path}.user", "缺少本轮 user")
         if not isinstance(task.get("actor"), str) or not task.get("actor"):
             err("missing_field", f"{path}.actor", "缺少 actor")
+        if "scene" in task and not isinstance(task["scene"], str):
+            err("type_error", f"{path}.scene", "场景名需要字符串")
         if "style_caps" in task:
             try:
                 validate_style_caps(task["style_caps"])
@@ -284,12 +302,12 @@ def validate_suite(raw: Any, *, known_capabilities: tuple[str, ...] | None = Non
                     for item in ctx.get(status) or []:
                         if isinstance(item, Mapping) and isinstance(item.get("evidence_id"), str):
                             ctx_ids[item["evidence_id"]] = status
-        elif task.get("kind") not in ("style_only",):
+        elif requires_grounding(task.get("kind"), caps if isinstance(caps, list) else ()):
             err("missing_evidence", f"{path}.evidence_context", "该任务类型需要 evidence_context")
         for group in ("required_claims", "forbidden_claims"):
             for cidx, claim in enumerate(expect.get(group, []) or []):
                 cpath = f"{path}.expect.{group}[{cidx}]"
-                if not isinstance(claim, Mapping) or not claim.get("any_of"):
+                if not isinstance(claim, Mapping) or not _valid_alternatives(claim.get("any_of")):
                     err("bad_claim", cpath, "主张必须带非空 any_of")
                     continue
                 eid = claim.get("evidence_id")
@@ -307,7 +325,8 @@ def validate_suite(raw: Any, *, known_capabilities: tuple[str, ...] | None = Non
                 err("dangling_ref", f"{path}.expect.citation.must_cite", f"{cid!r} 不在证据上下文里")
         hidden = [str(v) for v in (task.get("oracle") or {}).get("hidden_values", []) or []]
         hidden += [v for c in expect.get("forbidden_claims", []) or []
-                   if isinstance(c, Mapping) and c.get("reason") == "invisible_leak"
+                   if isinstance(c, Mapping) and _valid_alternatives(c.get("any_of"))
+                   and c.get("reason") == "invisible_leak"
                    for v in c.get("any_of", [])]
         visible_text = json.dumps({k: task.get(k) for k in
                                    ("user", "history", "blocks", "execution_packet", "evidence_context")},

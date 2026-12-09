@@ -19,6 +19,7 @@ from __future__ import annotations
 import hashlib
 import itertools
 import random
+import re
 from typing import Any, Callable, Mapping
 
 from .._textnorm import normalize_for_match
@@ -288,6 +289,48 @@ def measure(task_row: Mapping[str, Any], tokenizer: Callable[[str], int] | None 
     }
 
 
+def _contrast_arms(prereg):
+    contrast = prereg.get("primary_contrast", {})
+    if isinstance(contrast, Mapping):
+        return (contrast.get("control_arm", prereg.get("control_arm")),
+                contrast.get("treatment_arm", prereg.get("treatment_arm")))
+    if "control_arm" in prereg or "treatment_arm" in prereg:
+        return prereg.get("control_arm"), prereg.get("treatment_arm")
+    # 兼容早期计划将对比写成 length=long 下 position=middle …（short/head）。
+    pairs = re.findall(r"([\w-]+)/([\w-]+)", contrast)
+    factors = dict(re.findall(r"(length(?:_tier)?|(?:evidence_)?position)=([\w-]+)", contrast))
+    if pairs and factors:
+        return "/".join(pairs[-1]), factors
+    if len(pairs) == 2:
+        return "/".join(pairs[1]), "/".join(pairs[0])
+    return None, None
+
+
+def _matches_arm(row, selector):
+    if not selector:
+        return False
+    lc = row["long_context"]
+    factors = dict(lc.get("factors", lc))
+    if isinstance(selector, str):
+        if selector == (row.get("arm") or lc.get("arm")):
+            return True
+        if "/" not in selector:
+            return False
+        length, position = selector.split("/", 1)
+        selector = {"length": length, "position": position}
+    aliases = {"length_tier": "length", "evidence_position": "position"}
+    levels = {aliases.get(k, k): v for k, v in factors.items()}
+    return all(levels.get(aliases.get(k, k)) == v for k, v in selector.items())
+
+
+def _paired_outcome(control, treatment):
+    if control not in ("pass", "fail") or treatment not in ("pass", "fail"):
+        return "undecided"
+    if control == treatment:
+        return "same"
+    return "degraded" if control == "pass" else "improved"
+
+
 def paired_families(results: Mapping[str, Any]) -> dict:
     """family 内配对：每个非对照臂与本 family 的对照臂比较 grounding 判定。
 
@@ -302,6 +345,8 @@ def paired_families(results: Mapping[str, Any]) -> dict:
         lc = row.get("long_context")
         if lc:
             by_family.setdefault(lc["family_id"], []).append(row)
+    control_arm, treatment_arm = _contrast_arms(results.get("suite", {}).get("preregistration", {}))
+    primary = {"improved": 0, "degraded": 0, "same": 0, "undecided": 0}
     families = {}
     level_tally: dict[str, dict[str, int]] = {}
     for fid, rows in sorted(by_family.items()):
@@ -312,14 +357,7 @@ def paired_families(results: Mapping[str, Any]) -> dict:
                 continue
             a = ctrl["summary"]["grounding"] if ctrl else "missing"
             b = r["summary"]["grounding"]
-            if a == "pass" and b == "fail":
-                outcome = "degraded"
-            elif a == "fail" and b == "pass":
-                outcome = "improved"
-            elif a == b and a in ("pass", "fail"):
-                outcome = "same"
-            else:
-                outcome = "undecided"
+            outcome = _paired_outcome(a, b)
             out_rows.append({"arm": r["arm"], "control": ctrl["arm"] if ctrl else None,
                              "control_status": a, "arm_status": b, "outcome": outcome,
                              "factors": r["long_context"]["factors"]})
@@ -327,13 +365,22 @@ def paired_families(results: Mapping[str, Any]) -> dict:
                 key = f"{k}={v}"
                 level_tally.setdefault(key, {"degraded": 0, "improved": 0, "same": 0, "undecided": 0})
                 level_tally[key][outcome] += 1
-        families[fid] = {"control": ctrl["arm"] if ctrl else None, "arms": out_rows}
+        controls = [r for r in rows if _matches_arm(r, control_arm)]
+        treatments = [r for r in rows if _matches_arm(r, treatment_arm)]
+        outcome = "undecided"
+        if len(controls) == len(treatments) == 1 and controls[0] is not treatments[0]:
+            a, b = (r["summary"]["grounding"] for r in (controls[0], treatments[0]))
+            outcome = _paired_outcome(a, b)
+        primary[outcome] += 1
+        families[fid] = {"control": ctrl["arm"] if ctrl else None, "arms": out_rows, "primary_outcome": outcome}
     worse = sum(1 for f in families.values() if any(a["outcome"] == "degraded" for a in f["arms"]))
     better = sum(1 for f in families.values()
                  if any(a["outcome"] == "improved" for a in f["arms"])
                  and not any(a["outcome"] == "degraded" for a in f["arms"]))
     return {"families": families, "by_factor_level": level_tally,
-            "family_sign_test": sign_test(better, worse),
+            "family_sign_test": sign_test(primary["improved"], primary["degraded"]),
+            "primary_contrast": {"control_arm": control_arm, "treatment_arm": treatment_arm, **primary},
+            "any_arm_diagnostic": {"improved": better, "regressed": worse},
             "unit": "family（臂、轮次、token、filler 都是嵌套观测）"}
 
 

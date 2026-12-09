@@ -217,7 +217,7 @@ py -X utf8 tools/distill/export_profiles.py
 
 **发布数据的可重建性（2026-09-13 实测）。** 用金标准 cn 语料跑完第 5、6 步的六条命令，`data/` 下六个文件的 JSON 值、键序与键集合与发布版本**逐字段一致**——数字完全可重建。措辞上有个边界要说清：这是**内容级**结论，不是字节级承诺。生成物与发布版在行尾与结尾换行上可能差一两个字节（Windows 上 Python 文本模式写 CRLF，而 `.gitattributes` 声明 `eol=lf`），所以「diff 为空」不是这条结论的判据，**逐字段比较**才是。为此修了两个确定性缺陷：`scene_stats.py` 的词表并列项按词兜底排序，`style_features.logodds_signature` 的 top-N 截断同样加兜底排序（它从 `set` 迭代取词，只按 logodds 排序时，同为 2.48 的两个词谁进榜会随进程的字符串哈希随机化变化，同一份语料两次跑出的词表不同）。诊断类报告（`scene_discover`、`validate_scenes`、`scene_distill` 的排序）只保证内容一致，并列项的先后不保证。
 
-**锚点口径在两处都不完整。** `scene_char_baseline.json` 每格带 `anchor_density`，由 `style_features.anchor_density(lines)` 算出；但 `profile_from_texts` 不产这个字段，`data/style_profiles.json` 里也就没有。`style_features.composite_score` 靠 `gold.get("anchor_density")` 定满分线，取不到就退回 `1.0`，而该函数在本仓库没有调用点（全仓库只有定义那一行）。实际在用的是 `tools/score/scene_distill.py`，它的注释写明 2026-09-12 把 anchor 移出了复合分，只留固定占位值 `1.8` 作诊断列，基线锚点另从 `scene_char_baseline.json` 取。
+**锚点口径说明。** `scene_char_baseline.json` 每格带 `anchor_density`，由 `style_features.anchor_density(lines)` 算出；`profile_from_texts` 不导出该字段，`data/style_profiles.json` 中也不含该键。现行评分器（`style_features.composite_score` 与 `idiolect/evals/voice_similarity.py`）均将 `anchor_ref` 设为显式必填正数，缺省直接报错，不再静默退回 `1.0`；MyGO 场景基线通过样本数加权派生各角色的唯一 `anchor_ref` 参照线。`idiolect/score/scene_distill.py` 将锚点比值保留作诊断列，不并入逐场景蒸馏复合分。
 
 **验证状态（2026-09-13）。** 本仓库的所有脚本都做过两级冒烟：58 个脚本逐个跑 `--help`（查 import 与语法），其中 15 个需要语料或派生产物的脚本用真实金标准语料**实跑**过一遍，全部退出码 0。
 

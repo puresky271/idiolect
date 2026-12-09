@@ -1,0 +1,245 @@
+{
+  "schema_version": "benchmark-suite/v1",
+  "suite_id": "mygo-voice-similarity",
+  "suite_version": "1.0.0",
+  "description": "五人三场景语型分布、助手腔与跨角色区分度的合成回放。",
+  "capabilities": [
+    "style",
+    "voice-similarity"
+  ],
+  "preregistration": {
+    "unit": "family",
+    "min_families_for_claims": 15
+  },
+  "label_source": {
+    "kind": "synthetic",
+    "independent_of_responses": true
+  },
+  "tasks": [
+    {
+      "task_id": "anon-crisis",
+      "family_id": "anon-crisis",
+      "kind": "voice_similarity",
+      "actor": "爱音",
+      "user": "糟了，演出用的照片全被雨淋湿了！",
+      "scene": "crisis",
+      "capabilities": [
+        "style",
+        "voice-similarity"
+      ],
+      "expect": {
+        "policy": "voice_similarity"
+      }
+    },
+    {
+      "task_id": "anon-comfort",
+      "family_id": "anon-comfort",
+      "kind": "voice_similarity",
+      "actor": "爱音",
+      "user": "好不容易排好的海报被说难看，我有点泄气。",
+      "scene": "comfort",
+      "capabilities": [
+        "style",
+        "voice-similarity"
+      ],
+      "expect": {
+        "policy": "voice_similarity"
+      }
+    },
+    {
+      "task_id": "anon-schedule",
+      "family_id": "anon-schedule",
+      "kind": "voice_similarity",
+      "actor": "爱音",
+      "user": "放学后你打算几点去取印好的照片？",
+      "scene": "schedule",
+      "capabilities": [
+        "style",
+        "voice-similarity"
+      ],
+      "expect": {
+        "policy": "voice_similarity"
+      }
+    },
+    {
+      "task_id": "soyo-crisis",
+      "family_id": "soyo-crisis",
+      "kind": "voice_similarity",
+      "actor": "素世",
+      "user": "糟了，壶把松了，茶快倒在谱上了！",
+      "scene": "crisis",
+      "capabilities": [
+        "style",
+        "voice-similarity"
+      ],
+      "expect": {
+        "policy": "voice_similarity"
+      }
+    },
+    {
+      "task_id": "soyo-comfort",
+      "family_id": "soyo-comfort",
+      "kind": "voice_similarity",
+      "actor": "素世",
+      "user": "今天带的点心碎了一半，有点想哭。",
+      "scene": "comfort",
+      "capabilities": [
+        "style",
+        "voice-similarity"
+      ],
+      "expect": {
+        "policy": "voice_similarity"
+      }
+    },
+    {
+      "task_id": "soyo-schedule",
+      "family_id": "soyo-schedule",
+      "kind": "voice_similarity",
+      "actor": "素世",
+      "user": "明天下午想过去还你茶罐，几点方便？",
+      "scene": "schedule",
+      "capabilities": [
+        "style",
+        "voice-similarity"
+      ],
+      "expect": {
+        "policy": "voice_similarity"
+      }
+    },
+    {
+      "task_id": "tomori-crisis",
+      "family_id": "tomori-crisis",
+      "kind": "voice_similarity",
+      "actor": "灯",
+      "user": "怎么办，风把写了一半的纸都吹散了！",
+      "scene": "crisis",
+      "capabilities": [
+        "style",
+        "voice-similarity"
+      ],
+      "expect": {
+        "policy": "voice_similarity"
+      }
+    },
+    {
+      "task_id": "tomori-comfort",
+      "family_id": "tomori-comfort",
+      "kind": "voice_similarity",
+      "actor": "灯",
+      "user": "留给大家的纸条被雨浸湿了，我好难过。",
+      "scene": "comfort",
+      "capabilities": [
+        "style",
+        "voice-similarity"
+      ],
+      "expect": {
+        "policy": "voice_similarity"
+      }
+    },
+    {
+      "task_id": "tomori-schedule",
+      "family_id": "tomori-schedule",
+      "kind": "voice_similarity",
+      "actor": "灯",
+      "user": "放学后约在哪儿捡落叶呢？",
+      "scene": "schedule",
+      "capabilities": [
+        "style",
+        "voice-similarity"
+      ],
+      "expect": {
+        "policy": "voice_similarity"
+      }
+    },
+    {
+      "task_id": "taki-crisis",
+      "family_id": "taki-crisis",
+      "kind": "voice_similarity",
+      "actor": "立希",
+      "user": "糟了，音箱突然断声，马上要进副歌了！",
+      "scene": "crisis",
+      "capabilities": [
+        "style",
+        "voice-similarity"
+      ],
+      "expect": {
+        "policy": "voice_similarity"
+      }
+    },
+    {
+      "task_id": "taki-comfort",
+      "family_id": "taki-comfort",
+      "kind": "voice_similarity",
+      "actor": "立希",
+      "user": "练了一晚还是慢两拍，有点灰心。",
+      "scene": "comfort",
+      "capabilities": [
+        "style",
+        "voice-similarity"
+      ],
+      "expect": {
+        "policy": "voice_similarity"
+      }
+    },
+    {
+      "task_id": "taki-schedule",
+      "family_id": "taki-schedule",
+      "kind": "voice_similarity",
+      "actor": "立希",
+      "user": "明天什么时候能进排练室试鼓？",
+      "scene": "schedule",
+      "capabilities": [
+        "style",
+        "voice-similarity"
+      ],
+      "expect": {
+        "policy": "voice_similarity"
+      }
+    },
+    {
+      "task_id": "rana-crisis",
+      "family_id": "rana-crisis",
+      "kind": "voice_similarity",
+      "actor": "乐奈",
+      "user": "不好，台上的拨片全滑到缝里了！",
+      "scene": "crisis",
+      "capabilities": [
+        "style",
+        "voice-similarity"
+      ],
+      "expect": {
+        "policy": "voice_similarity"
+      }
+    },
+    {
+      "task_id": "rana-comfort",
+      "family_id": "rana-comfort",
+      "kind": "voice_similarity",
+      "actor": "乐奈",
+      "user": "最后一块饼干碎了，有点难过。",
+      "scene": "comfort",
+      "capabilities": [
+        "style",
+        "voice-similarity"
+      ],
+      "expect": {
+        "policy": "voice_similarity"
+      }
+    },
+    {
+      "task_id": "rana-schedule",
+      "family_id": "rana-schedule",
+      "kind": "voice_similarity",
+      "actor": "乐奈",
+      "user": "明天放学在哪儿碰头去找猫？",
+      "scene": "schedule",
+      "capabilities": [
+        "style",
+        "voice-similarity"
+      ],
+      "expect": {
+        "policy": "voice_similarity"
+      }
+    }
+  ]
+}

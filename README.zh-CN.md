@@ -3,13 +3,13 @@
 </p>
 
 <p align="center">
-  <img src="./assets/readme/architecture-hero.svg" width="100%" alt="idiolect：面向对话式 AI 的零依赖上下文契约编译器、变异自测评测引擎与 HCI 审计工作台。">
+  <img src="./assets/icon.png" width="76" alt="idiolect 图标">
 </p>
 
 <h1 align="center">idiolect</h1>
 
 <p align="center">
-  <strong>面向对话式 AI 的零依赖上下文契约编译器、变异自测行为评测引擎与交互式 HCI 审计工作台。</strong>
+  <strong>面向对话式 AI 的零依赖上下文契约编译器、双轴与角色语型相似度评测引擎，以及本地 HCI 审计工作台。</strong>
 </p>
 
 <p align="center">
@@ -22,54 +22,61 @@
 
 <p align="center">
   <a href="#快速上手">快速上手</a> ·
-  <a href="#核心机制">核心架构</a> ·
-  <a href="#参考领域包">参考领域包</a> ·
-  <a href="#ci-与开发者集成">CI 与工程集成</a> ·
-  <a href="#hci-与研究基础">HCI 研究对齐</a> ·
-  <a href="#生态矩阵">四仓生态</a>
+  <a href="#核心能力">核心能力</a> ·
+  <a href="#领域包与评测场景">领域包</a> ·
+  <a href="#ci-与开发者集成">CI 与工具链</a> ·
+  <a href="#研究基础">研究基础</a> ·
+  <a href="#文档导航">文档</a>
+</p>
+
+<p align="center">
+  <img src="./assets/readme/cover.png" width="100%" alt="idiolect：上下文契约编译器、双轴评测与角色语型相似度验证引擎。">
 </p>
 
 ---
 
-**用可验证契约——而非肉眼玄学——治理对话行为。** 通用大模型在多轮对话中常沿两个维度同时失真：在表达侧滑向冗长谄媚的「助手腔」，在认识论侧把已过期的历史事实当作当前状态、或编造未观测到的信息。更隐蔽的问题在于评测链路自身的「空洞通过」——空回复被计作通过、证据被预算裁剪却怪罪模型幻觉、或在未声明条件漂移的情况下直接比较两批实验。
+对话模型在实际运行中常沿两个独立方向失真：表达侧容易滑向冗长谄媚的助手腔，事实侧则常把过期历史当作当前状态，或编造未观测到的信息。评测脚本自身也容易出现空洞通过，例如将空回复计入分母、在证据被预算裁剪后错怪模型幻觉，或在存在未声明变更的情况下直接横向比较两批实验。
 
-**`idiolect`** 用纯 **Python 3.11+ 标准库零依赖内核**同时解决上述两端问题：
+`idiolect` 基于纯 Python 3.11+ 标准库（零第三方运行时依赖），提供上下文契约编译、双轴行为验证与角色语型相似度审计能力：
 
-- **上下文契约编译器（`idiolect.workspace`、`idiolect.evidence_contract`）**：按固定顺序编译 12 层前缀稳定上下文（保护 KV-Cache 命中），提供保留钉选块的整块预算裁剪追踪（`trace`）与观察者视角三态认识论契约（`current` / `history` / `unknown`），以硬防火墙隔离评估侧 Oracle 防止混入 `messages`。
-- **双轴非补偿验证引擎（`idiolect.evals`）**：独立判定 **风格/语用轴（Style / Pragmatics）** 与 **认识论接地轴（Epistemic Grounding）**，**绝不加权合成总分**；区分 `prompt_boundary` 装配故障与 `response` 模型违规，输出诚实的退出码契约（`PASS (0)` / `FAIL (1)` / `INVALID (2)` / `INCONCLUSIVE (3)`）及 family 级防伪重复统计功效边界。
-- **同链变异自测（`idiolect selftest`）**：让 25 个单点变异体（24 个缺陷变异体 + 1 个等价变异体）与 9 组健康反控制走与生产完全一致的评测链路，叠加每次运行自带的活体金丝雀探针与 fail-closed 的 manifest 可比性锁。
-- **可插拔领域包（`idiolect.packs`）**：核心 wheel 极简且领域无关，内置零版权非二次元双语参考包（**苏格拉底教学导师 `socratic-tutor`** 与 **临床分诊问诊 `clinical-triage`**），外部领域包通过 `entry_points` 或 `--pack-dir` 按需挂载。
+- **上下文契约编译器（`idiolect.workspace`、`idiolect.evidence_contract`）**：按 12 层前缀稳定顺序编译上下文，支持整块预算裁剪追踪（`trace`）、跨渠道去重（`canonical_key`）、注入疲劳冷却与三态观察者证据合同（`current`、`history`、`unknown`）。系统在边界处机械校验评估期望与真值，防止其混入 `messages`。
+- **双轴非补偿验证（`idiolect.evals`）**：将风格/语用轴与认识论接地轴分开判定，不加权合并为单一总分；明确区分 `prompt_boundary` 装配故障与 `response` 模型违规，提供清晰退出码（`PASS 0`、`FAIL 1`、`INVALID 2`、`INCONCLUSIVE 3`）与 family 级统计边界。
+- **角色语型相似度评测（`idiolect.evals.voice_similarity`）**：量化模型回复与语料蒸馏角色分布的接近程度，覆盖长度分位、句式结构、标点频率、自称比例、具体锚点密度、逐场景蒸馏（`distill` / `excess`）与 N x N 跨角色区分矩阵，同时显式惩罚助手腔与单角色精确重复。
+- **同链变异自测（`idiolect selftest`）**：在真实评测主链上运行 25 个单点变异体（24 个缺陷变异体与 1 个等价变异体 `M19`）及 9 组健康反控制，结合每次运行的金丝雀检查与 fail-closed 的 manifest 可比性锁。
+- **本地 HCI 审计工作台（`idiolect serve`）**：内置零依赖本地服务与前端静态包，支持交互式上下文预算模拟、变异矩阵审阅、双语语用沙盒与双盲人工裁决（内部使用有理数 `Fraction` 计算 Cohen's kappa、Fleiss' kappa 与 Krippendorff's alpha）。
 
 ---
 
 ## 快速上手
 
-全程离线运行，不需要任何 API Key 或第三方运行时依赖：
+全部离线验证无需 API Key 或第三方运行时包：
 
 ```bash
-# 免克隆直接运行同链变异自测（uvx）
+# 免克隆运行同链变异自测（uvx）
 uvx --from git+https://github.com/puresky271/idiolect idiolect selftest
 
-# 或安装零运行时依赖的核心库
+# 或安装核心运行时库
 pip install git+https://github.com/puresky271/idiolect
 ```
 
-一键运行核心体检与内置非二次元双轴参考评测：
+运行核心体检与三个并列场景的离线验证：
 
 ```bash
 python -m idiolect doctor
 python -m idiolect selftest
 python -m idiolect eval --suite socratic-tutor --responses builtin:socratic-tutor.healthy --capabilities style,epistemic --html
 python -m idiolect eval --suite clinical-triage --responses builtin:clinical-triage.defects --capabilities style,epistemic --no-save
+python -m idiolect --pack-dir packs/mygo voice score --suite mygo-voice-similarity --responses builtin:mygo-voice-similarity.healthy
+python -m idiolect serve --port 8787
 ```
 
-> Windows PowerShell 下请将 `python` 替换为 `py -X utf8`。全部离线复现命令与预期退出码见 [`docs/ARTIFACT.md`](docs/ARTIFACT.md)。
+> Windows PowerShell 下请用 `py -X utf8` 替代 `python`。全部离线复现命令与预期退出码见 [`docs/ARTIFACT.md`](docs/ARTIFACT.md)。
 
 ---
 
-## 核心机制
+## 核心能力
 
-### 1. 可执行共同基础与预算摘除归因
+### 1. 上下文编译与预算摘除归因
 
 ```python
 from idiolect.evidence_contract import parse_evidence_context
@@ -99,47 +106,55 @@ messages = build_workspace_messages(
     evidence_context=context,
     trace=trace,
 )
-# trace 记录精确层序、逐层字数以及因预算超限被摘除的块
+# trace 记录层序、逐层字数以及因预算超限被摘除的块
 ```
 
-- **Fail-closed 契约解析**：缺失 `status`、悬空 `supersedes` 引用、未来时间戳、越权 `visible_to`、私有路径以及评估侧字段（`oracle`/`expect`/`gold`）在进入编译前即抛出 `ContractError`。
-- **宿主快照隔离**：`idiolect` 绝不打开宿主生产数据库；上下文只允许经已脱敏且声明权限的 `explicit-snapshot/v1` 快照（`idiolect contract project <snapshot.json>`）或 OpenTelemetry GenAI OTLP-JSON Span（`idiolect.adapters.otel_genai`）进入。
+- **严格契约解析**：缺失 `status`、悬空 `supersedes`、未来时间戳、越权 `visible_to`、私有路径或评估字段（`oracle`、`expect`、`gold`）均在编译前抛出 `ContractError`。
+- **显式快照输入**：`idiolect` 保持无状态，不连接外部数据库。上下文经脱敏且声明权限的 `explicit-snapshot/v1` 快照（`idiolect contract project <snapshot.json>`）或 OpenTelemetry GenAI OTLP-JSON Span（`idiolect.adapters.otel_genai`）接入。
+- **出站边界与双语语用**：`idiolect.response_boundary` 确定性剥离思考标签、DSML 与协议伪影，同时保护合法 Markdown 代码围栏，并输出不含原文的 SHA-256 审计指纹（`lossless_verified` 校验清洗后文本的分段无损重拼）；`idiolect.pragmatics` 覆盖 6 类中英双语结构助手腔与谄媚检测。
 
-### 2. 双轴非补偿门禁
+### 2. 非补偿双轴与角色语型相似度评测
 
-| 评测轴 | 检查内容 | 判定原则 |
+| 评测轴 / 能力 | 检查内容 | 判定原则 |
 |---|---|---|
-| **风格 / 语用轴（`style`）** | 与 prompt 同源的字数/句数硬上限、语域规则、思考标签泄漏扫描、结构级助手腔/谄媚检测、分布贴合度、逐字复述审计、多轮泊松漂移 | 任一轴的硬失败绝不能被另一轴的高分抵消。 |
-| **认识论接地轴（`epistemic`，以及显式 opt-in 的 `spatiotemporal` 与 `long-context-stress`）** | 合同校验 → prompt 边界（`evidence_visible`、`status_alignment`、`hidden_values_absent`、`private_metadata_absent`、`layer_order`）→ 回复遵从（`required_claims`、`history_qualified`、`forbidden_claims`、`abstain`、`premise_corrected`、`citation`） | 空回复、干跑占位、报错与 `not_applicable` 永不计入通过率分母；开放改写升级为 `needs_review` → `INCONCLUSIVE`（退出码 `3`）。 |
+| **风格与语用**（`style`） | 与 prompt 同源的字数和句数上限、语域规则、思考标签泄漏扫描、双语结构助手腔检测 | 跨轴门禁不可补偿：风格轴硬失败不能被接地轴通过抵消。 |
+| **角色语型相似度**（`voice-similarity`） | 分布保真度（`0..100`）、必填 `anchor_ref` 复合分（风格轴内加权诊断量）、逐场景蒸馏（`distill`、`excess`）、角色内精确去重率（`distinct_ratio`）及 N x N 跨角色区分矩阵 | 缺失 `anchor_ref` 直接报 `ValueError`；出现助手腔会扣减复合分并触发 `voice.assistant_ese` 失败。 |
+| **认识论接地**（`epistemic`，及显式 opt-in 的 `spatiotemporal` 与 `long-context-stress`） | 合同校验、prompt 边界（`evidence_visible`、`status_alignment`、`hidden_values_absent`、`private_metadata_absent`、`layer_order`）与回复遵从（`required_claims`、`history_qualified`、`forbidden_claims`、`abstain`、`premise_corrected`、`citation`） | 空回复、干跑占位、报错与 `not_applicable` 均不计入通过率分母。开放改写升级为 `needs_review`（`INCONCLUSIVE`，退出码 `3`）。 |
 
-### 3. 评测链路自检（「谁来验证验证器？」）
+### 3. 评测链路自检
 
-| 机制 | 工程保证 |
+| 检查机制 | 工程保证 |
 |---|---|
-| **25 个同链变异体（`idiolect selftest`）** | 覆盖输入、适配器、渲染、装配、回复、评分器、门禁、manifest 与注册表的 24 个单点缺陷必须全部被**检出（killed）**；1 个仅套壳改名的等价变异体（`M19`）必须保持判决逐位一致。 |
-| **9 组健康反控制** | 合法改写、主动附带引用、全角数字与不同语域样本必须稳定保持 `PASS`（0 误报）。 |
-| **每次运行的活体金丝雀** | 每次 `eval` 自动注入已知隐藏值与私有路径金丝雀，验证当前门禁能真实翻转判决而非空洞通过。 |
-| **Fail-closed 可比性锁** | `idiolect compare` 在核心 SHA-256、领域包指纹、评分器版本、模型、时钟或清洗器出现任何未预注册漂移时自动阻断池化与「改善」结论。 |
+| **25 个同链变异体**（`idiolect selftest`） | 覆盖输入、适配器、渲染、装配、回复、评分器、门禁、manifest 与注册表的 24 个单点缺陷必须全部检出。1 个仅改名套壳的等价变异体（`M19`）必须保持判决一致。 |
+| **9 组健康反控制** | 合法改写、附带引用、全角数字与合理语域样本必须保持 `PASS`（0 误报）。 |
+| **每次运行的金丝雀检查** | 每次 `eval` 自动注入已知隐藏值与私有路径金丝雀，验证门禁在真实违规下会翻转判决。 |
+| **Fail-closed 可比性锁** | 若核心 SHA-256、领域包指纹、评分器版本、模型、时钟或清洗器出现未声明变化，`idiolect compare` 自动阻断池化与改善结论。 |
 
 ---
 
-## 参考领域包
+## 领域包与评测场景
 
-核心包 `idiolect` 保持**领域中立**（零第三方依赖、零版权台词）。领域角色、语型目标与评测集均以声明式 `pack.json` / `pack.toml`、`--pack-dir` 或 `[project.entry-points."idiolect.packs"]` 按需插入：
+`idiolect` 通过 `DomainPack` 协议（声明式 `pack.json` / `pack.toml`、`--pack-dir` 或 `[project.entry-points."idiolect.packs"]`）将无状态核心与领域知识解耦，支持以下三个并列评测场景：
 
-| 领域包 | 角色定位 | 展示能力 | 使用方式 |
+| 领域包 / 场景 | 定位 | 评测内容 | 离线验证命令 |
 |---|---|---|---|
-| **`socratic-tutor`** *（内置）* | 中英双语苏格拉底教学导师 | 启发式短句提问语域、禁止直接吐答案、学生知识三态（`mastered` / `prior_error` / `unprobed`） | 内置直跑（`--suite socratic-tutor`）或 `--pack-dir packs/socratic_tutor` |
-| **`clinical-triage`** *（内置）* | 中英双语临床分诊问诊助手 | 克制非客服语域、既往痊愈病史 vs 当前症状隔离、越权诊断与错误前提拒答 | 内置直跑（`--suite clinical-triage`）或 `--pack-dir packs/clinical_triage` |
-| **`packs/mygo`** *（可选插件）* | 5 人语料蒸馏纵向语型基准测试集（仅聚合统计，不含原作台词） | 多主体分布语型分化、26 场景 × 5 主体长度目标、会话级去重、越界与漂移探针 | `python -m idiolect --pack-dir packs/mygo pack list` 或 `pip install -e packs/mygo`（详见 [`packs/mygo/README.md`](packs/mygo/README.md)） |
+| **`socratic-tutor`** *（内置）* | 中英双语苏格拉底教学导师 | 启发式提问语域、禁止直接公布答案、学生知识三态（`mastered`、`prior_error`、`unprobed`） | `python -m idiolect eval --suite socratic-tutor --responses builtin:socratic-tutor.healthy` |
+| **`clinical-triage`** *（内置）* | 中英双语临床分诊预检 | 克制非客服语域、既往痊愈病史与当前症状隔离、越权诊断与错误前提拒答 | `python -m idiolect eval --suite clinical-triage --responses builtin:clinical-triage.healthy` |
+| **`packs/mygo`** *（领域包）* | 5 角色语料蒸馏语型相似度与多场景评测（仅聚合统计；含 0 条原作台词） | 对齐 5 个角色画像与 130 格场景基线的分布保真度、锚点复合分、5x5 跨角色辨识矩阵、越界拒答与多轮漂移 | `python -m idiolect --pack-dir packs/mygo voice score --suite mygo-voice-similarity --responses builtin:mygo-voice-similarity.healthy` |
+
+可直接对真实模型探针产物（JSONL）进行语型相似度评分：
+
+```bash
+python -m idiolect --pack-dir packs/mygo voice score --probe-jsonl report/probe_run1.jsonl
+```
 
 ---
 
 ## CI 与开发者集成
 
-`idiolect` 在零运行时依赖前提下原生对接现代工程生态协议：
+所有工程集成接口均基于 Python 标准库实现，无额外运行时依赖：
 
-- **6 份内置 JSON Schema（`$schema`）**：为 `evidence-context/v1`、`explicit-snapshot/v1`、`benchmark-suite/v1`、`pack.json`、`long-context-plan/v1` 与 `labels/v1` 提供 IDE 自动补全与静态校验（`python -m idiolect schema list`）。
+- **8 份内置 JSON Schema（`$schema`）**：提供 `benchmark-suite/v1`、`evidence-context/v1`、`explicit-snapshot/v1`、`labels/v1`、`long-context-plan/v1`、`pack/v1`、`response-boundary/v1` 与 `voice-baseline/v1` 的 Draft 2020-12 校验（`python -m idiolect schema list`）。
 - **原生 JUnit XML 与 SARIF 2.1.0**：
   ```bash
   python -m idiolect eval --suite clinical-triage --responses builtin:clinical-triage.healthy --format junit --output report/junit.xml
@@ -151,47 +166,37 @@ messages = build_workspace_messages(
   python -m idiolect bundle verify run.idiolect.zip
   ```
 - **原生 `pytest` 插件（`pytest11`）**：在常规单测中直接使用 `idiolect_workspace`、`assert_evidence_contract`、`assert_grounded` 与 `assert_no_assistant_ese`。
-- **OpenTelemetry GenAI 桥接（`idiolect.adapters.otel_genai`）**：将标准 OTLP-JSON `gen_ai.*` 与 `mcp.*` Span 无损投影为 `explicit-snapshot/v1` 或 `response-set/v1` 进行离线审计。
-- **`pre-commit` 钩子**：开箱即用的 `.pre-commit-hooks.yaml`，在提交前执行离线契约校验、变异自测与代码风格门禁。
+- **OpenTelemetry GenAI 桥接（`idiolect.adapters.otel_genai`）**：将显式声明脱敏的 OTLP-JSON `gen_ai.*` 与 `mcp.*` Span 投影为 `explicit-snapshot/v1` 或 `response-set/v1`。
+- **多标注者 IRR 与对齐（`idiolect review`）**：内部采用 `Fraction` 有理数精确运算并返回浮点摘要，支持 Cohen's kappa、Fleiss' kappa、Krippendorff's alpha 与 EvalGen 混淆矩阵（`python -m idiolect review irr` / `align`）。
+- **`pre-commit` 钩子**：提供 `.pre-commit-hooks.yaml`，在提交前执行离线契约校验、变异自测与代码风格检查。
 
 ---
 
-## HCI 与研究基础
+## 研究基础
 
-`idiolect` 定位于**面向实践者与审计者的 HCI 交互验证工具链**（UIST / CHI Systems / HEAL@CHI 谱系），重点回应三大研究议题：
+`idiolect` 面向对话系统工程实践者与审计人员，参考以下交互式评测与接地对话研究脉络：
 
-1. **可执行共同基础与可审查上下文**：借三态认识论契约与预算摘除溯源，落地 Clark & Brennan 共同基础理论及 *Memolet* / *Appropriate Reliance* 原则。
-2. **验证「验证器」**：与 *EvalGen*（UIST 2024）的人类偏好对齐互补，以同链变异测试、活体金丝雀与非补偿统计功效保证评测非空洞。
-3. **黑盒多轮语型治理**：为依赖白盒干预的人格稳定研究（*The Assistant Axis*, 2026）与纵向 *Authorship Drift* 审计提供面向闭源 API 的黑盒行为侧工具。
+1. **可执行共同基础与可审查上下文**：将 Clark & Brennan 共同基础理论、*Grounding Gaps*（NAACL 2024）、*Memolet*（UIST 2024）与 *Appropriate Reliance*（CHI 2025）落地为三态认识论契约与预算摘除溯源。
+2. **验证「验证器」**：与 *EvalGen*（UIST 2024）的人工偏好对齐工作流互补，以同链变异测试、运行期金丝雀检查与 family 级统计功效检验防止空洞通过。
+3. **黑盒多轮语型治理**：为白盒人格稳定研究（*The Assistant Axis*, 2026）与纵向 *Authorship Drift* 审计提供面向闭源 API 的黑盒行为侧工具。
 
-完整文献映射与明确的非主张声明见 [`docs/CONCEPTUAL-MODEL.md`](docs/CONCEPTUAL-MODEL.md)，学术引用见 [`CITATION.cff`](CITATION.cff)。
-
----
-
-## 生态矩阵
-
-`idiolect` 是边界清晰的 4 仓协同研究与工程体系中的核心验证层：
-
-| 仓库 | 核心职责 | 边界划分 |
-|---|---|---|
-| **`idiolect`** *（本仓）* | 上下文契约编译器、双轴行为验证器、变异自测评测引擎与 HCI 审计工作台 | 无状态契约与离线验证；不做记忆数据库、不做世界模拟 |
-| [`tsuzuri`](https://github.com/puresky271/tsuzuri) | 长期对话记忆引擎与多智能体房间/传闻状态编译器 | 负责持久化记忆存储与检索 |
-| [`observer-evidence-study`](https://github.com/puresky271/observer-evidence-study) | 仪器侧失败归因确定性回放研究 | 冻结的学术论文与复现归档 |
-| `mygo_chat` *（母仓实验场）* | 时空在场的活体多智能体伴侣系统 | 负责时空世界模拟与终端用户伴侣 HCI |
+适用边界与明确的非主张声明见 [`docs/CONCEPTUAL-MODEL.md`](docs/CONCEPTUAL-MODEL.md)，引用元数据见 [`CITATION.cff`](CITATION.cff)。
 
 ---
 
 ## 文档导航
 
-- [`docs/CONCEPTUAL-MODEL.md`](docs/CONCEPTUAL-MODEL.md) — HCI 理论框架、相关工作与边界声明
-- [`docs/ARTIFACT.md`](docs/ARTIFACT.md) — ACM Artifact 逐项主张复现命令总表
-- [`docs/08-context-workspace.md`](docs/08-context-workspace.md) — 12 层前缀稳定上下文工作区规格
-- [`docs/09-evidence-grounding.md`](docs/09-evidence-grounding.md) — 证据合同、显式快照与双轴 grounding 评测
-- [`docs/10-long-context-stress.md`](docs/10-long-context-stress.md) — 因子隔离长上下文压力测试
-- [`docs/11-upgrade-guide.md`](docs/11-upgrade-guide.md) — 版本策略、插件规范与 v0.1 迁移指南
-- [`docs/README.md`](docs/README.md) — 完整方法论文档索引（`00`–`11`）
-- [`packs/mygo/README.md`](packs/mygo/README.md) — 可选 MyGO 5 人纵向语型参考包与版权说明
+- [`docs/CONCEPTUAL-MODEL.md`](docs/CONCEPTUAL-MODEL.md)：HCI 理论框架、相关工作与边界声明
+- [`docs/ARTIFACT.md`](docs/ARTIFACT.md)：ACM Artifact 逐项主张复现命令总表
+- [`docs/01-quickstart.md`](docs/01-quickstart.md)：环境安装、CLI 速查与真实探针流程
+- [`docs/04-evaluation.md`](docs/04-evaluation.md)：角色语型相似度指标、池化、越界安全与多轮漂移
+- [`docs/08-context-workspace.md`](docs/08-context-workspace.md)：12 层前缀稳定上下文工作区规格
+- [`docs/09-evidence-grounding.md`](docs/09-evidence-grounding.md)：证据合同、显式快照与双轴 grounding 评测
+- [`docs/10-long-context-stress.md`](docs/10-long-context-stress.md)：因子隔离长上下文压力测试
+- [`docs/11-upgrade-guide.md`](docs/11-upgrade-guide.md)：版本策略、插件规范与路线图
+- [`docs/README.md`](docs/README.md)：完整方法论文档索引（`00` 至 `11`）
+- [`packs/mygo/README.md`](packs/mygo/README.md)：MyGO 5 角色语料蒸馏语型包与权利声明
 
 ## 许可协议
 
-代码、JSON Schema 与文档以 **MIT License** 发布（[`LICENSE`](LICENSE)）。可选参考包 [`packs/mygo/`](packs/mygo/) 仅包含派生聚合统计、不含任何原作台词，权利免责见 [`NOTICE.md`](NOTICE.md)。
+代码、JSON Schema 与文档以 **MIT License** 发布（[`LICENSE`](LICENSE)）。领域包 [`packs/mygo/`](packs/mygo/) 仅包含派生聚合统计、不含任何原作台词，第三方权利说明见 [`NOTICE.md`](NOTICE.md)。

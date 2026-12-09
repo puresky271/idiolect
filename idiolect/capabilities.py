@@ -49,6 +49,13 @@ CAPABILITIES: dict[str, Capability] = {
         not_covered=("分布级贴合（composite / distill 需要探针批次与每格 ≥6 条）",
                      "人工盲评；opaque actor 没有风格目标，风格轴为 not_applicable"),
     ),
+    "voice-similarity": Capability(
+        name="voice-similarity", version="1.0", summary="角色语型分布与跨角色区分度",
+        input_contracts=("benchmark-suite/v1", "voice-baseline/v1"), task_kinds=("voice_similarity", "style_only"),
+        scorers=("voice.fidelity", "voice.composite", "voice.assistant_ese", "voice.repetition",
+                 "voice.separation", "voice.scene_distill"), fixtures=("mygo-voice-similarity",),
+        requires=("stdlib",), covers=("语料分布、场景与角色区分度",), not_covered=("人工主观相似度",),
+    ),
     "epistemic": Capability(
         name="epistemic", version="1.0", summary="Conversational evidence: current, history and unknown",
         input_contracts=("evidence-context/v1",), task_kinds=("current_fact", "history_qualified",
@@ -108,8 +115,8 @@ def resolve_capabilities(enabled: Iterable[str] | str | None) -> tuple[str, ...]
 
 def suite_capabilities(declared, enabled=None) -> tuple[str, ...]:
     """Use suite-declared epistemic tasks by default; temporal extensions require opt-in."""
-    if enabled is None and "epistemic" in declared:
-        enabled = [name for name in declared if name in ("style", "epistemic")]
+    if enabled is None:
+        enabled = ["style", *(name for name in declared if name in ("epistemic", "voice-similarity"))]
     return resolve_capabilities(enabled)
 
 

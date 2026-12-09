@@ -36,6 +36,11 @@
         "voice": {"type": "string", "minLength": 1},
         "aliases": {"type": "array", "items": {"type": "string", "minLength": 1}},
         "concrete_lexicon": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "voice_baseline": {"$ref": "voice-baseline.v1.schema.json#/$defs/profile"},
+        "scene_baselines": {"$ref": "voice-baseline.v1.schema.json#/$defs/scenes"},
+        "anchor_ref": {"type": "number", "exclusiveMinimum": 0},
+        "signature_tics": {"type": "array", "items": {"type": "string"}},
+        "self_references": {"type": "array", "items": {"type": "string"}},
         "style_target": {"$ref": "#/$defs/styleTarget"},
         "scenes": {
           "type": "array",

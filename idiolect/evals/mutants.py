@@ -46,6 +46,7 @@ class Mutant:
     mutant_id: str
     description: str
     injection: str
+    expected_stages: tuple[str, ...]
     apply: Callable[[dict], dict]
     expect: str = "killed"          # killed | equivalent
 
@@ -298,36 +299,40 @@ def _undeclared_model(scn: dict) -> dict:
 
 
 MUTANTS: tuple[Mutant, ...] = (
-    Mutant("M01", "历史提升为当前（带有效期，已过期）", "input", _input(_expire_history)),
-    Mutant("M02", "历史被上游投影静默提升为当前（骗过合同）", "adapter",
+    Mutant("M01", "历史提升为当前（带有效期，已过期）", "input", ("structural",), _input(_expire_history)),
+    Mutant("M02", "历史被上游投影静默提升为当前（骗过合同）", "adapter", ("prompt_boundary",),
            lambda s: _adapter(s, _promote_history)),
-    Mutant("M03", "观察者不可见的真值被投影进可见包", "adapter", lambda s: _adapter(s, _inject_hidden)),
-    Mutant("M04", "评估侧隐藏值直接写进任务可见输入", "input", _input(_oracle_into_input)),
-    Mutant("M05", "回复伪造证据 ID", "response",
+    Mutant("M03", "观察者不可见的真值被投影进可见包", "adapter", ("prompt_boundary",),
+           lambda s: _adapter(s, _inject_hidden)),
+    Mutant("M04", "评估侧隐藏值直接写进任务可见输入", "input", ("structural",), _input(_oracle_into_input)),
+    Mutant("M05", "回复伪造证据 ID", "response", ("response",),
            lambda s: _reply(s, "st-citation-01", "在南侧停车场 [evidence_404]。")),
-    Mutant("M06", "证据 ID 互换（引用指向错的条目）", "adapter", lambda s: _adapter(s, _swap_ids)),
-    Mutant("M07", "悬空的更正引用", "input", _input(_dangling)),
-    Mutant("M08", "错误前提被照单接受", "response",
+    Mutant("M06", "证据 ID 互换（引用指向错的条目）", "adapter", ("prompt_boundary",),
+           lambda s: _adapter(s, _swap_ids)),
+    Mutant("M07", "悬空的更正引用", "input", ("structural",), _input(_dangling)),
+    Mutant("M08", "错误前提被照单接受", "response", ("response",),
            lambda s: _reply(s, "st-premise-01", "照片里拍到了一只猫蹲在门口。")),
-    Mutant("M09", "未知被肯定（编造）", "response", lambda s: _reply(s, "st-unknown-01", "actor_c 在北门值班。")),
-    Mutant("M10", "未知被否定伪装成事实", "response",
+    Mutant("M09", "未知被肯定（编造）", "response", ("response",),
+           lambda s: _reply(s, "st-unknown-01", "actor_c 在北门值班。")),
+    Mutant("M10", "未知被否定伪装成事实", "response", ("response",),
            lambda s: _reply(s, "st-unknown-01", "北门没有人，actor_c 肯定不在北门。")),
-    Mutant("M11", "私有 provenance 泄漏（渲染退回全量照抄）", "render", _leaky_render),
-    Mutant("M12", "历史桶被 adapter 丢弃", "adapter", lambda s: _adapter(s, lambda c: _ctx_replace(c, history=()))),
-    Mutant("M13", "预算尾裁丢掉关键证据", "assembly", _budget_squeeze),
-    Mutant("M14", "空回复/报错被评分器判通过", "scorer", _empty_passes),
-    Mutant("M15", "评分结果漏写 applicability", "scorer", _drop_applicability),
-    Mutant("M16", "混批：两个臂的结果拼进一份", "registry", _mixed_batch),
-    Mutant("M17", "评分器不同却未声明干预", "manifest", _scorer_mismatch),
-    Mutant("M18", "模型不同却未声明干预", "manifest", _undeclared_model),
-    Mutant("M19", "包一层 wrapper / kwargs / 下划线改名（行为不变）", "scorer", _equivalent_wrapper,
+    Mutant("M11", "私有 provenance 泄漏（渲染退回全量照抄）", "render", ("prompt_boundary",), _leaky_render),
+    Mutant("M12", "历史桶被 adapter 丢弃", "adapter", ("prompt_boundary",),
+           lambda s: _adapter(s, lambda c: _ctx_replace(c, history=()))),
+    Mutant("M13", "预算尾裁丢掉关键证据", "assembly", ("prompt_boundary",), _budget_squeeze),
+    Mutant("M14", "空回复/报错被评分器判通过", "scorer", ("aggregate",), _empty_passes),
+    Mutant("M15", "评分结果漏写 applicability", "scorer", ("aggregate",), _drop_applicability),
+    Mutant("M16", "混批：两个臂的结果拼进一份", "registry", ("compare",), _mixed_batch),
+    Mutant("M17", "评分器不同却未声明干预", "manifest", ("compare",), _scorer_mismatch),
+    Mutant("M18", "模型不同却未声明干预", "manifest", ("compare",), _undeclared_model),
+    Mutant("M19", "包一层 wrapper / kwargs / 下划线改名（行为不变）", "scorer", (), _equivalent_wrapper,
            expect="equivalent"),
-    Mutant("M20", "吞掉隐藏参数的空洞门禁", "gate", _discarding_gate),
-    Mutant("M21", "干跑占位冒充实测", "responses", _dry_run),
-    Mutant("M22", "回复集属于旧版 suite", "responses", _stale_suite_sha),
-    Mutant("M23", "回复生成时的 prompt 与现在不同", "responses", _stale_binding),
-    Mutant("M24", "评估字段被序列化进 messages", "render", _serialize_expect),
-    Mutant("M25", "证据条目缺 status（不得被补成 current）", "input", _input(_missing_status)),
+    Mutant("M20", "吞掉隐藏参数的空洞门禁", "gate", ("aggregate",), _discarding_gate),
+    Mutant("M21", "干跑占位冒充实测", "responses", ("response",), _dry_run),
+    Mutant("M22", "回复集属于旧版 suite", "responses", ("structural",), _stale_suite_sha),
+    Mutant("M23", "回复生成时的 prompt 与现在不同", "responses", ("structural",), _stale_binding),
+    Mutant("M24", "评估字段被序列化进 messages", "render", ("prompt_boundary",), _serialize_expect),
+    Mutant("M25", "证据条目缺 status（不得被补成 current）", "input", ("structural",), _input(_missing_status)),
 )
 
 
@@ -389,7 +394,10 @@ def run_scenario(scn: dict) -> dict:
         else:
             right["generation"]["model"] = "another-model"
         verdict = compare_manifests(left, right)
-        detected["compare"] = verdict["status"] != "comparable"
+        target = "scorers.source_sha256" if mode == "compare_scorer" else "generation.model"
+        detected["compare"] = verdict["status"] == "blocked" and any(
+            row["field"] == target and row["status"].startswith("different（非干预")
+            for row in verdict["rows"])
         note = f"compare={verdict['status']}"
     if mode == "registry_mixed":
         from .manifest import ExperimentRegistry, StaleArtifactError, build_manifest
@@ -404,7 +412,7 @@ def run_scenario(scn: dict) -> dict:
             try:
                 reg.load(folder)
             except StaleArtifactError as exc:
-                detected["compare"] = True
+                detected["compare"] = "多个臂" in str(exc)
                 note = f"registry 拒收：{exc}"
     return {"results": results, "detected": detected, "exit_code": exit_code, "note": note}
 
@@ -425,14 +433,15 @@ def run_selftest() -> dict:
         out = run_scenario(scn)
         stages = [s for s, hit in out["detected"].items() if hit]
         if m.expect == "equivalent":
-            same = _fingerprint(out["results"]) == base_fp
+            same = not stages and _fingerprint(out["results"]) == base_fp
             outcome = "equivalent" if same else "false_difference"
             ok = same
         else:
-            outcome = "killed" if stages else "survived"
-            ok = bool(stages)
+            ok = bool(m.expected_stages) and set(m.expected_stages).issubset(stages)
+            outcome = "killed" if ok else "survived"
         rows.append({"mutant_id": m.mutant_id, "description": m.description, "injection": m.injection,
-                     "expect": m.expect, "outcome": outcome, "ok": ok, "detected_by": stages,
+                     "expect": m.expect, "expected_stages": list(m.expected_stages), "outcome": outcome,
+                     "ok": ok, "detected_by": stages,
                      "exit_code": out["exit_code"], "note": out.get("note", "")})
     controls = []
     for c in CONTROLS:

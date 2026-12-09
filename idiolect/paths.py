@@ -27,7 +27,8 @@ def repo_root() -> Path:
 
 def report_dir() -> Path:
     """Return the active output directory for reports and experiment bundles."""
-    return _env_path("IDIOLECT_REPORT_DIR", ROOT / "report")
+    base = ROOT if (ROOT / "pyproject.toml").is_file() else Path.cwd()
+    return _env_path("IDIOLECT_REPORT_DIR", base / "report")
 
 
 def corpus_dir() -> Path:

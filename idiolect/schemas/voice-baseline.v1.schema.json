@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "voice-baseline.v1.schema.json",
+  "title": "voice-baseline/v1",
+  "type": "object",
+  "$ref": "#/$defs/entry",
+  "required": ["profile"],
+  "anyOf": [{"required": ["anchor_ref"]}, {"required": ["scene_baselines"]}],
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "properties": {
+        "schema_version": {"const": "voice-baseline/v1"},
+        "profile": {"$ref": "#/$defs/profile"},
+        "anchor_ref": {"type": "number", "exclusiveMinimum": 0},
+        "scene_baselines": {"$ref": "#/$defs/scenes"},
+        "signature_tics": {"$ref": "#/$defs/words"},
+        "self_references": {"$ref": "#/$defs/words"},
+        "anchor_lexicon": {"$ref": "#/$defs/words"},
+        "concrete_lexicon": {"$ref": "#/$defs/words"}
+      }
+    },
+    "words": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "profile": {
+      "type": "object", "required": ["n"],
+      "properties": {
+        "n": {"type": "integer", "minimum": 1},
+        "length": {"$ref": "#/$defs/distribution"},
+        "max_sent_len": {"$ref": "#/$defs/distribution"},
+        "n_sent": {"$ref": "#/$defs/distribution"},
+        "n_clause": {"$ref": "#/$defs/distribution"},
+        "first_person_per_turn": {"$ref": "#/$defs/distribution"},
+        "filler_per_turn": {"$ref": "#/$defs/distribution"},
+        "punct_rate": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}}
+      }
+    },
+    "distribution": {
+      "type": "object", "required": ["mean", "sd"],
+      "properties": {"mean": {"type": "number"}, "sd": {"type": "number", "minimum": 0}}
+    },
+    "scenes": {
+      "type": "object", "additionalProperties": {
+        "type": "object", "required": ["n", "length", "n_sent", "anchor_density"],
+        "properties": {
+          "n": {"type": "integer", "minimum": 1},
+          "length": {"type": "object", "required": ["p50", "p90"], "properties": {
+            "p50": {"type": "number", "minimum": 0}, "p90": {"type": "number", "minimum": 0}}},
+          "n_sent": {"type": "object", "required": ["mean"], "properties": {"mean": {"type": "number", "minimum": 0}}},
+          "anchor_density": {"type": "number", "minimum": 0}
+        }
+      }
+    }
+  }
+}

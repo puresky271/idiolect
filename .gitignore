@@ -25,3 +25,11 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# 前端构建缓存（idiolect/studio_dist/ 随仓库打包供 pip/uvx 零依赖使用）
+node_modules/
+.next/
+.turbo/
+*.tsbuildinfo
+web/apps/site/out/
+web/apps/studio/dist/

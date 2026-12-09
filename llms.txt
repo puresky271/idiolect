@@ -1,30 +1,39 @@
 # idiolect
 
-> Zero-dependency context contract compiler, mutation-tested behavioral evaluation harness, and interactive HCI audit workbench for conversational AI (Python 3.11+, stdlib only).
+> Zero-dependency context contract compiler, dual-axis and voice-similarity evaluation harness, and local HCI audit workbench for conversational AI (Python 3.11+, stdlib only).
 
 ## Install & Run
 
 - Zero-install CLI: `uvx --from git+https://github.com/puresky271/idiolect idiolect selftest`
 - Library install: `pip install git+https://github.com/puresky271/idiolect` (0 runtime dependencies)
-- Optional packs: `--pack-dir packs/socratic_tutor`, `--pack-dir packs/clinical_triage`, `--pack-dir packs/mygo` (or `pip install -e packs/mygo`)
+- Domain packs: built-in `socratic-tutor` and `clinical-triage`; mount `packs/mygo` via `--pack-dir packs/mygo` or `pip install -e packs/mygo`
 
 ## Core Python APIs
 
-- `idiolect.workspace`: `ContextWorkspace`, `build_workspace_messages(actor, user_msg, blocks=..., evidence_context=..., trace=...)`, `select_facts(...)`
-- `idiolect.evidence_contract`: `parse_evidence_context(raw)`, `validate_evidence_context(raw)`, `render_evidence_block(ctx)` (`evidence-context/v1`: `current` / `history` / `unknown`)
+- `idiolect.workspace`: `ContextWorkspace`, `build_workspace_messages(actor, user_msg, blocks=..., evidence_context=..., trace=...)`, `select_facts(...)`, `compute_dynamic_window_budget(...)`
+- `idiolect.evidence_contract`: `parse_evidence_context(raw)`, `validate_evidence_context(raw)`, `render_evidence_block(ctx)` (`evidence-context/v1`: `current`, `history`, `unknown`)
+- `idiolect.pragmatics`: `detect(text, actor, config=...)`, 6 bilingual (EN/ZH) structural assistant-ese & sycophancy rules
+- `idiolect.response_boundary`: `enforce_response_boundary(raw, ...)` (`response-boundary/v1` deterministic sanitizer & SHA-256 audit metadata)
+- `idiolect.locales`: `get_locale("en" | "zh")` bilingual `LocalePack`
 - `idiolect.adapters`: `ExplicitSnapshotAdapter` (`explicit-snapshot/v1`), `otel_spans_to_snapshot`, `otel_spans_to_response_set` (OpenTelemetry GenAI `gen_ai.*` / `mcp.*`)
 - `idiolect.packs`: `DomainPack`, `DeclarativePack`, `PackNotLoadedError`, `load_pack_dir`, `discover_entry_point_packs`, `active_packs_context`
 - `idiolect.evals`: `evaluate_suite`, `load_suite`, `load_responses`, `build_manifest`, `compare_manifests`, `run_selftest`, `to_junit_xml`, `to_sarif`, `pack_bundle`, `verify_bundle`
+- `idiolect.evals.voice_similarity`: `extract_voice_features`, `build_voice_profile`, `score_voice_profile`, `score_scene_distill`, `voice_separation_matrix`, `evaluate_voice_similarity`
+- `idiolect.evals.stats` & `idiolect.evals.review`: internal `Fraction` rational arithmetic returning float summaries for `cohens_kappa`, `fleiss_kappa`, `krippendorffs_alpha`, `validator_alignment`, `review_irr`, `review_alignment`
+- `idiolect.studio_server`: zero-dep local HTTP/JSON server (`idiolect serve`)
 - `idiolect.pytest_plugin`: `idiolect_workspace` fixture, `assert_evidence_contract`, `assert_grounded`, `assert_no_assistant_ese`
-- `idiolect.schemas`: `list_schemas()`, `load_schema(name)` (6 Draft 2020-12 JSON Schemas)
+- `idiolect.schemas`: `list_schemas()`, `load_schema(name)` (8 Draft 2020-12 JSON Schemas)
 
 ## Core CLI Commands
 
-- `idiolect doctor [--fast] [--with-mygo]` — Offline health, contract, selftest, style/meta gate, and zero-write check
-- `idiolect selftest [--format text|json|junit|sarif]` — 25 in-chain mutants + equivalent mutant + healthy controls
+- `idiolect doctor [--fast] [--with-mygo]`: Offline health, contract, selftest, style/meta gate, and zero-write check
+- `idiolect selftest [--format text|json|junit|sarif]`: 25 in-chain mutants (24 defect mutants + 1 equivalent mutant `M19`) and 9 healthy counter-controls
 - `idiolect eval --suite <name> --responses <path|builtin:...> [--capabilities ...] [--format text|json|junit|sarif] [--html]`
-- `idiolect compare <exp_a> <exp_b>` — Fail-closed comparability lock and paired family statistics
-- `idiolect contract validate <file>` / `idiolect contract project <snapshot>`
+- `idiolect voice score --suite <name> --responses <path|builtin:...> [--json]` / `idiolect voice score --probe-jsonl <path>` / `idiolect voice profile --input <path>`
+- `idiolect compare <exp_a> <exp_b>`: Fail-closed comparability lock and paired family statistics
+- `idiolect review irr <labels...>` / `idiolect review align <labels> <results>`: Multi-rater IRR and EvalGen validator alignment
+- `idiolect serve [--host 127.0.0.1] [--port 8787]`: Local HCI audit workbench
+- `idiolect contract validate <file>` / `idiolect contract project <snapshot>` / `idiolect contract boundary <reply>`
 - `idiolect bundle pack <exp_dir> --out <file.idiolect.zip>` / `idiolect bundle verify <file>`
 - `idiolect schema list` / `idiolect schema show <name>`
 - `idiolect pack list` / `idiolect --pack-dir <dir> prompt <actor> <msg>`
@@ -33,10 +42,12 @@
 ## Documentation Map
 
 - `README.md` (English) / `README.zh-CN.md` (Simplified Chinese)
-- `docs/CONCEPTUAL-MODEL.md` — HCI theory & related-work alignment (Common Ground, EvalGen, Assistant Axis, Appropriate Reliance)
-- `docs/ARTIFACT.md` — ACM Artifact claim-to-command verification table
-- `docs/08-context-workspace.md` — 12-layer prefix-stable ContextWorkspace specification
-- `docs/09-evidence-grounding.md` — `evidence-context/v1`, `explicit-snapshot/v1`, and dual-axis grounding evals
-- `docs/10-long-context-stress.md` — Factor-isolated long-context stress harness
-- `docs/11-upgrade-guide.md` — Versioning, plugin specs, and migration guide
-- `packs/mygo/README.md` — Optional 5-persona longitudinal stylometric benchmark pack
+- `docs/CONCEPTUAL-MODEL.md`: HCI theory, related work, and explicit non-claims
+- `docs/ARTIFACT.md`: ACM Artifact claim-to-command verification table
+- `docs/01-quickstart.md`: Setup, CLI walkthrough, and probe workflow
+- `docs/04-evaluation.md`: Voice similarity metrics, pooling, OOB safety, and drift audits
+- `docs/08-context-workspace.md`: 12-layer prefix-stable ContextWorkspace specification
+- `docs/09-evidence-grounding.md`: `evidence-context/v1`, `explicit-snapshot/v1`, and dual-axis grounding evals
+- `docs/10-long-context-stress.md`: Factor-isolated long-context stress harness
+- `docs/11-upgrade-guide.md`: Versioning, plugin specification, and roadmap
+- `packs/mygo/README.md`: MyGO 5-character corpus-distilled voice pack and IP notice

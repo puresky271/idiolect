@@ -9,6 +9,7 @@ import os
 import re
 import math
 import tempfile
+import threading
 import webbrowser
 from dataclasses import replace
 from functools import partial
@@ -70,6 +71,8 @@ def _simulate(body):
     if not isinstance(actor, str) or not isinstance(query, str):
         raise ValueError("actor 和 user_msg 需要字符串")
     locale = get_locale(body.get("locale", "zh")).code
+    if len(body.get("blocks", [])) > 200 or len(body.get("fact_records", [])) > 200:
+        raise ValueError("blocks 和 fact_records 各最多 200 条")
     blocks = _blocks(body.get("blocks", []))
     ctx, issues = None, []
     if (raw := body.get("evidence_context")) is not None:
@@ -119,6 +122,22 @@ def _evaluate(body):
     return evaluate_suite(suite, responses, capabilities=body.get("capabilities"))
 
 
+def _voice_score(body):
+    if len(body.get("texts", [])) > 500 or sum(map(len, body.get("by_scene", {}).values())) > 500:
+        raise ValueError("语型评分最多接收 500 条文本")
+    from .evals.voice_similarity import baseline_for_actor, score_actor
+
+    actor = body["actor"]
+    if not isinstance(actor, str) or not actor.strip():
+        raise ValueError("需要角色名")
+    name, _, entry = baseline_for_actor(actor)
+    if "baseline" in body:
+        entry["profile"] = body["baseline"]
+    if "anchor_ref" in body:
+        entry["anchor_ref"] = body["anchor_ref"]
+    return {"actor": name, **score_actor(name, body["texts"], body.get("by_scene", {}), entry)}
+
+
 def _analyze(body):
     text = body["text"]
     if not isinstance(text, str):
@@ -158,6 +177,8 @@ def _adjudicate(body, root):
     document = body["labels"]
     if isinstance(document, list):
         document = {"schema_version": "labels/v1", "labels": document}
+    if len(document.get("labels", [])) > 500:
+        raise ValueError("最多接收 500 条标签")
     labels = label_verdicts(document)
     if not labels:
         raise ValueError("缺少可保存的人工评审标签")
@@ -186,7 +207,11 @@ _GET = {"/api/health": lambda: {"ok": True, "version": __version__, "packs": [p.
                                 "suites": list_builtins()["suites"], "schemas": list(list_schemas())},
         "/api/suites": _suites}
 _POST = {"/api/workspace/simulate": _simulate, "/api/eval/run": _evaluate, "/api/selftest": lambda _: run_selftest(),
-         "/api/pragmatics/analyze": _analyze, "/api/review/irr": review_irr}
+         "/api/voice/score": _voice_score, "/api/pragmatics/analyze": _analyze, "/api/review/irr": review_irr}
+
+
+_EXPENSIVE = {"/api/selftest", "/api/eval/run", "/api/workspace/simulate", "/api/voice/score"}
+_REQUEST_SLOTS = threading.BoundedSemaphore(4)
 
 
 def handle_api_request(method, path, body=None, *, report_root=None) -> tuple[int, dict]:
@@ -205,6 +230,13 @@ def handle_api_request(method, path, body=None, *, report_root=None) -> tuple[in
                 raise ValueError("请求体必须为 JSON 对象")
             if adjudicate:
                 return 200, _adjudicate(body, report_dir() if report_root is None else report_root)
+            if route in _EXPENSIVE:
+                if not _REQUEST_SLOTS.acquire(blocking=False):
+                    return 429, {"error": "工作台并发请求已达上限，请稍后重试"}
+                try:
+                    return 200, _POST[route](body)
+                finally:
+                    _REQUEST_SLOTS.release()
             return 200, _POST[route](body)
         return 405, {"error": "该 API 不支持此方法"}
     except ContractError as exc:
@@ -227,6 +259,10 @@ def _finite_float(token):
 
 
 class _StudioHandler(BaseHTTPRequestHandler):
+    def setup(self):
+        self.request.settimeout(30.0)
+        super().setup()
+
     def __init__(self, *args, cors, report_root, static_root, **kwargs):
         self.cors = cors
         self.report_root = report_root
