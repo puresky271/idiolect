@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a> · <a href="./docs/CONCEPTUAL-MODEL.md">Conceptual Model</a> · <a href="./docs/ARTIFACT.md">Artifact Appendix</a> · <a href="./llms.txt">llms.txt</a>
+  <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a> · <a href="https://puresky271.github.io/idiolect/">Website &amp; Studio</a> · <a href="./docs/CONCEPTUAL-MODEL.md">Conceptual Model</a> · <a href="./docs/ARTIFACT.md">Artifact Appendix</a> · <a href="./llms.txt">llms.txt</a>
 </p>
 
 <p align="center">
@@ -14,6 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/puresky271/idiolect/actions/workflows/ci.yml"><img src="https://github.com/puresky271/idiolect/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://puresky271.github.io/idiolect/"><img src="https://img.shields.io/badge/Website-GitHub%20Pages-0A0B0E.svg" alt="Website"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/runtime%20deps-0-10B981.svg" alt="runtime dependencies: 0">
@@ -21,11 +22,12 @@
 </p>
 
 <p align="center">
+  <a href="https://puresky271.github.io/idiolect/">Live Demo</a> ·
+  <a href="#architecture">Architecture</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#core-capabilities">Capabilities</a> ·
   <a href="#domain-packs--scenarios">Domain Packs</a> ·
   <a href="#ci--developer-integration">CI &amp; Tooling</a> ·
-  <a href="#research-grounding">Research</a> ·
   <a href="#documentation">Docs</a>
 </p>
 
@@ -44,6 +46,21 @@ Conversational LLMs often fail along two independent dimensions: their tone drif
 - **Character Voice Similarity (`idiolect.evals.voice_similarity`)**: Quantifies how closely model outputs match corpus-distilled character distributions (length quantiles, sentence structure, punctuation rates, self-reference, concrete anchor density, scene-stratified distillation, and N x N cross-character separation matrices) while penalizing assistant-ese and exact per-actor repetition.
 - **In-Chain Mutation Self-Testing (`idiolect selftest`)**: Verifies the harness itself with 25 single-point mutants (24 defect mutants and 1 equivalent mutant `M19`) plus 9 healthy counter-controls on the production pipeline, paired with per-run active canaries and fail-closed manifest comparability checks.
 - **Local HCI Audit Studio (`idiolect serve`)**: Ships a zero-dependency local web server and bundled frontend for interactive context horizon inspection, mutation matrix exploration, pragmatics testing, and blind human adjudication with internal rational (`Fraction`) Cohen's kappa, Fleiss' kappa, and Krippendorff's alpha.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  IN["01. evidence-context/v1<br/>current | history | unknown"] --> WS["02. ContextWorkspace<br/>12 prefix-stable layers + trace"]
+  WS --> OUT["03. response-boundary/v1<br/>sanitizer + 6 EN/ZH rules + SHA-256"]
+  OUT --> GATE["04. Dual-Axis Gate & Voice<br/>Style x Epistemic | Voice Fidelity | IRR"]
+  SELF["idiolect selftest<br/>25 in-chain mutants (24/24 killed) + M19 + C01..C09"] -.-> IN
+  SELF -.-> WS
+  SELF -.-> OUT
+  SELF -.-> GATE
+```
 
 ---
 

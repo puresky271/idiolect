@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="./README.md">English</a> · <strong>简体中文</strong> · <a href="./docs/CONCEPTUAL-MODEL.md">概念模型</a> · <a href="./docs/ARTIFACT.md">可复现附录</a> · <a href="./llms.txt">llms.txt</a>
+  <a href="./README.md">English</a> · <strong>简体中文</strong> · <a href="https://puresky271.github.io/idiolect/">官网与工作台</a> · <a href="./docs/CONCEPTUAL-MODEL.md">概念模型</a> · <a href="./docs/ARTIFACT.md">可复现附录</a> · <a href="./llms.txt">llms.txt</a>
 </p>
 
 <p align="center">
@@ -14,6 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/puresky271/idiolect/actions/workflows/ci.yml"><img src="https://github.com/puresky271/idiolect/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://puresky271.github.io/idiolect/"><img src="https://img.shields.io/badge/Website-GitHub%20Pages-0A0B0E.svg" alt="Website"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/runtime%20deps-0-10B981.svg" alt="runtime dependencies: 0">
@@ -21,11 +22,12 @@
 </p>
 
 <p align="center">
+  <a href="https://puresky271.github.io/idiolect/">在线官网</a> ·
+  <a href="#技术架构">技术架构</a> ·
   <a href="#快速上手">快速上手</a> ·
   <a href="#核心能力">核心能力</a> ·
   <a href="#领域包与评测场景">领域包</a> ·
   <a href="#ci-与开发者集成">CI 与工具链</a> ·
-  <a href="#研究基础">研究基础</a> ·
   <a href="#文档导航">文档</a>
 </p>
 
@@ -44,6 +46,21 @@
 - **角色语型相似度评测（`idiolect.evals.voice_similarity`）**：量化模型回复与语料蒸馏角色分布的接近程度，覆盖长度分位、句式结构、标点频率、自称比例、具体锚点密度、逐场景蒸馏（`distill` / `excess`）与 N x N 跨角色区分矩阵，同时显式惩罚助手腔与单角色精确重复。
 - **同链变异自测（`idiolect selftest`）**：在真实评测主链上运行 25 个单点变异体（24 个缺陷变异体与 1 个等价变异体 `M19`）及 9 组健康反控制，结合每次运行的金丝雀检查与 fail-closed 的 manifest 可比性锁。
 - **本地 HCI 审计工作台（`idiolect serve`）**：内置零依赖本地服务与前端静态包，支持交互式上下文预算模拟、变异矩阵审阅、双语语用沙盒与双盲人工裁决（内部使用有理数 `Fraction` 计算 Cohen's kappa、Fleiss' kappa 与 Krippendorff's alpha）。
+
+---
+
+## 技术架构
+
+```mermaid
+flowchart LR
+  IN["01. evidence-context/v1<br/>current | history | unknown"] --> WS["02. ContextWorkspace<br/>12 层前缀稳定编译 + 预算溯源"]
+  WS --> OUT["03. response-boundary/v1<br/>出站清洗 + 6 类中英反谄媚 + SHA-256"]
+  OUT --> GATE["04. 双轴门禁与语型评测<br/>Style x Epistemic | 角色语型 | IRR"]
+  SELF["idiolect selftest<br/>25 同链变异体 (24/24 检出) + M19 + C01..C09"] -.-> IN
+  SELF -.-> WS
+  SELF -.-> OUT
+  SELF -.-> GATE
+```
 
 ---
 
