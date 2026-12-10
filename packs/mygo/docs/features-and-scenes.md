@@ -60,7 +60,7 @@
 
 ## 4. 写进 prompt 的措辞红线
 
-1. **禁止可整句照抄的例句**：早期正例台词导致 22%–27% 的回复逐字照抄（最长公共子串 22 字）。现行规则由 `NoReusableExampleSentencesTests` 与 `packs/mygo/tools/gates/_gen_scene_check.py` 锁定——示例行内引号碎片长度上限为 `MAX_LEN = 4`（仅允许口癖级起手），角色档案原话改写为「从你自己的档案里取」。改写后逐字复述率降至 1%（最长公共子串 3 字）。
+1. **禁止可整句照抄的例句**：早期正例台词导致 22%–27% 的回复逐字照抄（最长公共子串 22 字）。现行规则由 `NoReusableExampleSentencesTests` 与 `packs/mygo/tools/gates/_gen_scene_check.py` 锁定：示例行内引号碎片长度上限为 `MAX_LEN = 4`（仅允许口癖级起手），角色档案原话改写为「从你自己的档案里取」。改写后逐字复述率降至 1%（最长公共子串 3 字）。
 2. **字数预算作用域必须显式**：写成「**两句合计** N 字（不要每句都写满）」，防止模型理解为每句各自写满。
 3. **角色可见文本严禁元叙述**：「语料」「实测」「中位」「p90」「基线」「lift」「频次」「统计」等词不得出现在 `canon`、`voice`、`style_target` 与 `turn_logic` 四个面。由 `py -X utf8 -m idiolect gate meta` 统一扫描。
 

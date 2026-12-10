@@ -87,7 +87,7 @@ ctx = parse_evidence_context(raw)              # 存在 error 级问题直接抛
 `idiolect` 的演进遵循「**先在具体高难度对话语域里踩实工程问题，再抽离为领域中立的验证基础设施**」的路径：
 
 - **v0.1 起源**：最早围绕五角色语料蒸馏、场景路由与反模板化建立起四层装配与评测纪律。
-- **v0.2.x 正式架构**：无状态上下文契约编译、双轴非补偿门禁、29 变异自测与延迟披露审计工作台彻底解耦为通用核心（默认仅加载 `socratic-tutor` 与 `clinical-triage`）。
+- **v0.2.x 正式架构**：无状态上下文契约编译、双轴非补偿门禁、29 变异自测与延迟披露审计工作台解耦为通用核心（默认仅加载 `socratic-tutor` 与 `clinical-triage`）。
 - **`packs/mygo/` 的双重角色**：
   1. **多角色语型相似度参考包**：以零原作台词的聚合统计形态，为 `voice-similarity` 与 N x N 跨角色区分评测提供可复现的五角色基准；
   2. **给 AI RP 同好保留的早期起源彩蛋**：完整保留了早期的五角色四层配置、独立 Claude / Codex 对话 Skill 与语料蒸馏手册（详见 [`packs/mygo/README.zh-CN.md`](../packs/mygo/README.zh-CN.md)）。

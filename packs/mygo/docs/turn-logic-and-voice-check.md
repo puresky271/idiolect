@@ -41,7 +41,7 @@
    py -X utf8 -m idiolect --pack-dir packs/mygo dump prompt --all --matrix --phase current
    py -X utf8 -m idiolect doctor --with-mygo
    ```
-7. **克制模块数量**：长度目标能解决、占位夹具无法验证或仅为「更保险」而加的规则，不要单独开模块——所有规则共享有限的 prompt 注意力预算。
+7. **克制模块数量**：长度目标能解决、占位夹具无法验证或仅为「更保险」而加的规则，不要单独开模块，因为所有规则共享有限的 prompt 注意力预算。
 
 ---
 

@@ -142,7 +142,7 @@ py -X utf8 -m idiolect eval --suite socratic-tutor --responses report/<生成的
 
 核心包不绑定特定作品角色；未加载对应领域包时直接请求其角色会显式抛出 `PackNotLoadedError`。
 
-仓库在 [`packs/mygo/`](../packs/mygo/README.zh-CN.md) 中保留了 `idiolect` 早期 v0.1 起源的五角色语料蒸馏包（`idiolect-pack-mygo`）——它既是**多角色语型相似度（`voice-similarity`）的参考基准包**（仅含聚合统计，0 条原作台词），也是**给 AI RP 同好保留的早期起源彩蛋**（含独立 Claude / Codex 对话 Skill 与语料蒸馏手册）：
+仓库在 [`packs/mygo/`](../packs/mygo/README.zh-CN.md) 中保留了 `idiolect` 早期 v0.1 起源的五角色语料蒸馏包（`idiolect-pack-mygo`）。它既是**多角色语型相似度（`voice-similarity`）的参考基准包**（仅含聚合统计，0 条原作台词），也是**给 AI RP 同好保留的早期起源彩蛋**（含独立 Claude / Codex 对话 Skill 与语料蒸馏手册）：
 
 ```bash
 # 方式一：源码仓库下通过 --pack-dir 显式挂载
