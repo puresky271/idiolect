@@ -60,10 +60,22 @@ const FIGURES: FigureItem[] = [
       "串联可插拔 DomainPack、三态 fail-closed 证据契约 evidence-context/v1、12 层前缀稳定 ContextWorkspace 编译器、运行期 Token 注入监控、出站净化 response-boundary/v1、三层非补偿评测与延迟披露首判锁定 HCI 审计台，以及 29 变异体同链自测底座。",
   },
   {
+    id: "fig_studio",
+    file: "fig_hci_studio.png",
+    labelEn: "Figure 2 · Interactive HCI Studio",
+    labelZh: "图 2 · 交互式 HCI 审计工作台实拍",
+    titleEn: "Interactive HCI Workbench & Delayed-Disclosure Audit Studio (idiolect serve)",
+    titleZh: "零依赖本地 HCI 审计工作台与延迟披露盲评交互流程实拍（idiolect serve）",
+    captionEn:
+      "Live screenshots of idiolect serve: (a) Context Workspace Inspector at 1,150-char budget showing whole-block eviction of layers 10 (on_demand_evidence) and 12 (recent_dialogue_guard), the struck-through tri-state evidence-context/v1 horizon, and isolated boundary.evidence_visible: FAIL; (b) Pre-reveal blind ballot (Auto · blind) with collapsed anti-anchoring oracle whose early reveal logs blind=false; (c) Post-reveal locked ballot immediately after casting Pass (1), showing First vote locked, revealed Tier 1 oracle JSON, and disabled vote controls.",
+    captionZh:
+      "零依赖本地工作台 idiolect serve 实拍三联图：(a) 1,150 字符预算下的 12 层上下文编译与淘汰追踪面板，直观呈现 L10/L12 整块淘汰、三态 evidence-context/v1 证据不可见横幅与 prompt_boundary: FAIL 隔离；(b) 延迟披露揭盲前盲评界面（Auto · blind），默认折叠自动裁判以防止锚定偏误；(c) 投票后锁定态（First vote locked），自动禁用投票键并揭盲展示 Tier 1 规则 JSON 及 SHA-256 labels/v1 落盘记录。",
+  },
+  {
     id: "fig1",
     file: "fig1_dual_axis_and_thinking.png",
-    labelEn: "Figure 2 · Track A1 & A2",
-    labelZh: "图 2 · 17 配置双轴主线与思考开关",
+    labelEn: "Figure 3 · Track A1 & A2",
+    labelZh: "图 3 · 17 配置双轴主线与思考开关",
     titleEn: "Held-Out Dual-Axis Gains Across 17 Configs (9 Vendors) & 6-Arm Ablation",
     titleZh: "9 家独立厂商 17 配置 112 族双轴增益与六臂消融",
     captionEn:
@@ -74,8 +86,8 @@ const FIGURES: FigureItem[] = [
   {
     id: "fig3",
     file: "fig5_v3_baselines_and_compile.png",
-    labelEn: "Figure 3 · Strong Baselines & Stress",
-    labelZh: "图 3 · 强基线对照、编译压力与平衡 FalseQA-100",
+    labelEn: "Figure 4 · Strong Baselines & Stress",
+    labelZh: "图 4 · 强基线对照、编译压力与平衡 FalseQA-100",
     titleEn: "Stateful ContextCompile-Stress, Zero-IP vs. RP Card, & Balanced FalseQA-100 (6 Flagships)",
     titleZh: "6 大旗舰：高争用编译压力、强角色卡对比与 50/50 平衡 FalseQA-100",
     captionEn:
@@ -86,8 +98,8 @@ const FIGURES: FigureItem[] = [
   {
     id: "fig2",
     file: "fig2_voice_ip_and_ablation.png",
-    labelEn: "Figure 4 · Track B & B2",
-    labelZh: "图 4 · 九大厂商同 60 话题语型三梯队与消融",
+    labelEn: "Figure 5 · Track B & B2",
+    labelZh: "图 5 · 九大厂商同 60 话题语型三梯队与消融",
     titleEn: "9-Vendor Common-60 Zero-IP Separation Attainability & 5-Arm Ablation",
     titleZh: "九大独立厂商同 60 话题语型分离可达性（含 5! 置换检验）与五臂消融",
     captionEn:
@@ -98,8 +110,8 @@ const FIGURES: FigureItem[] = [
   {
     id: "fig4",
     file: "fig4_validator_triage_v3.png",
-    labelEn: "Figure 5 · Dual-Boundary Triage",
-    labelZh: "图 5 · 全账本闭合双边界验证器与混合分流",
+    labelEn: "Figure 6 · Dual-Boundary Triage",
+    labelZh: "图 6 · 全账本闭合双边界验证器与混合分流",
     titleEn: "Reconciled Dual-Boundary Validator Audit (249 Defects) & Natural-Prevalence Triage",
     titleZh: "全账本闭合双边界验证器评估（249 条缺陷）与自然患病率选择性分流",
     captionEn:
@@ -110,8 +122,8 @@ const FIGURES: FigureItem[] = [
   {
     id: "fig6",
     file: "fig6_tier3_human_pilot.png",
-    labelEn: "Figure 6 · Tier 3 Human Study (N=4)",
-    labelZh: "图 6 · Tier 3 完整 2×2 外部人工形成性研究（N=4）",
+    labelEn: "Figure 7 · Tier 3 Human Study (N=4)",
+    labelZh: "图 7 · Tier 3 完整 2×2 外部人工形成性研究（N=4）",
     titleEn: "Complete 2×2 External Human Formative Study (N=4: 2 Students, 1 Teacher, 1 Layperson; 176 Locked Votes)",
     titleZh: "完整 2×2 平衡外部人工形成性研究（N=4：2 学生 + 1 教师 + 1 社会人士，176 次锁定裁决）",
     captionEn:
@@ -159,7 +171,7 @@ export default function PaperPage() {
               <span>{isZh ? "返回首页" : "Back to overview"}</span>
             </Link>
             <span className="paper-meta-pill id-mono">
-              arXiv cs.HC Preprint · 9 Vendors · N=4 Human Study · 14 pp · 30 refs
+              arXiv cs.HC Preprint · 9 Vendors · N=4 Human Study · 15 pp · 7 figs · 30 refs
             </span>
           </div>
 
@@ -190,7 +202,7 @@ export default function PaperPage() {
                 className="site-pill-primary"
               >
                 <Download size={14} aria-hidden="true" />
-                <span>{isZh ? "下载 PDF (583 KB)" : "Download PDF (583 KB)"}</span>
+                <span>{isZh ? "下载 PDF (1.3 MB)" : "Download PDF (1.3 MB)"}</span>
               </a>
               <a
                 href={PDF_URL}
@@ -225,7 +237,7 @@ export default function PaperPage() {
               ariaLabel="Paper preview mode"
               options={[
                 { value: "pdf", label: isZh ? "PDF 在线预览" : "Inline PDF Preview" },
-                { value: "figures", label: isZh ? "6 组架构与实证矢量图" : "6 Publication Figures" },
+                { value: "figures", label: isZh ? "7 组交互界面与实证图" : "7 Figures (incl. HCI Studio UI)" },
                 { value: "summary", label: isZh ? "摘要、发现与引用" : "Abstract & BibTeX" },
               ]}
             />
@@ -242,7 +254,7 @@ export default function PaperPage() {
                   <FileText size={14} aria-hidden="true" />
                   <span className="id-mono">idiolect_v0_2_technical_report.pdf</span>
                   <span className="paper-viewer-sep">·</span>
-                  <span>{isZh ? "14 页 arXiv cs.HC 双栏预印本（0 警告）" : "14-page arXiv cs.HC two-column preprint (0 warnings)"}</span>
+                  <span>{isZh ? "15 页 arXiv cs.HC 双栏预印本（0 警告）" : "15-page arXiv cs.HC two-column preprint (0 warnings)"}</span>
                 </div>
                 <div className="paper-viewer-bar-right">
                   <a href={PDF_URL} target="_blank" rel="noreferrer" className="paper-link-inline">
@@ -261,8 +273,8 @@ export default function PaperPage() {
               <div className="paper-viewer-fallback">
                 <span>
                   {isZh
-                    ? "若移动端浏览器未内嵌 PDF 渲染器，可点击“新标签打开原版 PDF”或切换到“6 组架构与实证矢量图 / 摘要”即时阅读。"
-                    : "On mobile browsers without an inline PDF plugin, use Open Raw PDF above or switch to 6 Publication Figures / Abstract."}
+                    ? "若移动端浏览器未内嵌 PDF 渲染器，可点击“新标签打开原版 PDF”或切换到“7 组交互界面与实证图 / 摘要”即时阅读。"
+                    : "On mobile browsers without an inline PDF plugin, use Open Raw PDF above or switch to 7 Figures / Abstract."}
                 </span>
               </div>
             </section>
