@@ -2,6 +2,17 @@
 
 版本策略见 [`docs/11-upgrade-guide.md`](docs/11-upgrade-guide.md) 第 3 节。
 
+## v0.2.1（2026-12-10）
+
+面向 9 家独立模型厂商（22,040 次纯净实测 + 2,016 条跨家族盲审）的端到端实证确认、双语验证器 Pilot 校准、延迟披露真盲评 Studio 与 29 变异体自测升级。
+
+### 新增与升级
+
+- **29 同链变异自测与 12 组反控制（`idiolect/evals/mutants.py`）**：新增 `M26`–`M29` 缺陷变异体与 `C10`–`C12` 反控制，覆盖延迟披露盲评队列与语音边界回归；全部 28/28 缺陷变异体按预期阶段检出，0/12 反控制误报。
+- **双语验证器 Pilot 校准（`idiolect/evals/grounding.py`、`idiolect/locales/{en,zh}.py`）**：严格基于 16 个 Pilot 家族校准中英双语匹配器；在 256 项未见样本上将误报压低 67.3%（52 -> 17）、总升级量降 61.5%（117 -> 45，非必要升级降 63.2%）、自动覆盖率升至 82.4%，`E1V1` 漏报保持 0/2。
+- **延迟披露首判锁定 Studio（`idiolect/studio_server.py`、`web/`）**：`/api/adjudication/queue` 严格剥离自动 `verdict` / `reason` / `expect` 与模型臂标签，支持首判锁定与 `revealed_before_vote` 审计日志，并冻结 60 题分层队列供人工盲评研究。
+- **技术报告与 9 厂商实证官网（`paper/`、`web/apps/site/`）**：发布 15 页双栏 LaTeX 技术报告（`paper/main.pdf`，0 警告）与 `/paper` 在线预览页，整合 9 家独立厂商 22,040 次纯净调用、14,880 次语型调用（零 IP 正边距构念验证）、10/10 FalseQA 与 9/9 旗舰 Sycophancy 外部锚点、运行期代理注入隔离案例（`gpt-6.2-astra`）及直观柱状排行榜。
+
 ## v0.2.0（2026-12-09）
 
 模块化插件架构、双语 I/O 契约、角色语型相似度评测能力与本地交互式 HCI 审计工作台发布。核心发行包保持 `dependencies = []`（纯 Python 3.11+ 标准库，零第三方运行时依赖）。

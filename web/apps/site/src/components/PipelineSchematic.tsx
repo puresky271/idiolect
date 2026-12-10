@@ -13,8 +13,8 @@ export function PipelineSchematic({ lang }: { lang: Lang }) {
         role="img"
         aria-label={
           isZh
-            ? "idiolect 双端契约编译与 25 变异体自测架构图"
-            : "idiolect dual-boundary compiler and 25-mutant self-test architecture schematic"
+            ? "idiolect 双端契约编译与 29 变异体自测架构图"
+            : "idiolect dual-boundary compiler and 29-mutant self-test architecture schematic"
         }
         style={{ width: "100%", height: "auto", display: "block" }}
       >
@@ -321,8 +321,8 @@ export function PipelineSchematic({ lang }: { lang: Lang }) {
           fontFamily="var(--font-mono)"
         >
           {isZh
-            ? "idiolect selftest · 25 同链变异体 (24/24 检出) · M19 等价体 · C01..C09 反控制"
-            : "idiolect selftest · 25 in-chain mutants (24/24 killed) · M19 equiv · C01..C09"}
+            ? "idiolect selftest · 29 同链变异体 (28/28 检出) · M19 等价体 · C01..C12 反控制"
+            : "idiolect selftest · 29 in-chain mutants (28/28 killed) · M19 equiv · C01..C12"}
         </text>
       </svg>
     </div>

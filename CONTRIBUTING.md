@@ -101,7 +101,7 @@ py -X utf8 .github/scripts/check_studio_wheel.py
 - **不分发版权原作文本**：`packs/mygo/data/` 只包含聚合统计（字数分布、频次、分位数等），严禁包含任何原作台词、剧本或音频。
 - **不提交密钥与真实用户对话**：密钥通过 `idiolect/secrets.py` 按环境变量 → 仓库根 `.env` → `.streamlit/secrets.toml` 顺序读取（均已 `.gitignore`）。内置评测任务与回放必须使用合成、脱敏数据与 opaque ID。
 - **宿主数据只经显式快照**：不添加自动读取外部数据库、聊天记录或本地密钥的代码；快照须显式声明已脱敏与权限。
-- 角色与作品权利归各自权利方所有（详见 [`NOTICE.md`](NOTICE.md)）；本仓库代码、Schema 与文档以 MIT 许可发布（详见 [`LICENSE`](LICENSE)）。
+- 角色与作品权利归各自权利方所有（详见 [`NOTICE.md`](NOTICE.md)）；本仓库代码、Schema 与文档以 Apache-2.0 许可发布（详见 [`LICENSE`](LICENSE)）。
 
 ## 文档纪律
 

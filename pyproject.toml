@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Zero-dependency context contract compiler, mutation-tested evaluation harness, and interactive HCI audit workbench for conversational AI"
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
+license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE.md"]
 keywords = ["context-engineering", "llm-evaluation", "mutation-testing", "epistemic-grounding",
             "hci", "stylometry", "behavioral-testing", "ai-auditing"]

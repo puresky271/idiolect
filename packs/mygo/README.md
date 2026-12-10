@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/puresky271/idiolect/actions/workflows/ci.yml"><img src="https://github.com/puresky271/idiolect/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/runtime%20deps-0-brightgreen" alt="runtime dependencies: 0">
 </p>
@@ -39,7 +39,7 @@ The running example is the five members of **BanG Dream! It's MyGO!!!!!**. Note 
 
 > [!IMPORTANT]
 > **Let us get rights and licensing straight first.**
-> **Code** (`idiolect/`, `tools/`, `docs/`, `tests/`) is MIT — use it freely ([`LICENSE`](LICENSE)).
+> **Code** (`idiolect/`, `tools/`, `docs/`, `tests/`) is Apache-2.0 — use it freely ([`LICENSE`](LICENSE)).
 > **The characters and the work are not ours**: MyGO!!!!! characters, settings, story and music belong to **Bushiroad / Craft Egg and the relevant rights holders**. This is an **unofficial fan-made technical project**, not affiliated with, authorised by, or endorsed by them.
 > **The repository contains no original script text** (no game script, dialogue or lyrics) and no audio; `data/` holds aggregate statistics only, and the sample illustration is fan usage, not official artwork.
 > Details in [`NOTICE.md`](NOTICE.md) and the [Copyright, licence and disclaimer](#-copyright-licence-and-disclaimer) section below.
@@ -360,7 +360,7 @@ Want to contribute? Pre-submit checks, the prompt-evidence rules, the style gate
 
 ## ⚖️ Copyright, licence and disclaimer
 
-`idiolect/`, `tools/`, `docs/`, `tests/` and the rest are released under **MIT** — see [`LICENSE`](LICENSE) (`Copyright (c) 2026 puresky`). Commercial use, modification and redistribution are fine; keep the copyright notice.
+`idiolect/`, `tools/`, `docs/`, `tests/` and the rest are released under **Apache-2.0** — see [`LICENSE`](LICENSE) (`Copyright 2026 puresky271`). Commercial use, modification and redistribution are fine; keep the copyright and license notices.
 
 The character names, settings, story and music of *BanG Dream! It's MyGO!!!!!* belong to **Bushiroad / Craft Egg and the relevant rights holders**. This repository is an **unofficial fan-made technical project**: not affiliated with the rights holders; the character profiles were compiled by the author from public material and are not official settings; the sample illustration is not official artwork and will be removed on request.
 

@@ -102,5 +102,5 @@ py -X utf8 -m pytest tests/ --basetemp=report/_pytest_tmp -q                    
 - **角色可见文本里不许有元叙述**：`idiolect/gates/voice_meta_gate.py` 扫描 `canon` / `voice` / `style_target` / `turn_logic` 四个面。
 - **宿主数据只经显式快照**：adapter 不自动打开外部数据库、聊天历史或密钥；快照必须声明已脱敏与权限。
 - **密钥不入库**：探针按 进程环境变量 → 仓库根 `.env` → `.streamlit/secrets.toml` 的顺序读取 `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL`（见 `idiolect/secrets.py`）。
-- 角色与作品权利属于各自权利方，见 `NOTICE.md`；代码、Schema 与文档以 MIT 发布。
+- 角色与作品权利属于各自权利方，见 `NOTICE.md`；代码、Schema 与文档以 Apache-2.0 发布。
 - 指标（蒸馏分、fidelity、composite）是**相对量**，只用于通过 manifest 可比性锁校验的同条件比较。

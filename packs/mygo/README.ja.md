@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/puresky271/idiolect/actions/workflows/ci.yml"><img src="https://github.com/puresky271/idiolect/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/runtime%20deps-0-brightgreen" alt="runtime dependencies: 0">
 </p>
@@ -39,7 +39,7 @@
 
 > [!IMPORTANT]
 > **まず権利とライセンスから。**
-> **コード**（`idiolect/`、`tools/`、`docs/`、`tests/`）は MIT です。自由に使ってください（[`LICENSE`](LICENSE)）。
+> **コード**（`idiolect/`、`tools/`、`docs/`、`tests/`）は Apache-2.0 です。自由に使ってください（[`LICENSE`](LICENSE)）。
 > **キャラクターと作品は本リポジトリのものではありません**：MyGO!!!!! のキャラクター・設定・物語・楽曲の権利は **Bushiroad / Craft Egg および関係権利者**に帰属します。これは**非公式の二次創作技術プロジェクト**で、権利者とは無関係であり、許諾も推奨も受けていません。
 > **原作テキスト（脚本・台詞・歌詞）と音声は含みません**。`data/` にあるのは統計された集計値だけです。挿絵も二次創作としての利用で、公式素材ではありません。
 > 詳細は [`NOTICE.md`](NOTICE.md) と末尾の[著作権・ライセンス・免責](#-著作権ライセンス免責)へ。
@@ -362,7 +362,7 @@ py -X utf8 tools/distill/export_profiles.py --check  # 公開済みプロファ�
 
 ## ⚖️ 著作権・ライセンス・免責
 
-`idiolect/`、`tools/`、`docs/`、`tests/` などは **MIT** で公開します（[`LICENSE`](LICENSE)、`Copyright (c) 2026 puresky`）。商用利用・改変・再配布はいずれも可で、著作権表示を残してください。
+`idiolect/`、`tools/`、`docs/`、`tests/` などは **Apache-2.0** で公開します（[`LICENSE`](LICENSE)、`Copyright 2026 puresky271`）。商用利用・改変・再配布はいずれも可で、著作権表示とライセンス表示を残してください。
 
 『BanG Dream! It's MyGO!!!!!』のキャラクター名・設定・物語・楽曲の権利は **Bushiroad / Craft Egg および関係権利者**に帰属します。本リポジトリは**非公式の二次創作技術プロジェクト**です：権利者とは一切関係がなく、キャラクターの長いプロファイルは作者が公開情報から整理したもので公式設定ではなく、挿絵も公式素材ではありません。権利者から要請があれば直ちに削除します。
 

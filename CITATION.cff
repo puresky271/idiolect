@@ -3,6 +3,6 @@ message: "Please cite this software when using idiolect in research."
 title: idiolect
 authors:
   - name: puresky271
-license: MIT
+license: Apache-2.0
 repository-code: "https://github.com/puresky271/idiolect"
 version: "0.2.0"

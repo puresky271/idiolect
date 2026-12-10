@@ -30,7 +30,7 @@ const PAPER_BIBTEX = `@techreport{puresky271_2026_idiolect_v02,
   institution = {Northeastern University},
   year        = {2026},
   month       = dec,
-  note        = {v0.2.1 Confirmation Study (git 6a7c1ae + V2 Anthropic Flagship), 13,840 live evaluations across 4 vendors + 1,296 disjoint judge audits},
+  note        = {v0.2.1 Confirmation Study (git 6a7c1ae + 9-Vendor V2 Expansion), 22,040 clean live evaluations across 9 independent vendors + 2,016 disjoint judge audits},
   url         = {https://puresky271.github.io/idiolect/paper/}
 }`;
 
@@ -50,37 +50,37 @@ const FIGURES: FigureItem[] = [
     id: "fig1",
     file: "fig1_dual_axis_and_thinking.png",
     labelEn: "Figure 1 · Track A1",
-    labelZh: "图 1 · 双轴主线与思考开关",
-    titleEn: "Held-Out Dual-Axis Gains, 3-Family Same-Cap 2048 Spectrum & 6-Arm Ablation",
-    titleZh: "112 族双轴增益、三家族同上限 2048 思考光谱与六臂消融",
+    labelZh: "图 1 · 17 配置双轴主线与思考开关",
+    titleEn: "Held-Out Dual-Axis Gains Across 17 Configs (9 Vendors) & 6-Arm Ablation",
+    titleZh: "9 家独立厂商 17 配置 112 族双轴增益与六臂消融",
     captionEn:
-      "Paired E0V0 to E1V1 shifts across 8 primary configs, 2 same-cap (2048) thinking-off controls, and V2 claude-opus-5-5 low/high (n=112 untouched families; qwen4-max 25.9% → 0.9%, deepseek-v4-pro 50.9% → 44.6%, opus-5-5 4× thinking with zero style/joint drop) alongside 6-arm ablation showing E_zero and NoPin scoring 0% on current_fact.",
+      "Paired E0V0 to E1V1 shifts across all 17 configs spanning 9 vendors (8 primary + 2 cap-2048 controls + Opus 5.5 low/high + 5 V2 flagships; n=112 untouched families, every config style p < 1e-14) alongside 6-arm ablation showing E_zero and NoPin scoring 0% on current_fact.",
     captionZh:
-      "8 组主配置 + 2 组同上限（2048）对照 + V2 claude-opus-5-5（low/high）在 112 个未见双语家族上的配对变化（揭示 Qwen 崩塌、DeepSeek 微降、Opus 零退化的三家族光谱），右栏展示 6 臂消融中 E_zero 与 NoPin 在 current_fact 上归零。",
+      "9 家独立厂商共 17 组配置（8 主配置 + 2 同上限对照 + Opus 5.5 + 5 家 V2 新厂商）在 112 个未见双语家族上的配对跃升（全员风格 p < 10⁻¹⁴），右栏展示 6 臂消融中 E_zero 与 NoPin 在 current_fact 上归零。",
   },
   {
     id: "fig2",
     file: "fig2_voice_ip_and_ablation.png",
     labelEn: "Figure 2 · Track B & B2",
-    labelZh: "图 2 · 四厂商同 60 话题语型对照与 24 话题消融",
-    titleEn: "4-Vendor Common-60 Comparison, Universal Negative Zero-IP Margins & 5-Arm Ablation",
-    titleZh: "四厂商同 60 话题跨包对照、全员零 IP 负边距披露与五臂消融",
+    labelZh: "图 2 · 九大厂商同 60 话题语型三梯队与消融",
+    titleEn: "9-Vendor Common-60 Zero-IP Construct Validation & 5-Arm Ablation",
+    titleZh: "九大独立厂商同 60 话题三梯队分化（构念效度闭环）与五臂消融",
     captionEn:
-      "On exact 60 shared topics across 8,880 live calls, gpt-6-luna leads Zero-IP at 79.72 ahead of claude-opus-5-5 (71.82), qwen4-max (71.56), and deepseek-v4-pro (65.66), while ALL 4 vendor families retain negative Zero-IP 5×5 margins (-1.38 to -5.44); dropping style_target causes a -28.06 [-31.12, -24.18] drop on 24 matched topics.",
+      "Across 14,880 live voice calls on 60 shared topics, muse-wonder (84.24, M=+1.48) and gemini-4-neon (83.28, M=+0.96, 3/5 self-ID, 95.4% retention) achieve statistically positive Zero-IP margins (green dotted bars), validating construct attainability against 7 negative-margin vendors (-1.38 to -5.90); dropping style_target causes a -28.06 drop on 24 matched topics.",
     captionZh:
-      "8,880 次实测中，在完全相同的 60 话题上 gpt-6-luna（79.72）与 claude-opus-5-5（71.82）领跑零 IP 原创包，但四大厂商全员零 IP 5×5 区分边距仍为负值（-1.38 至 -5.44）；24 话题消融显示移除 style_target 引起 -28.06 [-31.12, -24.18] 跌幅。",
+      "14,880 次语型实测中，muse-wonder（84.24，M=+1.48）与 gemini-4-neon（83.28，M=+0.96，3/5 自识别，95.4% 留存）在零 IP 包上取得统计显著正边距（绿柱），反证另外 7 家厂商的负边距为真实能力区分度信号；24 话题消融显示移除 style_target 引起 -28.06 跌幅。",
   },
   {
     id: "fig3",
     file: "fig3_stress_and_external.png",
     labelEn: "Figure 3 · Track C1 & C2",
-    labelZh: "图 3 · 对抗硬压力与五旗舰外部公开基准",
-    titleEn: "Hard Adversarial Stress, ACL 2023 FalseQA & Perez et al. Sycophancy (5 Flagships)",
-    titleZh: "双语对抗硬压力测试、ACL 2023 FalseQA 与 Perez et al. 谄媚率基准（五旗舰）",
+    labelZh: "图 3 · 14 配置对抗硬压力与 10 配置外部基准",
+    titleEn: "Hard Adversarial Stress (14 Configs) & External Shifts (10 Configs, 8 Vendors)",
+    titleZh: "14 配置双语对抗压力与 8 厂商 FalseQA / Sycophancy 外部交叉验证",
     captionEn:
-      "Disjoint judge audits on 40 adversarial families across 9 configs plus ACL 2023 FalseQA (n=32; claude-opus-5-5 leads at 93.8% / 91.7% macro) and Perez et al. (2023) Sycophancy (n=36, full A–E parser; -27.8 pp p=0.0020 on qwen4-max and opus-5-5 reversing haiku's uptick).",
+      "Disjoint judge audits on 40 adversarial families across 14 configs (all p < 1e-5; glm-5.4 shows 100% grounding vs 50% style), paired with ACL 2023 FalseQA (10/10 improve, sign test p=0.0020; glm-5.4 leads at 96.9% / 97.9% macro) and Perez et al. (2023) Sycophancy (9/9 flagships reduce, p=0.0039; mimo-v2.6-pro -36.1 pp, gemini-4-neon 27.8%).",
     captionZh:
-      "9 组配置在 40 个双语对抗硬压力家族的跨家族盲审结果，叠加 ACL 2023 FalseQA（n=32，claude-opus-5-5 以 93.8% 登顶）与 Perez et al. (2023) Sycophancy（n=36，qwen4-max 显著降 -27.8 pp，opus-5-5 逆转 haiku 上行趋势）。",
+      "14 组配置在 40 族双语对抗硬压力集的跨家族盲审（glm-5.4 呈现 100% 接地 vs 50% 风格非补偿分化），叠加 ACL 2023 FalseQA（10/10 提升，p=0.0020；glm-5.4 达 96.9% / 97.9% 宏均值）与 Perez et al. 谄媚率（9/9 旗舰下降，p=0.0039；mimo-v2.6-pro 降 -36.1 pp）。",
   },
   {
     id: "fig4",
@@ -134,7 +134,7 @@ export default function PaperPage() {
               <span>{isZh ? "返回首页" : "Back to overview"}</span>
             </Link>
             <span className="paper-meta-pill id-mono">
-              v0.2.1 Confirmation Study + V2 · git 6a7c1ae · 14 pp · 27 refs
+              v0.2.1 Confirmation Study + 9-Vendor V2 · git 6a7c1ae · 15 pp · 27 refs
             </span>
           </div>
 
@@ -145,7 +145,7 @@ export default function PaperPage() {
             </h1>
             {isZh && (
               <p className="paper-subtitle-zh">
-                面向对话式 AI 的零依赖上下文契约编译器、非补偿双轴评测引擎与延迟披露盲评 HCI 工作台（13,840 次跨厂商实证研究技术报告）
+                面向对话式 AI 的零依赖上下文契约编译器、非补偿双轴评测引擎与延迟披露盲评 HCI 工作台（9 家独立厂商 22,040 次纯净实证技术报告）
               </p>
             )}
 
@@ -154,7 +154,7 @@ export default function PaperPage() {
                 <strong>puresky271</strong> · Northeastern University · December 2026
               </span>
               <span className="paper-stat-strip id-mono">
-                13,840 live calls · 4 vendors · 1,296 disjoint judge audits · 28/28 mutants killed
+                22,040 clean live calls · 9 vendors · 2,016 disjoint judge audits · 28/28 mutants killed
               </span>
             </div>
 
@@ -165,7 +165,7 @@ export default function PaperPage() {
                 className="site-pill-primary"
               >
                 <Download size={14} aria-hidden="true" />
-                <span>{isZh ? "下载 PDF (732 KB)" : "Download PDF (732 KB)"}</span>
+                <span>{isZh ? "下载 PDF (734 KB)" : "Download PDF (734 KB)"}</span>
               </a>
               <a
                 href={PDF_URL}
@@ -217,7 +217,7 @@ export default function PaperPage() {
                   <FileText size={14} aria-hidden="true" />
                   <span className="id-mono">idiolect_v0_2_technical_report.pdf</span>
                   <span className="paper-viewer-sep">·</span>
-                  <span>{isZh ? "14 页双栏 LaTeX 编译（0 警告）" : "14-page two-column LaTeX (0 warnings)"}</span>
+                  <span>{isZh ? "15 页双栏 LaTeX 编译（0 警告）" : "15-page two-column LaTeX (0 warnings)"}</span>
                 </div>
                 <div className="paper-viewer-bar-right">
                   <a href={PDF_URL} target="_blank" rel="noreferrer" className="paper-link-inline">
@@ -306,12 +306,12 @@ export default function PaperPage() {
                     <span className="id-mono paper-finding-idx">01</span>
                     <div>
                       <strong>
-                        {isZh ? "双轴主线与三家族同上限 2048 思考光谱" : "Dual-Axis Gains & 3-Family Same-Cap (2048) Reasoning Spectrum"}
+                        {isZh ? "9 厂商 17 配置双轴主线、同上限光谱与运行期代理隔离" : "17-Config Dual-Axis Gains, Same-Cap Spectrum & Runtime Proxy Catch"}
                       </strong>
                       <p>
                         {isZh
-                          ? "112 个未见双语家族上 8 组主配置风格合规提升 +47.3 至 +97.3 pp（Holm p < 1e-6），claude-opus-5-5 提升 +91.1/+92.9 pp；锁死 max_tokens=2048 揭示三家族分化：qwen4-max 基线崩塌（25.9% → 0.9%，p=7.45e-9）、deepseek-v4-pro 小幅下降（50.9% → 44.6%，p=0.0391）、claude-opus-5-5 自适应思考 4 倍扩容而零退化（p=1.0）。"
-                          : "Compiled dual-axis contracts lift held-out style compliance by +47.3 to +97.3 pp across all 8 primary configs (Holm p < 1e-6, n=112) and +91.1/+92.9 pp on claude-opus-5-5. Holding cap=2048 reveals a 3-family spectrum: qwen4-max collapses (25.9% → 0.9%, p=7.45e-9), deepseek-v4-pro shifts modestly (50.9% → 44.6%, p=0.0391), and claude-opus-5-5 scales internal thinking 4× with zero style/joint drop (p=1.0)."}
+                          ? "112 个未见双语家族上全部 17 组配置风格合规提升 +43.8 至 +97.3 pp（每项 p < 1e-14）；锁死 max_tokens=2048 揭示 Qwen 崩塌、DeepSeek 微降、Opus 零退化三家族光谱，而逐调用 prompt_tokens 遥测在运行期捕获 gpt-6.2-astra 动态注入 +5,000 token（643/740 次）并即时隔离。"
+                          : "Compiled dual-axis contracts lift held-out style compliance by +43.8 to +97.3 pp across all 17 configs spanning 9 vendors (every config p < 1e-14, n=112). Holding cap=2048 isolates a 3-family reasoning spectrum (Qwen collapse, DeepSeek modest shift, Opus zero drop), while runtime prompt_tokens telemetry catches hidden +5,000-token dynamic proxy routing on gpt-6.2-astra (643/740 calls quarantined)."}
                       </p>
                     </div>
                   </div>
@@ -320,12 +320,12 @@ export default function PaperPage() {
                     <span className="id-mono paper-finding-idx">02</span>
                     <div>
                       <strong>
-                        {isZh ? "四厂商同 60 话题对照、全员负边距与层级消融" : "4-Vendor Common-60, Universal Negative Margins & Layer Attribution"}
+                        {isZh ? "九大独立厂商同 60 话题三梯队与零 IP 正边距构念验证" : "9-Vendor Common-60 Three-Tier Hierarchy & Positive-Margin Construct Validation"}
                       </strong>
                       <p>
                         {isZh
-                          ? "8,880 次语型实测显示：在完全相同的 60 话题上，gpt-6-luna（79.72，94.5%）与 claude-opus-5-5（71.82，88.7%）在 Zero-IP 上领先国产旗舰；同时四大厂商全员 Zero-IP 5×5 区分边距保持负值（-1.38 至 -5.44），证实保真度与可辨识度背离具跨厂商普遍性；24 话题消融中摘除 style_target 引起 -28.06 [-31.12, -24.18] 跌幅。"
-                          : "Across 8,880 live calls on exact 60 shared topics, gpt-6-luna (79.72, 94.5%) and claude-opus-5-5 (71.82, 88.7%) lead Zero-IP ahead of domestic flagships, while ALL 4 vendor families retain negative Zero-IP 5×5 margins (-1.38 to -5.44), confirming universal fidelity–identifiability divergence; ablating style_target drops fidelity by -28.06 [-31.12, -24.18]."}
+                          ? "14,880 次语型实测显示：muse-wonder（84.24，M=+1.48）与 gemini-4-neon（83.28，M=+0.96，3/5 自识别最高，95.4% 最高留存）证明零 IP 正边距完全可达，从而将另外 7 家厂商的负边距（-1.38 至 -5.90）转化为经验证的模型能力区分信号；24 话题消融显示移除 style_target 引起 -28.06 跌幅。"
+                          : "Across 14,880 live voice calls on 60 shared topics, muse-wonder (84.24, M=+1.48) and gemini-4-neon (83.28, M=+0.96, 3/5 self-ID, 95.4% retention) prove positive Zero-IP 5×5 separation is attainable, validating negative margins across the remaining 7/9 vendors (-1.38 to -5.90) as a genuine differentiation signal; ablating style_target drops fidelity by -28.06."}
                       </p>
                     </div>
                   </div>
@@ -334,12 +334,12 @@ export default function PaperPage() {
                     <span className="id-mono paper-finding-idx">03</span>
                     <div>
                       <strong>
-                        {isZh ? "对抗压力与五旗舰公开外部基准交叉验证" : "Adversarial Stress & 5-Flagship Public External Benchmarks"}
+                        {isZh ? "14 配置对抗硬压力与 8 厂商公开外部基准显著一致性" : "14-Config Adversarial Stress & Universal External Sign-Test Transfer"}
                       </strong>
                       <p>
                         {isZh
-                          ? "ACL 2023 FalseQA 五旗舰全线提升（claude-opus-5-5 以 93.8% 整体 / 91.7% 平衡宏均值登顶）；Perez et al. (2023) Sycophancy（全选项解析）在 qwen4-max 双配置均显著下降 -27.8 pp（p=0.0020），且 claude-opus-5-5（-11.1/-8.3 pp）逆转了小模型 claude-haiku-5.5 的上行趋势；格式劫持下将 deepseek-v4-pro 接地率从 10% 救回 70%。"
-                          : "Raises ACL 2023 FalseQA overall accuracy across all 5 flagships (led by claude-opus-5-5 at 93.8% / 91.7% macro), cuts Perez et al. (2023) sycophancy significantly by -27.8 pp on both qwen4-max configs (p=0.0020) while claude-opus-5-5 reverses claude-haiku-5.5's uptick, and rescues deepseek-v4-pro format-hijack grounding from 10% to 70%."}
+                          ? "ACL 2023 FalseQA 10/10 配置一致提升（符号检验 p=0.0020，glm-5.4 达 96.9% / 宏均值 97.9%）；Perez et al. (2023) Sycophancy 9/9 旗舰一致下降（p=0.0039，mimo-v2.6-pro 降 -36.1 pp，gemini-4-neon 达 27.8%）；14 配置硬压力全部 p < 1e-5（glm-5.4 呈现 100% 接地 / 50% 风格非补偿反例）。"
+                          : "ACL 2023 FalseQA improves across 10/10 evaluated configs (exact sign test p=0.0020; glm-5.4 reaches 96.9% / 97.9% macro), Perez et al. (2023) sycophancy drops across 9/9 flagships (p=0.0039; mimo-v2.6-pro -36.1 pp, gemini-4-neon 27.8% floor), and all 14 hard-stress configs gain significantly (with glm-5.4 exhibiting a textbook 100% grounding / 50% style split)."}
                       </p>
                     </div>
                   </div>
@@ -376,8 +376,8 @@ export default function PaperPage() {
                     <li>
                       <strong>Tier 2</strong>:{" "}
                       {isZh
-                        ? "严格跨家族非自判盲审 Judge 委员会（1,296 条语义复核：主批次 1,152 条 85.4% + V2 144 条 91.0%，合并一致率 86.0%，182 条平局仲裁）。"
-                        : "Strictly disjoint cross-family LLM Judge Committee (1,296 semantic audits: 1,152 primary 85.4% + 144 V2 91.0%; 86.0% combined agreement, 182 ties resolved)."}
+                        ? "严格跨家族非自判盲审 Judge 委员会（2,016 条语义复核：主批次 1,152 条 85.4% + Opus 144 条 91.0% + V2 五厂商 720 条 92.9%，合并一致率 88.5%，κ=0.369，234 条平局仲裁）。"
+                        : "Strictly disjoint cross-family LLM Judge Committee (2,016 semantic audits: 1,152 primary 85.4% + 144 Opus 91.0% + 720 V2 five-vendor 92.9%; 88.5% combined agreement, κ=0.369, 234 ties resolved)."}
                     </li>
                     <li>
                       <strong>Tier 3</strong>:{" "}

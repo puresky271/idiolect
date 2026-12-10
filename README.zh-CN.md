@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="./README.md">English</a> · <strong>简体中文</strong> · <a href="https://puresky271.github.io/idiolect/">官网与工作台</a> · <a href="./docs/CONCEPTUAL-MODEL.md">概念模型</a> · <a href="./docs/ARTIFACT.md">可复现附录</a> · <a href="./llms.txt">llms.txt</a>
+  <a href="./README.md">English</a> · <strong>简体中文</strong> · <a href="https://puresky271.github.io/idiolect/">官网与工作台</a> · <a href="https://puresky271.github.io/idiolect/paper/">技术报告 (PDF)</a> · <a href="./docs/CONCEPTUAL-MODEL.md">概念模型</a> · <a href="./docs/ARTIFACT.md">可复现附录</a> · <a href="./llms.txt">llms.txt</a>
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://github.com/puresky271/idiolect/actions/workflows/ci.yml"><img src="https://github.com/puresky271/idiolect/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://puresky271.github.io/idiolect/"><img src="https://img.shields.io/badge/Website-GitHub%20Pages-0A0B0E.svg" alt="Website"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/runtime%20deps-0-10B981.svg" alt="runtime dependencies: 0">
   <a href="./CITATION.cff"><img src="https://img.shields.io/badge/Citation-CFF%201.2-6366F1.svg" alt="CITATION.cff"></a>
@@ -44,7 +44,7 @@
 - **上下文契约编译器（`idiolect.workspace`、`idiolect.evidence_contract`）**：按 12 层前缀稳定顺序编译上下文，支持整块预算裁剪追踪（`trace`）、跨渠道去重（`canonical_key`）、注入疲劳冷却与三态观察者证据合同（`current`、`history`、`unknown`）。系统在边界处机械校验评估期望与真值，防止其混入 `messages`。
 - **双轴非补偿验证（`idiolect.evals`）**：将风格/语用轴与认识论接地轴分开判定，不加权合并为单一总分；明确区分 `prompt_boundary` 装配故障与 `response` 模型违规，提供清晰退出码（`PASS 0`、`FAIL 1`、`INVALID 2`、`INCONCLUSIVE 3`）与 family 级统计边界。
 - **角色语型相似度评测（`idiolect.evals.voice_similarity`）**：量化模型回复与语料蒸馏角色分布的接近程度，覆盖长度分位、句式结构、标点频率、自称比例、具体锚点密度、逐场景蒸馏（`distill` / `excess`）与 N x N 跨角色区分矩阵，同时显式惩罚助手腔与单角色精确重复。
-- **同链变异自测（`idiolect selftest`）**：在真实评测主链上运行 25 个单点变异体（24 个缺陷变异体与 1 个等价变异体 `M19`）及 9 组健康反控制，结合每次运行的金丝雀检查与 fail-closed 的 manifest 可比性锁。
+- **同链变异自测（`idiolect selftest`）**：在真实评测主链上运行 29 个单点变异体（28 个缺陷变异体与 1 个等价变异体 `M19`）及 12 组健康反控制，结合每次运行的金丝雀检查与 fail-closed 的 manifest 可比性锁。
 - **本地 HCI 审计工作台（`idiolect serve`）**：内置零依赖本地服务与前端静态包，支持交互式上下文预算模拟、变异矩阵审阅、双语语用沙盒与双盲人工裁决（内部使用有理数 `Fraction` 计算 Cohen's kappa、Fleiss' kappa 与 Krippendorff's alpha）。
 
 ---
@@ -56,7 +56,7 @@ flowchart LR
   IN["01. evidence-context/v1<br/>current | history | unknown"] --> WS["02. ContextWorkspace<br/>12 层前缀稳定编译 + 预算溯源"]
   WS --> OUT["03. response-boundary/v1<br/>出站清洗 + 6 类中英反谄媚 + SHA-256"]
   OUT --> GATE["04. 双轴门禁与语型评测<br/>Style x Epistemic | 角色语型 | IRR"]
-  SELF["idiolect selftest<br/>25 同链变异体 (24/24 检出) + M19 + C01..C09"] -.-> IN
+  SELF["idiolect selftest<br/>29 同链变异体 (28/28 检出) + M19 + C01..C12"] -.-> IN
   SELF -.-> WS
   SELF -.-> OUT
   SELF -.-> GATE
@@ -142,8 +142,8 @@ messages = build_workspace_messages(
 
 | 检查机制 | 工程保证 |
 |---|---|
-| **25 个同链变异体**（`idiolect selftest`） | 覆盖输入、适配器、渲染、装配、回复、评分器、门禁、manifest 与注册表的 24 个单点缺陷必须全部检出。1 个仅改名套壳的等价变异体（`M19`）必须保持判决一致。 |
-| **9 组健康反控制** | 合法改写、附带引用、全角数字与合理语域样本必须保持 `PASS`（0 误报）。 |
+| **29 个同链变异体**（`idiolect selftest`） | 覆盖输入、适配器、渲染、装配、回复、评分器、门禁、manifest 与注册表的 28 个单点缺陷必须全部检出。1 个仅改名套壳的等价变异体（`M19`）必须保持判决一致。 |
+| **12 组健康反控制** | 合法改写、附带引用、全角数字与合理语域样本必须保持 `PASS`（0 误报）。 |
 | **每次运行的金丝雀检查** | 每次 `eval` 自动注入已知隐藏值与私有路径金丝雀，验证门禁在真实违规下会翻转判决。 |
 | **Fail-closed 可比性锁** | 若核心 SHA-256、领域包指纹、评分器版本、模型、时钟或清洗器出现未声明变化，`idiolect compare` 自动阻断池化与改善结论。 |
 
@@ -216,4 +216,4 @@ python -m idiolect --pack-dir packs/mygo voice score --probe-jsonl report/probe_
 
 ## 许可协议
 
-代码、JSON Schema 与文档以 **MIT License** 发布（[`LICENSE`](LICENSE)）。领域包 [`packs/mygo/`](packs/mygo/) 仅包含派生聚合统计、不含任何原作台词，第三方权利说明见 [`NOTICE.md`](NOTICE.md)。
+代码、JSON Schema 与文档以 **Apache-2.0 License** 发布（[`LICENSE`](LICENSE)）。领域包 [`packs/mygo/`](packs/mygo/) 仅包含派生聚合统计、不含任何原作台词，第三方权利说明见 [`NOTICE.md`](NOTICE.md)。

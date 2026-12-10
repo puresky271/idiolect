@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/puresky271/idiolect/actions/workflows/ci.yml"><img src="https://github.com/puresky271/idiolect/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/runtime%20deps-0-brightgreen" alt="runtime dependencies: 0">
 </p>
@@ -39,7 +39,7 @@
 
 > [!IMPORTANT]
 > **先把权利与许可说清楚**
-> **代码**（`idiolect/`、`tools/`、`docs/`、`tests/`）以 MIT 发布，随便用（[`LICENSE`](LICENSE)）。
+> **代码**（`idiolect/`、`tools/`、`docs/`、`tests/`）以 Apache-2.0 发布，随便用（[`LICENSE`](LICENSE)）。
 > **角色与作品不属于本仓库**：MyGO!!!!! 的角色、设定、剧情与音乐的权利归 **Bushiroad / Craft Egg 及相关权利方**。这是一个**非官方同人技术项目**，与权利方没有关联，也未获授权或背书。
 > **仓库不含任何原作文本**（剧本、台词、歌词）与音频，`data/` 里只有统计出来的聚合数字；示例插画属于同人性质的使用，不是官方素材。
 > 完整说明见 [`NOTICE.md`](NOTICE.md) 与文末的[版权、许可与免责](#-版权许可与免责)。
@@ -360,7 +360,7 @@ py -X utf8 tools/distill/export_profiles.py --check  # 校验已发布画像与�
 
 ## ⚖️ 版权、许可与免责
 
-`idiolect/`、`tools/`、`docs/`、`tests/` 等以 **MIT** 发布，见 [`LICENSE`](LICENSE)（`Copyright (c) 2026 puresky`）。商用、改写、再发布都可以，保留版权声明即可。
+`idiolect/`、`tools/`、`docs/`、`tests/` 等以 **Apache-2.0** 发布，见 [`LICENSE`](LICENSE)（`Copyright 2026 puresky271`）。商用、改写、再发布都可以，保留版权与许可声明即可。
 
 《BanG Dream! It's MyGO!!!!!》的角色名、设定、剧情与音乐的权利归 **Bushiroad / Craft Egg 及相关权利方**。本仓库是**非官方同人技术项目**：与权利方没有任何关联；角色长档案由作者根据公开资料整理，不是官方设定；示例插画不是官方素材，若权利方提出要求会立即移除。
 

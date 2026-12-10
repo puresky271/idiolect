@@ -2,7 +2,7 @@
 
 ## 代码许可
 
-本仓库的**代码**（`idiolect/`、`tools/`、`docs/`、`tests/` 等）以 MIT 许可发布，见 `LICENSE`。
+本仓库的**代码**（`idiolect/`、`tools/`、`docs/`、`tests/` 等）以 Apache-2.0 许可发布，见 `LICENSE`。
 
 ## 角色与作品权利
 

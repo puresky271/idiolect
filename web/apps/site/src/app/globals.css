@@ -1500,6 +1500,279 @@ a {
   flex-wrap: wrap;
 }
 
+/* BiGym 2.0-inspired visual bar leaderboard */
+.bg-lb-card {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem 1.55rem 1.35rem;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+}
+
+.bg-lb-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.bg-lb-title {
+  margin: 0 0 0.35rem 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.bg-lb-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 64ch;
+}
+
+.bg-lb-pills {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.22rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-0);
+}
+
+.bg-lb-pill-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 0.77rem;
+  font-weight: 500;
+  padding: 0.36rem 0.78rem;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+
+.bg-lb-pill-btn:hover {
+  color: var(--ink);
+}
+
+.bg-lb-pill-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface-0);
+  font-weight: 600;
+}
+
+.bg-lb-scroll {
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.bg-lb-chart {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 0.6rem;
+  min-width: 720px;
+}
+
+.bg-lb-yaxis {
+  position: relative;
+  height: 270px;
+}
+
+.bg-lb-ytick {
+  position: absolute;
+  right: 4px;
+  transform: translateY(50%);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  line-height: 1;
+}
+
+.bg-lb-plot {
+  position: relative;
+}
+
+.bg-lb-gridlines {
+  position: relative;
+  height: 270px;
+  border-bottom: 1px solid var(--border);
+}
+
+.bg-lb-gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: color-mix(in oklab, var(--border) 62%, transparent);
+  pointer-events: none;
+}
+
+.bg-lb-bars-row {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 0.55rem;
+  padding: 0 0.25rem;
+  align-items: end;
+}
+
+.bg-lb-col {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: default;
+}
+
+.bg-lb-bar {
+  position: relative;
+  width: 100%;
+  border-radius: 7px 7px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: height 420ms cubic-bezier(0.22, 1, 0.36, 1), filter 160ms var(--ease-out), transform 160ms var(--ease-out);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.bg-lb-col:hover .bg-lb-bar {
+  filter: brightness(1.06);
+}
+
+.bg-lb-val {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.bg-lb-val-above {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  color: var(--ink) !important;
+  font-size: 0.82rem;
+}
+
+.bg-lb-base-tick {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  height: 0;
+  border-top: 1.5px dashed rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  opacity: 0.42;
+  transition: opacity 150ms var(--ease-out);
+}
+
+[data-theme="light"] .bg-lb-base-tick {
+  border-top-color: rgba(15, 23, 42, 0.35);
+}
+
+.bg-lb-col:hover .bg-lb-base-tick {
+  opacity: 0.95;
+}
+
+/* Signature vendor tones (BiGym-inspired muted editorial fills) */
+.bg-bar-openai { background: #e8e6e1; color: #141416; }
+[data-theme="light"] .bg-bar-openai { background: #27272a; color: #fafafa; }
+.bg-bar-anthropic { background: #c98c70; color: #19110d; }
+.bg-bar-google { background: #649bf7; color: #0a1426; }
+.bg-bar-muse { background: #4678eb; color: #ffffff; }
+.bg-bar-minimax { background: #d46982; color: #ffffff; }
+.bg-bar-qwen { background: #7f72eb; color: #ffffff; }
+.bg-bar-xiaomi { background: #e08b49; color: #1a1109; }
+.bg-bar-zhipu { background: #4ba394; color: #091a17; }
+.bg-bar-deepseek { background: #7688f6; color: #ffffff; }
+
+.bg-lb-labels-row {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.72rem 0.25rem 0;
+}
+
+.bg-lb-label-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.34rem;
+}
+
+.bg-lb-model-lines {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.24;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink);
+  min-height: 2.48em;
+  justify-content: center;
+}
+
+.bg-lb-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.1rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.64rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.bg-lb-badge-pos {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+  font-weight: 600;
+}
+
+.bg-lb-badge-warn {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+.bg-lb-tooltip {
+  margin-top: 0.9rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-0);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-size: 0.76rem;
+  color: var(--ink-2);
+}
+
+.bg-lb-tooltip strong {
+  color: var(--ink);
+}
+
+.lb-pill-pos {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+}
+
 /* ============================================================================
  * 13. PAPER PREVIEW PAGE (/paper)
  * ============================================================================ */

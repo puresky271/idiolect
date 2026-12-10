@@ -2,7 +2,16 @@
 
 import React from "react";
 
-export type VendorId = "openai" | "anthropic" | "qwen" | "deepseek";
+export type VendorId =
+  | "openai"
+  | "anthropic"
+  | "google"
+  | "qwen"
+  | "deepseek"
+  | "zhipu"
+  | "xiaomi"
+  | "minimax"
+  | "muse";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
@@ -19,6 +28,10 @@ const VENDOR_META: Record<
     label: "Anthropic",
     icon: "/models/icons/anthropic.svg",
   },
+  google: {
+    label: "Google",
+    icon: "/models/icons/google.svg",
+  },
   qwen: {
     label: "Qwen",
     icon: "/models/icons/qwen.svg",
@@ -26,6 +39,24 @@ const VENDOR_META: Record<
   deepseek: {
     label: "DeepSeek",
     icon: "/models/icons/deepseek.svg",
+  },
+  zhipu: {
+    label: "Zhipu / Z.ai",
+    icon: "/models/icons/zai.svg",
+    monoInvert: true,
+  },
+  xiaomi: {
+    label: "Xiaomi MiMo",
+    icon: "/models/icons/xiaomi.svg",
+    monoInvert: true,
+  },
+  minimax: {
+    label: "MiniMax",
+    icon: "/models/icons/minimax.svg",
+  },
+  muse: {
+    label: "Muse",
+    icon: "/models/icons/muse.svg",
   },
 };
 

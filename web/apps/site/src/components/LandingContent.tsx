@@ -16,7 +16,7 @@ type DxTab = "cli" | "voice" | "pytest" | "sarif" | "otel";
 const SNIPPETS: Record<DxTab, { title: string; code: string }> = {
   cli: {
     title: "Zero-dependency CLI & offline health check",
-    code: `# Run 25-mutant in-chain self-test with zero installation
+    code: `# Run 29-mutant in-chain self-test with zero installation
 uvx --from git+https://github.com/puresky271/idiolect idiolect selftest
 
 # Evaluate built-in bilingual reference packs
@@ -81,8 +81,8 @@ const BIBTEX = `@software{idiolect_2026,
   title   = {idiolect: Zero-Dependency Context Contract Compiler, Dual-Axis & Voice-Similarity Evaluation Harness, and HCI Audit Workbench},
   author  = {puresky271},
   year    = {2026},
-  version = {0.2.0},
-  license = {MIT},
+  version = {0.2.1},
+  license = {Apache-2.0},
   url     = {https://github.com/puresky271/idiolect}
 }`;
 
@@ -122,7 +122,7 @@ export function LandingContent() {
             <div className="brand-hero-left">
               <div className="brand-hero-eyebrow">
                 <span className="brand-hero-eyebrow-dot" aria-hidden="true" />
-                <span>v0.2.0 · {isZh ? "零依赖 Python 标准库内核" : "Zero-dependency Python stdlib"}</span>
+                <span>v0.2.1 · {isZh ? "零依赖 Python 标准库内核" : "Zero-dependency Python stdlib"}</span>
               </div>
               <h1 className="brand-hero-h1">
                 {isZh ? (
@@ -144,8 +144,8 @@ export function LandingContent() {
 
               <p className="brand-hero-lead">
                 {isZh
-                  ? "零第三方运行时依赖的上下文契约编译器、非补偿双轴与角色语型相似度评测引擎、25 同链变异自测框架，以及本地 HCI 审计工作台。"
-                  : "A zero-dependency context contract compiler, non-compensatory dual-axis and voice-similarity evaluation harness, 25-mutant self-test suite, and local HCI audit studio."}
+                  ? "零第三方运行时依赖的上下文契约编译器、非补偿双轴与角色语型相似度评测引擎、29 同链变异自测框架，以及本地 HCI 审计工作台。"
+                  : "A zero-dependency context contract compiler, non-compensatory dual-axis and voice-similarity evaluation harness, 29-mutant self-test suite, and local HCI audit studio."}
               </p>
 
               <div className="brand-hero-ctas">
@@ -201,11 +201,11 @@ export function LandingContent() {
 
             <aside className="brand-hero-anchors" aria-label="Quick section links">
               <a href="#leaderboard" className="brand-hero-anchor-link">
-                <span>{isZh ? "跨厂商实测榜单 (13,840 次)" : "Live 4-vendor leaderboard"}</span>
+                <span>{isZh ? "九厂商实测榜单 (22,040 次)" : "Live 9-vendor leaderboard"}</span>
                 <ArrowRight size={13} aria-hidden="true" />
               </a>
               <Link href="/paper" className="brand-hero-anchor-link">
-                <span>{isZh ? "技术报告在线预览 (14 页 PDF)" : "Paper preview (14-page PDF)"}</span>
+                <span>{isZh ? "技术报告在线预览 (15 页 PDF)" : "Paper preview (15-page PDF)"}</span>
                 <ArrowRight size={13} aria-hidden="true" />
               </Link>
               <a href="#benchmarks" className="brand-hero-anchor-link">
@@ -240,7 +240,7 @@ export function LandingContent() {
                 <strong>8</strong> Draft 2020-12 Schemas
               </span>
               <span className="brand-spec-item">
-                <strong>13,840</strong> {isZh ? "实测模型调用" : "live model calls"}
+                <strong>22,040</strong> {isZh ? "实测模型调用" : "clean live calls"}
               </span>
               <span className="brand-spec-item">
                 <strong>28/28</strong> {isZh ? "单点变异体检出" : "mutants killed"}
@@ -249,7 +249,7 @@ export function LandingContent() {
                 <strong>526+</strong> {isZh ? "项契约回归测试" : "contract tests"}
               </span>
               <span className="brand-spec-item">
-                <strong>MIT</strong> License
+                <strong>Apache-2.0</strong> License
               </span>
             </div>
           </div>
@@ -277,7 +277,7 @@ export function LandingContent() {
                     </>
                   ) : (
                     <>
-                      <strong>Offline replays verify harness sensitivity before live runs.</strong> Click any cell in the 5×5 character separation matrix or 25-mutant catalog to inspect real utterances, margins, and catching stages.
+                      <strong>Offline replays verify harness sensitivity before live runs.</strong> Click any cell in the 5×5 character separation matrix or 29-mutant catalog to inspect real utterances, margins, and catching stages.
                     </>
                   )}
                 </p>
@@ -337,7 +337,7 @@ export function LandingContent() {
               <div className="vc-glass-vessel">
                 <div className="site-code-head">
                   <span className="id-mono" style={{ fontSize: "var(--text-xs)", color: "var(--ink-2)" }}>
-                    {isZh ? "双端契约编译与 25 变异体自测闭环" : "Dual-boundary compiler & 25-mutant verification loop"}
+                    {isZh ? "双端契约编译与 29 变异体自测闭环" : "Dual-boundary compiler & 29-mutant verification loop"}
                   </span>
                   <StatusCell tone="pass">stdlib only</StatusCell>
                 </div>
@@ -454,7 +454,7 @@ export function LandingContent() {
             <div className="vc-bento-3">
               <div className="vc-bento-card">
                 <div className="vc-bento-vignette">
-                  <div style={{ color: "var(--pass)" }}>✓ PASS (exit 0) · 24/24 killed</div>
+                  <div style={{ color: "var(--pass)" }}>✓ PASS (exit 0) · 28/28 killed</div>
                   <div style={{ color: "var(--ink-muted)" }}>report/selftest.sarif  [SARIF 2.1.0]</div>
                   <div style={{ color: "var(--ink-muted)" }}>report/junit.xml       [JUnit XML]</div>
                   <div style={{ color: "var(--accent)" }}>run.idiolect.zip       [SHA-256 OK]</div>
@@ -581,14 +581,14 @@ export function LandingContent() {
               <article className="bg-insight-col" style={{ borderTopColor: "var(--accent)" }}>
                 <div className="bg-insight-kicker">Self-Testing</div>
                 <h3 className="bg-insight-title">
-                  {isZh ? "按预期阶段检出 24/24 变异体" : "Stage-verified 24/24 mutants"}
+                  {isZh ? "按预期阶段检出 28/28 变异体" : "Stage-verified 28/28 mutants"}
                 </h3>
                 <p className="bg-insight-body">
                   {isZh
-                    ? "同链检验 24 个单点缺陷与 1 个等价体 M19，核实故障由目标阶段捕获，叠加运行期金丝雀探针。"
-                    : "Runs 24 single-point faults and 1 equivalent wrapper M19 on the production chain, verifying expected catching stages plus active canaries."}
+                    ? "同链检验 28 个单点缺陷与 1 个等价体 M19，核实故障由目标阶段捕获，叠加运行期金丝雀探针。"
+                    : "Runs 28 single-point faults and 1 equivalent wrapper M19 on the production chain, verifying expected catching stages plus active canaries."}
                 </p>
-                <div className="bg-insight-stat">24/24 killed · 0/9 control FP</div>
+                <div className="bg-insight-stat">28/28 killed · 0/12 control FP</div>
               </article>
 
               <article className="bg-insight-col" style={{ borderTopColor: "var(--terra)" }}>
@@ -777,7 +777,7 @@ export function LandingContent() {
               <ul className="site-footer-links">
                 <li><a href="https://github.com/puresky271/idiolect" target="_blank" rel="noreferrer">GitHub Repository</a></li>
                 <li><a href="https://github.com/puresky271/idiolect/blob/main/CITATION.cff" target="_blank" rel="noreferrer">CITATION.cff</a></li>
-                <li><a href="https://github.com/puresky271/idiolect/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a></li>
+                <li><a href="https://github.com/puresky271/idiolect/blob/main/LICENSE" target="_blank" rel="noreferrer">Apache-2.0 License</a></li>
                 <li><a href="https://github.com/puresky271/idiolect/blob/main/NOTICE.md" target="_blank" rel="noreferrer">IP Notice</a></li>
               </ul>
             </div>
@@ -786,7 +786,7 @@ export function LandingContent() {
           <div className="site-footer-bottom">
             <div style={{ display: "flex", alignItems: "center", gap: "0.55rem" }}>
               <span className="id-mode-dot" aria-hidden="true" />
-              <span className="id-mono">v0.2.1 · 526+ tests passing · 13,840 live calls · 0 runtime deps · MIT</span>
+              <span className="id-mono">v0.2.1 · 526+ tests passing · 22,040 clean live calls · 0 runtime deps · Apache-2.0</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
               <button type="button" className="site-icon-pill" onClick={() => setLang(isZh ? "en" : "zh")}>
