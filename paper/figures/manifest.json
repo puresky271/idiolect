@@ -1,7 +1,7 @@
 {
   "schema_version": "idiolect-figures-manifest/v1",
-  "git_head": "98796dc",
-  "generated_at": "2026-12-10T17:02:38Z",
+  "git_head": "1804d6e",
+  "generated_at": "2026-12-10T17:25:02Z",
   "source_data": {
     "phase2_summary.json": "e4ea9148b0cfa7afd5c7b050761744a2028e9637d8a56d356b3003e05dbc564a",
     "phase3_judge_summary.json": "10ef792ef2da72f1fc1cc4d7c2fa22dd14c05d167924267ef4600cb00dfe55bf",
@@ -22,8 +22,8 @@
     "fig_hci_studio": {
       "pdf": "paper/figures/fig_hci_studio.pdf",
       "png": "paper/figures/fig_hci_studio.png",
-      "pdf_sha256": "41fe79b01fd128cb109d06e7200ff23a7f573ad68a9de0335fa0afa6e8070861",
-      "png_sha256": "819ea2726f1574ac3edd1f13faaa24bff7953f383e2cfd8f69c1c9fd16f7cbcd"
+      "pdf_sha256": "84fe43e68a718ac9d64e8eee1c41468c00d8d692dfb660015db39be444b4b21b",
+      "png_sha256": "c46f83b31c781cf801ed0c1ed21584a7bd102298a86c93181f629e3bb6ab7425"
     },
     "fig1_dual_axis_and_thinking": {
       "pdf": "paper/figures/fig1_dual_axis_and_thinking.pdf",

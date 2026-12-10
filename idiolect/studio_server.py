@@ -99,10 +99,34 @@ def _simulate(body):
                "any_of": [row.text]} for row in ctx.items()] if ctx else []
     task = GroundingTask.from_dict({"actor": actor, "user": query, "expect": {"required_claims": claims}})
     checks = check_prompt_boundary(task, ctx, messages, trace, [])
+    check_dicts = [c.to_dict() for c in checks]
+    if locale == "en":
+        _en_reasons = {
+            "装配丢了关键证据：证据层被预算整块摘除": (
+                "Required evidence dropped: evidence layer evicted whole-block by budget"
+            ),
+            "关键证据不在最终 messages 里（adapter 漏桶或上下文缺条目）": (
+                "Required evidence missing from compiled messages"
+            ),
+            "证据块不在最终 messages 里": "Evidence block absent from compiled messages",
+            "证据块按设计被预算摘除（装配缺失已记账，回复侧改为不编造）": (
+                "Evidence block intentionally evicted by budget (logged for abstention)"
+            ),
+            "可见包里的时态与标签不符（例如历史被提升为当前）": (
+                "Rendered status mismatches expected temporal label"
+            ),
+            "可见包未覆盖带 expected_status 的条目": (
+                "Visible evidence omits items with expected_status"
+            ),
+            "任务没有证据上下文": "Task has no evidence context",
+        }
+        for item in check_dicts:
+            if item.get("reason") in _en_reasons:
+                item["reason"] = _en_reasons[item["reason"]]
     return {"messages": messages, "trace": trace, "fact_trace": fact_trace,
             "rendered_evidence": ctx.render(locale=locale) if ctx else "", "contract_issues": issues,
             "boundary_summary": {"status": worst_status(c.status for c in checks),
-                                 "checks": [c.to_dict() for c in checks]}}
+                                 "checks": check_dicts}}
 
 
 def _evaluate(body):
