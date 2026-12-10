@@ -201,11 +201,11 @@ export function LandingContent() {
 
             <aside className="brand-hero-anchors" aria-label="Quick section links">
               <a href="#leaderboard" className="brand-hero-anchor-link">
-                <span>{isZh ? "8 模型实测榜单 (11,456 次)" : "Live 8-model leaderboard"}</span>
+                <span>{isZh ? "8 模型实测榜单 (11,904 次)" : "Live 8-model leaderboard"}</span>
                 <ArrowRight size={13} aria-hidden="true" />
               </a>
               <Link href="/paper" className="brand-hero-anchor-link">
-                <span>{isZh ? "技术报告在线预览 (10 页 PDF)" : "Paper preview (10-page PDF)"}</span>
+                <span>{isZh ? "技术报告在线预览 (13 页 PDF)" : "Paper preview (13-page PDF)"}</span>
                 <ArrowRight size={13} aria-hidden="true" />
               </Link>
               <a href="#benchmarks" className="brand-hero-anchor-link">
@@ -240,7 +240,7 @@ export function LandingContent() {
                 <strong>8</strong> Draft 2020-12 Schemas
               </span>
               <span className="brand-spec-item">
-                <strong>11,456</strong> {isZh ? "实测模型调用" : "live model calls"}
+                <strong>11,904</strong> {isZh ? "实测模型调用" : "live model calls"}
               </span>
               <span className="brand-spec-item">
                 <strong>28/28</strong> {isZh ? "单点变异体检出" : "mutants killed"}
@@ -256,7 +256,7 @@ export function LandingContent() {
         </section>
 
         {/* ================================================================
-         * SECTION 2: LIVE MULTI-MODEL EMPIRICAL LEADERBOARD (11,456 CALLS)
+         * SECTION 2: LIVE MULTI-MODEL EMPIRICAL LEADERBOARD (11,904 CALLS)
          * ================================================================ */}
         <LiveLeaderboard lang={lang} />
 
@@ -786,7 +786,7 @@ export function LandingContent() {
           <div className="site-footer-bottom">
             <div style={{ display: "flex", alignItems: "center", gap: "0.55rem" }}>
               <span className="id-mode-dot" aria-hidden="true" />
-              <span className="id-mono">v0.2.1 · 526+ tests passing · 11,456 live calls · 0 runtime deps · MIT</span>
+              <span className="id-mono">v0.2.1 · 526+ tests passing · 11,904 live calls · 0 runtime deps · MIT</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
               <button type="button" className="site-icon-pill" onClick={() => setLang(isZh ? "en" : "zh")}>

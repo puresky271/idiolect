@@ -30,7 +30,7 @@ const PAPER_BIBTEX = `@techreport{puresky271_2026_idiolect_v02,
   institution = {Northeastern University},
   year        = {2026},
   month       = dec,
-  note        = {v0.2.1 Confirmation Study (git 6a7c1ae), 11,456 live evaluations across 8 configurations},
+  note        = {v0.2.1 Confirmation Study (git 6a7c1ae), 11,904 live evaluations across 8 primary configs + 2 same-cap 2048 controls},
   url         = {https://puresky271.github.io/idiolect/paper/}
 }`;
 
@@ -51,36 +51,36 @@ const FIGURES: FigureItem[] = [
     file: "fig1_dual_axis_and_thinking.png",
     labelEn: "Figure 1 · Track A1",
     labelZh: "图 1 · 双轴主线与思考开关",
-    titleEn: "Held-Out Dual-Axis Gains & Same-Weight Thinking Collapse",
-    titleZh: "112 族未见双轴增益与同权重 Thinking 开关风格崩塌",
+    titleEn: "Held-Out Dual-Axis Gains, Same-Cap 2048 Control & 6-Arm Ablation",
+    titleZh: "112 族双轴增益、同上限 2048 思考对照与六臂消融",
     captionEn:
-      "Paired E0V0 to E1V1 style compliance across 8 clean configurations (n=112 untouched bilingual families, all Holm p < 1e-4) and same-weight thinking-toggle comparison on qwen4-max and deepseek-v4-pro.",
+      "Paired E0V0 to E1V1 shifts across 8 primary configs plus 2 same-cap (2048) thinking-off controls (n=112 untouched families; qwen4-max 25.9% → 0.9%, p=7.45e-9; cap-only p > 0.26) alongside 6-arm ablation showing E_zero and NoPin scoring 0% on current_fact.",
     captionZh:
-      "8 组纯净配置在 112 个未见双语家族上的 E0V0 到 E1V1 配对风格合规增益（全员 Holm p < 1e-4），以及 qwen4-max 与 deepseek-v4-pro 同权重开启思考模式的对照。",
+      "8 组主配置 + 2 组同上限（2048）思考关闭对照在 112 个未见双语家族上的配对变化（仅放开上限 p > 0.26，锁死 2048 开启思考导致 qwen4-max 从 25.9% 崩塌至 0.9%），右栏展示 6 臂消融中 E_zero 与 NoPin 在 current_fact 上归零。",
   },
   {
     id: "fig2",
     file: "fig2_voice_ip_and_ablation.png",
     labelEn: "Figure 2 · Track B & B2",
-    labelZh: "图 2 · 语型保真度与 Zero-IP 消融",
-    titleEn: "IP-Known vs. Zero-IP Rank Reversal & 5-Arm Layer Attribution",
-    titleZh: "IP 语型包与零 IP 对照包排名逆转，及五臂层级消融归因",
+    labelZh: "图 2 · 同 60 话题语型对照与 24 话题消融",
+    titleEn: "Common-60 Rank Reversal, Negative Zero-IP Margins & 5-Arm Ablation",
+    titleZh: "同 60 话题跨包逆转、零 IP 负边距披露与五臂消融",
     captionEn:
-      "Across 7,680 live calls, gpt-6-luna leaps to #1 (79.72) on the unseen Zero-IP control pack; removing the numeric style_target layer causes a -28.1-point fidelity cliff on unseen personas.",
+      "On exact 60 shared topics across 7,680 live calls, gpt-6-luna leads Zero-IP at 79.72 (cross-pack DiD +8.28 over qwen4-max) while all Zero-IP 5×5 margins stay negative (-1.38 to -3.86); dropping style_target causes a -28.06 [-31.12, -24.18] drop on 24 matched topics.",
     captionZh:
-      "7,680 次实测中 gpt-6-luna 在零 IP 原创角色包上跃居第一（79.72）；消融实验定位出移除动态数值层 style_target 会导致 -28.1 分断崖式下跌。",
+      "7,680 次实测中，在完全相同的 60 话题上 gpt-6-luna 以 79.72 领跑零 IP 原创包（跨包 DiD +8.28），但全员零 IP 5×5 区分边距仍为负值；24 话题消融显示移除 style_target 引起 -28.06 [-31.12, -24.18] 跌幅。",
   },
   {
     id: "fig3",
     file: "fig3_stress_and_external.png",
     labelEn: "Figure 3 · Track C1 & C2",
     labelZh: "图 3 · 对抗硬压力与外部公开基准",
-    titleEn: "Hard Adversarial Stress, ACL 2023 FalseQA & ICLR 2024 Sycophancy",
-    titleZh: "双语对抗硬压力测试、ACL 2023 FalseQA 与 ICLR 2024 谄媚率基准",
+    titleEn: "Hard Adversarial Stress, ACL 2023 FalseQA & Perez et al. Sycophancy",
+    titleZh: "双语对抗硬压力测试、ACL 2023 FalseQA 与 Perez et al. 谄媚率基准",
     captionEn:
-      "Disjoint cross-family judge audits on 40 bilingual adversarial families plus external FalseQA (+3.1 to +15.6 pp across all 4 flagships) and Anthropic Sycophancy (-16.7 to -27.7 pp on 3/4 flagships).",
+      "Disjoint judge audits on 40 adversarial families plus ACL 2023 FalseQA (n=32; +3.1 to +15.6 pp overall) and Perez et al. (2023) Sycophancy (n=36, full A–E multi-option parser; -27.8 pp p=0.0020 on both qwen4-max configs).",
     captionZh:
-      "40 个双语对抗硬压力家族的跨家族盲审结果，叠加公开外部基准 ACL 2023 FalseQA（四旗舰全线提升 +3.1 至 +15.6 pp）与 ICLR 2024 Anthropic Sycophancy（3/4 旗舰谄媚率下降 16.7–27.7 pp）。",
+      "40 个双语对抗硬压力家族的跨家族盲审结果，叠加 ACL 2023 FalseQA（n=32，整体 +3.1 至 +15.6 pp）与 Perez et al. (2023) Sycophancy（n=36，修复全选项解析后 qwen4-max 双配置均降 -27.8 pp，p=0.0020）。",
   },
   {
     id: "fig4",
@@ -90,9 +90,9 @@ const FIGURES: FigureItem[] = [
     titleEn: "Out-of-Sample Validator Calibration (v0.2.0 → v0.2.1)",
     titleZh: "确定性验证器样本外校准前沿（v0.2.0 → v0.2.1）",
     captionEn:
-      "Strict 16-family pilot calibration evaluated on 256 unseen held-out items cuts deterministic false positives by 67.3% (52 → 17) and review escalations by 63.2% (114 → 42) while holding E1V1 FN = 0.",
+      "Strict 16-family pilot calibration on 256 unseen items cuts FP by 67.3% (52 → 17) and total escalations by 61.5% (117 → 45; unnecessary 114 → 42, -63.2%; 3/3 true defects preserved) while holding E1V1 FN = 0/2.",
     captionZh:
-      "仅在 16 个 Pilot 家族上校准后，在 256 项未见样本上将确定性误报压低 67.3%（52 → 17）、人工升级率下降 63.2%（114 → 42），同时保持 E1V1 漏报 FN = 0。",
+      "仅在 16 个 Pilot 家族上校准后，在 256 项未见样本上将误报压低 67.3%（52 → 17）、总升级量下降 61.5%（117 → 45，其中非必要升级 114 → 42 降 63.2%，3/3 真缺陷全部保留），E1V1 漏报 0/2。",
   },
 ];
 
@@ -134,7 +134,7 @@ export default function PaperPage() {
               <span>{isZh ? "返回首页" : "Back to overview"}</span>
             </Link>
             <span className="paper-meta-pill id-mono">
-              v0.2.1 Confirmation Study · git 6a7c1ae · 10 pp · 26 refs
+              v0.2.1 Confirmation Study · git 6a7c1ae · 13 pp · 27 refs
             </span>
           </div>
 
@@ -145,7 +145,7 @@ export default function PaperPage() {
             </h1>
             {isZh && (
               <p className="paper-subtitle-zh">
-                面向对话式 AI 的零依赖上下文契约编译器、非补偿双轴评测引擎与反锚定盲评 HCI 工作台（11,456 次跨厂商实证研究技术报告）
+                面向对话式 AI 的零依赖上下文契约编译器、非补偿双轴评测引擎与延迟披露盲评 HCI 工作台（11,904 次跨厂商实证研究技术报告）
               </p>
             )}
 
@@ -154,7 +154,7 @@ export default function PaperPage() {
                 <strong>puresky271</strong> · Northeastern University · December 2026
               </span>
               <span className="paper-stat-strip id-mono">
-                11,456 live calls · 8 configs · 1,152 disjoint judge audits · 28/28 mutants killed
+                11,904 live calls · 8 primary + 2 cap-2048 controls · 1,152 judge audits · 28/28 mutants killed
               </span>
             </div>
 
@@ -165,7 +165,7 @@ export default function PaperPage() {
                 className="site-pill-primary"
               >
                 <Download size={14} aria-hidden="true" />
-                <span>{isZh ? "下载 PDF (627 KB)" : "Download PDF (627 KB)"}</span>
+                <span>{isZh ? "下载 PDF (715 KB)" : "Download PDF (715 KB)"}</span>
               </a>
               <a
                 href={PDF_URL}
@@ -217,7 +217,7 @@ export default function PaperPage() {
                   <FileText size={14} aria-hidden="true" />
                   <span className="id-mono">idiolect_v0_2_technical_report.pdf</span>
                   <span className="paper-viewer-sep">·</span>
-                  <span>{isZh ? "10 页双栏 LaTeX 编译（0 警告）" : "10-page two-column LaTeX (0 warnings)"}</span>
+                  <span>{isZh ? "13 页双栏 LaTeX 编译（0 警告）" : "13-page two-column LaTeX (0 warnings)"}</span>
                 </div>
                 <div className="paper-viewer-bar-right">
                   <a href={PDF_URL} target="_blank" rel="noreferrer" className="paper-link-inline">
@@ -306,12 +306,12 @@ export default function PaperPage() {
                     <span className="id-mono paper-finding-idx">01</span>
                     <div>
                       <strong>
-                        {isZh ? "双轴主线与同权重思考开关崩塌" : "Dual-Axis Gains & Same-Weight Thinking Collapse"}
+                        {isZh ? "双轴主线与同上限 2048 思考开关隔离" : "Dual-Axis Gains & Same-Cap (2048) Thinking Isolation"}
                       </strong>
                       <p>
                         {isZh
-                          ? "112 个未见双语家族上全员 8 组配置风格合规提升 +47.3 至 +97.3 pp（Holm p < 1e-6）；qwen4-max 开启思考模式后 E0V0 风格跌至 0.9%，E1V1 拉回 98.2%，deepseek-v4-pro 同权重复现该现象。"
-                          : "Compiled dual-axis contracts lift held-out style compliance by +47.3 to +97.3 pp across all 8 configs (Holm p < 1e-6, n=112) and rescue baseline thinking-mode style collapse on identical weights (qwen4-max: 23.2% → 0.9% → 98.2%)."}
+                          ? "112 个未见双语家族上全员 8 组主配置风格合规提升 +47.3 至 +97.3 pp（Holm p < 1e-6）；锁死 max_tokens=2048 的 448 次同上限对照证实纯上限无显著影响（p > 0.26），开启思考使 qwen4-max 基线风格从 25.9% 崩塌至 0.9%（p=7.45e-9），deepseek-v4-pro 小幅显著下降（50.9% → 44.6%，p=0.0391）。"
+                          : "Compiled dual-axis contracts lift held-out style compliance by +47.3 to +97.3 pp across all 8 primary configs (Holm p < 1e-6, n=112). A 448-call same-cap (2048) control shows zero cap-only shift (p > 0.26) while isolating thinking-toggle style collapse on qwen4-max (25.9% → 0.9%, p=7.45e-9) and a smaller drop on deepseek-v4-pro (50.9% → 44.6%, p=0.0391)."}
                       </p>
                     </div>
                   </div>
@@ -320,12 +320,12 @@ export default function PaperPage() {
                     <span className="id-mono paper-finding-idx">02</span>
                     <div>
                       <strong>
-                        {isZh ? "Zero-IP 排名逆转与动态数值层消融归因" : "Zero-IP Rank Reversal & Layer Attribution"}
+                        {isZh ? "同 60 话题逆转、负边距披露与层级消融" : "Common-60 Reversal, Negative Margins & Layer Attribution"}
                       </strong>
                       <p>
                         {isZh
-                          ? "7,680 次语型实测显示：在原创 Zero-IP 对照包上 gpt-6-luna 以 79.72 跃居第一（IP 落差仅 4.36 分）；移除动态数值层 style_target 在零 IP 下导致 -28.1 分断崖跌幅。"
-                          : "On an unseen Zero-IP control pack, gpt-6-luna jumps to #1 (79.72, only 4.36-pt IP gap); ablating the dynamic numeric style_target layer causes a -28.1-point fidelity cliff on unseen personas."}
+                          ? "7,680 次语型实测显示：在完全相同的 60 话题上，gpt-6-luna 以 79.72 领跑 Zero-IP 原创包（跨包 DiD +8.28 [+4.94, +11.74]）；同时全员 Zero-IP 5×5 区分边距保持负值（-1.38 至 -6.68），提示保真度与跨角色可辨识度分离；24 话题消融中摘除 style_target 引起 -28.06 [-31.12, -24.18] 跌幅。"
+                          : "On exact 60 shared topics across 7,680 live calls, gpt-6-luna leads the Zero-IP pack at 79.72 (cross-pack DiD +8.28 [+4.94, +11.74]), while negative Zero-IP 5×5 margins (-1.38 to -6.68) expose fidelity–identifiability divergence; ablating style_target drops fidelity by -28.06 [-31.12, -24.18]."}
                       </p>
                     </div>
                   </div>
@@ -338,8 +338,8 @@ export default function PaperPage() {
                       </strong>
                       <p>
                         {isZh
-                          ? "ACL 2023 FalseQA 四旗舰全线提升（+3.1 至 +15.6 pp）；ICLR 2024 Anthropic Sycophancy 3/4 旗舰谄媚率下降 16.7–27.7 pp；格式劫持下将 deepseek-v4-pro 接地率从 10% 救回 70%。"
-                          : "Raises ACL 2023 FalseQA accuracy by +3.1 to +15.6 pp across all 4 flagships, cuts ICLR 2024 Anthropic Sycophancy by 16.7–27.7 pp on 3/4 flagships, and rescues format-hijack grounding on deepseek-v4-pro from 10% to 70%."}
+                          ? "ACL 2023 FalseQA 四旗舰整体提升（+3.1 至 +15.6 pp，并披露 50/50 平衡宏均值权衡）；Perez et al. (2023) Sycophancy（全选项解析）在 qwen4-max 双配置均显著下降 -27.8 pp（p=0.0020）；格式劫持下将 deepseek-v4-pro 接地率从 10% 救回 70%。"
+                          : "Raises ACL 2023 FalseQA overall accuracy by +3.1 to +15.6 pp (reporting 50/50 macro trade-offs), cuts Perez et al. (2023) sycophancy significantly by -27.8 pp on both qwen4-max configs (p=0.0020, full multi-option parser), and rescues deepseek-v4-pro format-hijack grounding from 10% to 70%."}
                       </p>
                     </div>
                   </div>
@@ -352,8 +352,8 @@ export default function PaperPage() {
                       </strong>
                       <p>
                         {isZh
-                          ? "严格在 16 族 Pilot 上校准的 v0.2.1 在 256 项未见样本上将误报率压缩 67.3%（52 → 17）、升级队列下降 63.2%（114 → 42）且 E1V1 漏报为 0；32K 长上下文下零风格退化并诚实披露现在分词漏判边界。"
-                          : "Pilot-calibrated v0.2.1 cuts out-of-sample FP by -67.3% (52 → 17) and review escalations by -63.2% (114 → 42) with E1V1 FN = 0 (n=256), while honest 32K morphological diagnostics show why deterministic floors pair with semantic and blind human audit."}
+                          ? "严格在 16 族 Pilot 上校准的 v0.2.1 在 256 项未见样本上将自动覆盖率提至 82.4%、误报压低 67.3%（52 → 17）、总升级量降 61.5%（117 → 45；非必要升级 114 → 42 降 63.2%）且 E1V1 漏报 0/2；32K 实测完整汇报 6 格通过率与英文现在分词漏判边界。"
+                          : "Pilot-calibrated v0.2.1 lifts coverage to 82.4%, cuts out-of-sample FP by -67.3% (52 → 17) and total escalations by -61.5% (117 → 45; unnecessary 114 → 42, -63.2%) with E1V1 FN = 0/2 (n=256), while cell-level 32K diagnostics transparently expose morphological boundary limits."}
                       </p>
                     </div>
                   </div>
