@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "idiolect-pack-mygo"
-version = "0.2.0"
+version = "0.2.1"
 description = "Optional MyGO domain pack for idiolect"
 license = "Apache-2.0"
 license-files = ["skills/mygo-five-roleplay/LICENSE", "skills/mygo-five-roleplay/NOTICE.md"]
 requires-python = ">=3.11"
-dependencies = ["idiolect>=0.2.0"]
+dependencies = ["idiolect>=0.2.1"]
 
 [project.entry-points."idiolect.packs"]
 mygo = "idiolect_pack_mygo:create_pack"

@@ -2,16 +2,17 @@
 
 版本策略见 [`docs/11-upgrade-guide.md`](docs/11-upgrade-guide.md) 第 3 节。
 
-## v0.2.1（2026-12-10）
+## v0.2.1（2026-12-11）
 
-面向 9 家独立模型厂商（22,040 次纯净实测 + 2,016 条跨家族盲审）的端到端实证确认、双语验证器 Pilot 校准、延迟披露真盲评 Studio 与 29 变异体自测升级。
+面向 9 家独立模型厂商（26,132 次纯净实测 + 4,824 条跨家族裁判审计）的端到端实证确认、强单段基线与高争用编译压力评估、完整 2x2 外部人工形成性研究（$N_{\text{ext}}=4$，176 次锁定裁决）、双语验证器校准、延迟披露真盲评 Studio 英文诊断本地化与 29 变异体自测升级。核心发行包保持 `dependencies = []`（纯 Python 3.11+ 标准库，零第三方运行时依赖）。
 
 ### 新增与升级
 
-- **29 同链变异自测与 12 组反控制（`idiolect/evals/mutants.py`）**：新增 `M26`–`M29` 缺陷变异体与 `C10`–`C12` 反控制，覆盖延迟披露盲评队列与语音边界回归；全部 28/28 缺陷变异体按预期阶段检出，0/12 反控制误报。
-- **双语验证器 Pilot 校准（`idiolect/evals/grounding.py`、`idiolect/locales/{en,zh}.py`）**：严格基于 16 个 Pilot 家族校准中英双语匹配器；在 256 项未见样本上将误报压低 67.3%（52 -> 17）、总升级量降 61.5%（117 -> 45，非必要升级降 63.2%）、自动覆盖率升至 82.4%，`E1V1` 漏报保持 0/2。
-- **延迟披露首判锁定 Studio（`idiolect/studio_server.py`、`web/`）**：`/api/adjudication/queue` 严格剥离自动 `verdict` / `reason` / `expect` 与模型臂标签，支持首判锁定与 `revealed_before_vote` 审计日志，并冻结 60 题分层队列供人工盲评研究。
-- **技术报告与 9 厂商实证官网（`paper/`、`web/apps/site/`）**：发布 15 页双栏 LaTeX 技术报告（`paper/main.pdf`，0 警告）与 `/paper` 在线预览页，整合 9 家独立厂商 22,040 次纯净调用、14,880 次语型调用（零 IP 正边距构念验证）、10/10 FalseQA 与 9/9 旗舰 Sycophancy 外部锚点、运行期代理注入隔离案例（`gpt-6.2-astra`）及直观柱状排行榜。
+- **29 同链变异自测与 12 组反控制（`idiolect/evals/mutants.py`）**：新增 `M26`–`M29` 缺陷变异体与 `C10`–`C12` 反控制，覆盖延迟披露盲评队列、语型基线与长上下文聚合回归；全部 28/28 非等价缺陷变异体按预期阶段检出，0/12 反控制误报。
+- **双语验证器校准与全账本双边界分流（`idiolect/evals/grounding.py`、`idiolect/locales/{en,zh}.py`）**：严格基于 16 个 Pilot 家族校准中英双语匹配器；在 256 项未见样本上将误报压低 67.3%（52 -> 17）、总升级量降 61.5%（117 -> 45）；在全部 1,902 条裁判打分样本（+2 条接口空回复 = 1,904，249 条缺陷）上，引入 `prompt_boundary` 消除 42 条上游淘汰盲区，自然患病率 MCC 升至 `+0.322`（39.7% 富集敏感性切片 `+0.497` vs 回复单侧 `+0.177`），以 93.6% 缺陷路由捕获率跳过 43.6% 本地直通样本的 Tier 2 复核。
+- **延迟披露首判锁定 Studio 与英文边界本地化（`idiolect/studio_server.py`、`web/`）**：`/api/adjudication/queue` 严格剥离自动 `verdict` / `reason` / `expect` 与模型臂标签，支持首判锁定与 `revealed_before_vote` 审计日志，并补齐 `locale="en"` 下的 `boundary.evidence_visible` 英文诊断理由本地化；新增可复现 Tier 3 人工盲评与 2x2 交叉实验工具包（`experiments/tier3_human_study/`）。
+- **强基线、状态编译压力与平衡外部锚点（`experiments/e2e_v0_2/`）**：新增强单段工程基线（`P_strong`）、标准强角色卡（`rp_template_strong`）与 4 场景 32 族 `ContextCompile-Stress` 压力套件；在 6 大旗舰上验证无压力单轮打平（97.6% vs 97.1% 风格）与高争用塌陷（47.4%/50.0% vs 92.7% 语义联合通过），补齐 100 题整题聚簇 Bootstrap 的 50/50 平衡 `FalseQA-100`、精确 `5!=120` 语型置换零分布检验与去重后 8/8 旗舰基座反谄媚检验。
+- **arXiv `cs.HC` 预印本与实证官网（`paper/`、`web/apps/site/`）**：发布 15 页 7 图 8 表（含真实 `idiolect serve` 交互工作台三联图 Figure 2）双栏 LaTeX 预印本（`paper/main.pdf`，0 警告）与 `/paper` 7 图在线预览页，完整汇报 9 家独立厂商 26,132 次纯净调用、运行期代理注入隔离案例（`gpt-6.2-astra`）及完整 $N_{\text{ext}}=4$ 2x2 外部人工形成性研究（176 次锁定裁决）。
 
 ## v0.2.0（2026-12-09）
 

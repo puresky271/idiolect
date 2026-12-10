@@ -1,8 +1,13 @@
 cff-version: 1.2.0
-message: "Please cite this software when using idiolect in research."
-title: idiolect
+message: "Please cite this software and accompanying preprint when using idiolect in research."
+title: "idiolect: Dual-Boundary Context Compilation, Non-Compensatory Evaluation, and Delayed-Disclosure Blind Auditing for Conversational AI"
 authors:
-  - name: puresky271
+  - family-names: Huang
+    given-names: HanTao
+    affiliation: "Future Technology College, Northeastern University, Shenyang, 110819, China"
+    email: huanghantao@mails.neu.edu.cn
 license: Apache-2.0
 repository-code: "https://github.com/puresky271/idiolect"
-version: "0.2.0"
+url: "https://puresky271.github.io/idiolect/"
+version: "0.2.1"
+date-released: "2026-12-11"
