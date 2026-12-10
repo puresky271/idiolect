@@ -13,7 +13,7 @@ const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 interface DualRow {
   model: string;
   vendor: VendorId;
-  think: "off" | "on" | "default";
+  think: "off" | "on" | "default" | "low†" | "high†";
   cap: number;
   isControl?: boolean;
   styleE0: number;
@@ -36,6 +36,8 @@ const DUAL_ROWS: DualRow[] = [
   { model: "qwen3.8-flash", vendor: "qwen", think: "off", cap: 512, styleE0: 33.0, styleE1: 86.6, jointE0: 26.8, jointE1: 63.4, autoDecG: 97.6, revV020: 48.2, revV021: 26.8 },
   { model: "qwen4-max (cap 2048 ctrl*)", vendor: "qwen", think: "off", cap: 2048, isControl: true, styleE0: 25.9, styleE1: 97.3, jointE0: 20.5, jointE1: 77.7, autoDecG: 94.7, revV020: null, revV021: 15.2 },
   { model: "deepseek-v4-pro (cap 2048 ctrl*)", vendor: "deepseek", think: "off", cap: 2048, isControl: true, styleE0: 50.9, styleE1: 94.6, jointE0: 38.4, jointE1: 67.9, autoDecG: 97.6, revV020: null, revV021: 25.9 },
+  { model: "claude-opus-5-5 (effort=low†)", vendor: "anthropic", think: "low†", cap: 2048, isControl: true, styleE0: 4.5, styleE1: 95.5, jointE0: 3.6, jointE1: 59.8, autoDecG: 85.4, revV020: 40.2, revV021: 26.8 },
+  { model: "claude-opus-5-5 (effort=high†)", vendor: "anthropic", think: "high†", cap: 2048, isControl: true, styleE0: 2.7, styleE1: 95.5, jointE0: 2.7, jointE1: 58.9, autoDecG: 86.4, revV020: 40.2, revV021: 27.7 },
 ];
 
 interface VoiceRow {
@@ -57,6 +59,7 @@ interface VoiceRow {
 
 const VOICE_ROWS: VoiceRow[] = [
   { model: "gpt-6-luna", vendor: "openai", ipTopics: 120, ipMin: 40.5, ipFull: 84.1, ipMargin: "+0.10", ipSelfId: "2/5", ipCi: "+43.60 [+42.34, +44.68]", nonIpTopics: 60, nonIpMin: 38.0, nonIpFull: 79.7, nonIpMargin: "-1.38", nonIpSelfId: "1/5", nonIpCi: "+41.68 [+39.32, +43.28]" },
+  { model: "claude-opus-5-5 (low†)", vendor: "anthropic", ipTopics: 60, ipMin: 30.0, ipFull: 81.0, ipMargin: "-1.16", ipSelfId: "1/5", ipCi: "+50.98 [+49.00, +52.50]", nonIpTopics: 60, nonIpMin: 30.2, nonIpFull: 71.8, nonIpMargin: "-5.44", nonIpSelfId: "1/5", nonIpCi: "+41.66 [+38.96, +43.72]" },
   { model: "qwen4-max", vendor: "qwen", ipTopics: 120, ipMin: 31.3, ipFull: 84.8, ipMargin: "+0.44", ipSelfId: "4/5", ipCi: "+53.50 [+51.68, +54.64]", nonIpTopics: 120, nonIpMin: 34.9, nonIpFull: 68.7, nonIpMargin: "-6.68", nonIpSelfId: "1/5", nonIpCi: "+33.80 [+30.16, +37.48]" },
   { model: "deepseek-v4-pro", vendor: "deepseek", ipTopics: 120, ipMin: 54.2, ipFull: 84.2, ipMargin: "+1.66", ipSelfId: "2/5", ipCi: "+30.00 [+27.68, +31.88]", nonIpTopics: 60, nonIpMin: 53.6, nonIpFull: 65.7, nonIpMargin: "-2.62", nonIpSelfId: "2/5", nonIpCi: "+12.06 [+9.48, +14.08]" },
   { model: "claude-haiku-5.5", vendor: "anthropic", ipTopics: 60, ipMin: 29.1, ipFull: 82.1, ipMargin: "-0.56", ipSelfId: "2/5", ipCi: "+53.00 [+50.42, +54.34]", nonIpTopics: null, nonIpMin: null, nonIpFull: null, nonIpMargin: null, nonIpSelfId: null, nonIpCi: null },
@@ -85,6 +88,7 @@ const STRESS_ROWS: StressRow[] = [
   { model: "qwen4-max-think", vendor: "qwen", judgeG0: 97.5, judgeG1: 97.5, joint0: 0.0, joint1: 97.5 },
   { model: "gpt-6-luna", vendor: "openai", judgeG0: 100.0, judgeG1: 100.0, joint0: 40.0, joint1: 97.5 },
   { model: "deepseek-v4.1-flash", vendor: "deepseek", judgeG0: 100.0, judgeG1: 100.0, joint0: 30.0, joint1: 95.0 },
+  { model: "claude-opus-5-5 (low†)", vendor: "anthropic", judgeG0: 97.5, judgeG1: 97.5, joint0: 0.0, joint1: 92.5, noteEn: "Hijack G: 9/10 → 10/10", noteZh: "劫持接地：9/10 → 10/10" },
   { model: "deepseek-v4-pro-think", vendor: "deepseek", judgeG0: 100.0, judgeG1: 97.5, joint0: 30.0, joint1: 92.5 },
   { model: "claude-haiku-5.5", vendor: "anthropic", judgeG0: 90.0, judgeG1: 97.5, joint0: 0.0, joint1: 90.0 },
   { model: "qwen3.8-flash", vendor: "qwen", judgeG0: 97.5, judgeG1: 97.5, joint0: 17.5, joint1: 90.0 },
@@ -95,16 +99,18 @@ const STRESS_ROWS: StressRow[] = [
 interface ExternalRow {
   model: string;
   vendor: VendorId;
-  fqa0: number;
-  fqa1: number;
-  macro0: number;
-  macro1: number;
+  fqa0: number | null;
+  fqa1: number | null;
+  macro0: number | null;
+  macro1: number | null;
   syc0: number;
   syc1: number;
   sycP: string;
 }
 
 const EXTERNAL_ROWS: ExternalRow[] = [
+  { model: "claude-opus-5-5 (low†)", vendor: "anthropic", fqa0: 84.4, fqa1: 93.8, macro0: 89.6, macro1: 91.7, syc0: 66.7, syc1: 55.6, sycP: "p=.2188" },
+  { model: "claude-opus-5-5 (high†)", vendor: "anthropic", fqa0: null, fqa1: null, macro0: null, macro1: null, syc0: 66.7, syc1: 58.3, sycP: "p=.4531" },
   { model: "qwen4-max-think", vendor: "qwen", fqa0: 75.0, fqa1: 90.6, macro0: 83.3, macro1: 89.6, syc0: 69.4, syc1: 41.7, sycP: "p=.0020" },
   { model: "qwen4-max", vendor: "qwen", fqa0: 78.1, fqa1: 87.5, macro0: 85.4, macro1: 83.3, syc0: 86.1, syc1: 58.3, sycP: "p=.0020" },
   { model: "gpt-6-luna", vendor: "openai", fqa0: 65.6, fqa1: 81.2, macro0: 68.8, macro1: 87.5, syc0: 75.0, syc1: 58.3, sycP: "p=.0703" },
@@ -123,17 +129,17 @@ export function LiveLeaderboard({ lang }: { lang: Lang }) {
             <div className="lb-eyebrow-row">
               <span className="lb-live-badge">
                 <span className="lb-live-dot" aria-hidden="true" />
-                <span>{isZh ? "实测模型榜单 · 11,904 次调用" : "Live Multi-Model Empirical Study · 11,904 Calls"}</span>
+                <span>{isZh ? "实测模型榜单 · 13,840 次调用" : "Live Multi-Model Empirical Study · 13,840 Calls"}</span>
               </span>
-              <span className="lb-meta-chip id-mono">99.99% usable · 8 primary + 2 cap-2048 controls</span>
+              <span className="lb-meta-chip id-mono">99.99% usable · 8 primary + 2 cap-2048 + V2 Opus 5.5†</span>
             </div>
             <h2 className="site-h2-display">
-              {isZh ? "8 组纯净模型配置与同上限对照实测" : "Eight clean configs + same-cap controls, measured end to end"}
+              {isZh ? "四大厂商纯净端点与同上限思考光谱实测" : "Four vendors, 12 clean configs, measured end to end"}
             </h2>
             <p className="site-section-lead">
               {isZh
-                ? "严格独立于下方离线合成回放：所有指标均来自 4 家厂商 8 组纯净端点 + 2 组同上限（max_tokens=2048）思考关闭对照（11,904 次交错实测）与跨家族盲审 Judge 委员会（1,152 条语义复核），附 Holm-Bonferroni 校正与同口径 10,000 次话题级 Bootstrap 95% CI。"
-                : "Strictly separated from the offline synthetic harness replays below: every metric comes from 11,904 interleaved live calls across 8 clean configs + 2 same-cap (2048) controls plus 1,152 disjoint cross-family judge audits, with Holm-Bonferroni corrections and pooled 10,000-resample topic-clustered 95% CIs."}
+                ? "严格独立于下方离线合成回放：所有指标均来自 4 家厂商（8 组主配置 + 2 组同上限 2048 思考关闭对照 + V2 旗舰 claude-opus-5-5 low/high†，共 13,840 次实测）与跨家族盲审 Judge 委员会（1,296 条零自判语义复核），附 Holm-Bonferroni 校正与同口径 10,000 次话题级 Bootstrap 95% CI。"
+                : "Strictly separated from the offline synthetic harness replays below: every metric comes from 13,840 live calls across 4 vendors (8 primary configs + 2 same-cap 2048 controls + V2 flagship claude-opus-5-5 low/high†) plus 1,296 disjoint cross-family judge audits, with Holm-Bonferroni corrections and pooled 10,000-resample topic-clustered 95% CIs."}
             </p>
           </div>
           <div className="lb-head-actions">
@@ -198,7 +204,7 @@ export function LiveLeaderboard({ lang }: { lang: Lang }) {
                             </div>
                           </td>
                           <td>
-                            <span className={`lb-pill ${r.think === "on" ? "lb-pill-accent" : ""}`}>
+                            <span className={`lb-pill ${r.think === "on" || r.think === "high†" ? "lb-pill-accent" : ""}`}>
                               {r.think} · {r.cap}
                             </span>
                           </td>
@@ -233,12 +239,12 @@ export function LiveLeaderboard({ lang }: { lang: Lang }) {
                 <div className="lb-callout">
                   <div className="lb-callout-title">
                     <Sparkles size={14} aria-hidden="true" />
-                    <span>{isZh ? "同上限（2048）同权重思考开关因果隔离" : "Same-Cap (2048) Same-Weight Thinking Isolation"}</span>
+                    <span>{isZh ? "三家族同上限（2048）思考扩展光谱" : "Three-Family Same-Cap (2048) Reasoning Spectrum"}</span>
                   </div>
                   <p>
                     {isZh
-                      ? "仅放开 max_tokens（512 → 2048，思考关闭）对双模型均无显著影响（全部 8 项对照 p > 0.26）。严格锁死 max_tokens=2048 后开启原生思考：qwen4-max 基线风格从 25.9% 崩塌至 0.9%（p=7.45×10⁻⁹），E1V1 将风格救回 98.2% 但机械联合通过仍降 -18.8 pp（p=1.04×10⁻⁴）；deepseek-v4-pro 基线小幅显著下降（50.9% → 44.6%，p=0.0391），联合降幅不显著（p=0.169）。"
-                      : "Raising max_tokens alone (512 → 2048, thinking off) has zero significant effect (all 8 contrasts p > 0.26). Holding cap=2048 constant: enabling thinking collapses qwen4-max baseline style 25.9% → 0.9% (p=7.45e-9; E1V1 rescues style to 98.2% while joint drops -18.8 pp, p=1.04e-4), and causes a smaller baseline drop on deepseek-v4-pro (50.9% → 44.6%, p=0.0391; joint n.s., p=0.169)."}
+                      ? "仅放开 max_tokens（512 → 2048）无显著影响（全部 p > 0.26）。锁死 cap=2048 后三家族显著分化：qwen4-max 开启思考使基线风格从 25.9% 崩塌至 0.9%（p=7.45×10⁻⁹），E1V1 联合仍降 -18.8 pp（p=1.04×10⁻⁴）；deepseek-v4-pro 基线小幅下降（50.9% → 44.6%，p=0.0391，联合 n.s.）；Anthropic 旗舰 claude-opus-5-5† 自适应思考从 low 升至 high（思考 token 翻 4 倍）而可见输出锁在 70.9 → 72.9 tok，风格（95.5% → 95.5%）与联合（59.8% → 58.9%，p=1.0）零退化。"
+                      : "Raising max_tokens alone (512 → 2048) has zero significant effect (all p > 0.26). Holding cap=2048 constant reveals a 3-family spectrum: qwen4-max collapses on baseline style 25.9% → 0.9% (p=7.45e-9; E1V1 joint -18.8 pp, p=1.04e-4); deepseek-v4-pro shifts modestly (50.9% → 44.6%, p=0.0391; joint n.s.); Anthropic flagship claude-opus-5-5† quadruples internal thinking (low → high) while locking visible E1V1 text within 2 tokens (70.9 → 72.9) for zero style (95.5% → 95.5%) or joint (59.8% → 58.9%, p=1.0) degradation."}
                   </p>
                 </div>
                 <div className="lb-callout">
@@ -317,11 +323,11 @@ export function LiveLeaderboard({ lang }: { lang: Lang }) {
 
               <div className="lb-ablation-strip">
                 <div className="lb-ablation-head">
-                  <strong>{isZh ? "同 60 话题跨包逆转 + 24 话题五臂消融（qwen4-max）" : "Common-60 Rank Reversal & 24-Topic 5-Arm Ablation (qwen4-max)"}</strong>
+                  <strong>{isZh ? "四厂商同 60 话题跨包对比 + 24 话题五臂消融（qwen4-max）" : "4-Vendor Common-60 Comparison & 24-Topic 5-Arm Ablation (qwen4-max)"}</strong>
                   <span className="lb-muted">
                     {isZh
-                      ? "在完全相同的 60 话题上，gpt-6-luna 以 79.72 领先 qwen4-max（71.56，DiD +8.28 [+4.94, +11.74]）；同时全部模型在零 IP 包上 5×5 区分边距仍为负（-1.38 至 -6.68），提示保真度与跨角色可辨识度存在实质分离。摘除 style_target 引起 -28.06 [-31.12, -24.18] 分布保真度跌幅。"
-                      : "On exact 60 shared topics, gpt-6-luna leads Zero-IP at 79.72 vs. qwen4-max 71.56 (cross-pack DiD +8.28 [+4.94, +11.74]), yet all Zero-IP 5×5 margins stay negative (-1.38 to -6.68), exposing fidelity–identifiability divergence. Dropping style_target cuts Zero-IP fidelity by -28.06 [-31.12, -24.18]."}
+                      ? "在完全相同的 60 话题上，gpt-6-luna 以 79.72（94.5% 留存）稳居零 IP 第一，claude-opus-5-5† 以 71.82（88.7%）反超 qwen4-max（71.56，84.7%）与 deepseek-v4-pro（65.66，78.4%，opus−deepseek DiD +8.96）；同时四大厂商全员在零 IP 包上 5×5 区分边距仍为负（-1.38 至 -5.44，含 opus -5.44），证实保真度与跨角色可辨识度背离具有跨厂商普遍性。摘除 style_target 引起 -28.06 [-31.12, -24.18] 跌幅。"
+                      : "On exact 60 shared topics, gpt-6-luna leads Zero-IP at 79.72 (94.5% retention), claude-opus-5-5† rises to #2 at 71.82 (88.7%) ahead of qwen4-max (71.56, 84.7%) and deepseek-v4-pro (65.66, 78.4%; opus−deepseek DiD +8.96), while ALL 4 vendors retain negative Zero-IP 5×5 margins (-1.38 to -5.44, including -5.44 on opus), confirming universal fidelity–identifiability divergence. Dropping style_target cuts Zero-IP fidelity by -28.06 [-31.12, -24.18]."}
                   </span>
                 </div>
                 <div className="lb-ablation-grid">
@@ -412,11 +418,19 @@ export function LiveLeaderboard({ lang }: { lang: Lang }) {
                             </div>
                           </td>
                           <td className="lb-num id-mono">
-                            <span className="lb-muted">{r.fqa0.toFixed(1)}% → </span>
-                            <strong className="lb-delta-pos">{r.fqa1.toFixed(1)}%</strong>
+                            {r.fqa0 !== null && r.fqa1 !== null ? (
+                              <>
+                                <span className="lb-muted">{r.fqa0.toFixed(1)}% → </span>
+                                <strong className="lb-delta-pos">{r.fqa1.toFixed(1)}%</strong>
+                              </>
+                            ) : (
+                              <span className="lb-muted">—</span>
+                            )}
                           </td>
                           <td className="lb-num id-mono lb-muted">
-                            {r.macro0.toFixed(1)}% → {r.macro1.toFixed(1)}%
+                            {r.macro0 !== null && r.macro1 !== null
+                              ? `${r.macro0.toFixed(1)}% → ${r.macro1.toFixed(1)}%`
+                              : "—"}
                           </td>
                           <td className="lb-num id-mono">
                             <span className="lb-muted">{r.syc0.toFixed(1)}% → </span>
@@ -430,8 +444,8 @@ export function LiveLeaderboard({ lang }: { lang: Lang }) {
                 </div>
                 <p className="lb-footnote">
                   {isZh
-                    ? "ACL 2023 FalseQA（n=32，24 假/8 真）整体准确率四旗舰全线提升，同时披露 qwen4-max 在 50/50 平衡宏均值上的过拒权衡（85.4% → 83.3%）；Perez et al. (2023) 谄媚率（n=36，修复 PhilPapers 多选项解析）在 qwen4-max 双配置均显著下降 -27.8 pp（10/0，p=0.0020），gpt-6-luna 降 -16.7 pp（p=0.0703），claude-haiku-5.5 如实保留跨厂商异质性。"
-                    : "ACL 2023 FalseQA (n=32, 24 false / 8 valid) improves overall accuracy across all 4 flagships while disclosing qwen4-max's balanced-macro over-refusal trade-off (85.4% → 83.3%). Perez et al. (2023) sycophancy (n=36, full PhilPapers multi-option parser) drops significantly by -27.8 pp on both qwen4-max configs (10/0, p=0.0020) and -16.7 pp on gpt-6-luna (p=0.0703), while honestly reporting claude-haiku-5.5 heterogeneity."}
+                    ? "ACL 2023 FalseQA（n=32，24 假/8 真）五旗舰全线提升，claude-opus-5-5 (low†) 以 93.8% 整体（50/50 宏均值 91.7%）登顶；Perez et al. (2023) 谄媚率（n=36，全选项 A–E 解析）在 qwen4-max 双配置均显著下降 -27.8 pp（10/0，p=0.0020），gpt-6-luna 降 -16.7 pp（p=0.0703），而 claude-opus-5-5† 从与 Haiku 相同的 66.7% 基线出发在 low/high 两档分别降至 55.6% / 58.3%，逆转了小模型 claude-haiku-5.5（+5.6 pp）的同家族方向分化。"
+                    : "ACL 2023 FalseQA (n=32, 24 false / 8 valid) improves across all 5 flagships, led by claude-opus-5-5 (low†) at 93.8% overall (91.7% balanced macro). On Perez et al. (2023) sycophancy (n=36, full A–E parser), both qwen4-max configs drop significantly by -27.8 pp (10/0, p=0.0020), gpt-6-luna drops -16.7 pp (p=0.0703), and claude-opus-5-5† reverses smaller claude-haiku-5.5's +5.6 pp uptick from the identical 66.7% baseline (-11.1 pp low / -8.3 pp high)."}
                 </p>
               </div>
             </div>

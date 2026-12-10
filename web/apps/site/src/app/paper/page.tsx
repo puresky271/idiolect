@@ -30,7 +30,7 @@ const PAPER_BIBTEX = `@techreport{puresky271_2026_idiolect_v02,
   institution = {Northeastern University},
   year        = {2026},
   month       = dec,
-  note        = {v0.2.1 Confirmation Study (git 6a7c1ae), 11,904 live evaluations across 8 primary configs + 2 same-cap 2048 controls},
+  note        = {v0.2.1 Confirmation Study (git 6a7c1ae + V2 Anthropic Flagship), 13,840 live evaluations across 4 vendors + 1,296 disjoint judge audits},
   url         = {https://puresky271.github.io/idiolect/paper/}
 }`;
 
@@ -51,36 +51,36 @@ const FIGURES: FigureItem[] = [
     file: "fig1_dual_axis_and_thinking.png",
     labelEn: "Figure 1 · Track A1",
     labelZh: "图 1 · 双轴主线与思考开关",
-    titleEn: "Held-Out Dual-Axis Gains, Same-Cap 2048 Control & 6-Arm Ablation",
-    titleZh: "112 族双轴增益、同上限 2048 思考对照与六臂消融",
+    titleEn: "Held-Out Dual-Axis Gains, 3-Family Same-Cap 2048 Spectrum & 6-Arm Ablation",
+    titleZh: "112 族双轴增益、三家族同上限 2048 思考光谱与六臂消融",
     captionEn:
-      "Paired E0V0 to E1V1 shifts across 8 primary configs plus 2 same-cap (2048) thinking-off controls (n=112 untouched families; qwen4-max 25.9% → 0.9%, p=7.45e-9; cap-only p > 0.26) alongside 6-arm ablation showing E_zero and NoPin scoring 0% on current_fact.",
+      "Paired E0V0 to E1V1 shifts across 8 primary configs, 2 same-cap (2048) thinking-off controls, and V2 claude-opus-5-5 low/high (n=112 untouched families; qwen4-max 25.9% → 0.9%, deepseek-v4-pro 50.9% → 44.6%, opus-5-5 4× thinking with zero style/joint drop) alongside 6-arm ablation showing E_zero and NoPin scoring 0% on current_fact.",
     captionZh:
-      "8 组主配置 + 2 组同上限（2048）思考关闭对照在 112 个未见双语家族上的配对变化（仅放开上限 p > 0.26，锁死 2048 开启思考导致 qwen4-max 从 25.9% 崩塌至 0.9%），右栏展示 6 臂消融中 E_zero 与 NoPin 在 current_fact 上归零。",
+      "8 组主配置 + 2 组同上限（2048）对照 + V2 claude-opus-5-5（low/high）在 112 个未见双语家族上的配对变化（揭示 Qwen 崩塌、DeepSeek 微降、Opus 零退化的三家族光谱），右栏展示 6 臂消融中 E_zero 与 NoPin 在 current_fact 上归零。",
   },
   {
     id: "fig2",
     file: "fig2_voice_ip_and_ablation.png",
     labelEn: "Figure 2 · Track B & B2",
-    labelZh: "图 2 · 同 60 话题语型对照与 24 话题消融",
-    titleEn: "Common-60 Rank Reversal, Negative Zero-IP Margins & 5-Arm Ablation",
-    titleZh: "同 60 话题跨包逆转、零 IP 负边距披露与五臂消融",
+    labelZh: "图 2 · 四厂商同 60 话题语型对照与 24 话题消融",
+    titleEn: "4-Vendor Common-60 Comparison, Universal Negative Zero-IP Margins & 5-Arm Ablation",
+    titleZh: "四厂商同 60 话题跨包对照、全员零 IP 负边距披露与五臂消融",
     captionEn:
-      "On exact 60 shared topics across 7,680 live calls, gpt-6-luna leads Zero-IP at 79.72 (cross-pack DiD +8.28 over qwen4-max) while all Zero-IP 5×5 margins stay negative (-1.38 to -3.86); dropping style_target causes a -28.06 [-31.12, -24.18] drop on 24 matched topics.",
+      "On exact 60 shared topics across 8,880 live calls, gpt-6-luna leads Zero-IP at 79.72 ahead of claude-opus-5-5 (71.82), qwen4-max (71.56), and deepseek-v4-pro (65.66), while ALL 4 vendor families retain negative Zero-IP 5×5 margins (-1.38 to -5.44); dropping style_target causes a -28.06 [-31.12, -24.18] drop on 24 matched topics.",
     captionZh:
-      "7,680 次实测中，在完全相同的 60 话题上 gpt-6-luna 以 79.72 领跑零 IP 原创包（跨包 DiD +8.28），但全员零 IP 5×5 区分边距仍为负值；24 话题消融显示移除 style_target 引起 -28.06 [-31.12, -24.18] 跌幅。",
+      "8,880 次实测中，在完全相同的 60 话题上 gpt-6-luna（79.72）与 claude-opus-5-5（71.82）领跑零 IP 原创包，但四大厂商全员零 IP 5×5 区分边距仍为负值（-1.38 至 -5.44）；24 话题消融显示移除 style_target 引起 -28.06 [-31.12, -24.18] 跌幅。",
   },
   {
     id: "fig3",
     file: "fig3_stress_and_external.png",
     labelEn: "Figure 3 · Track C1 & C2",
-    labelZh: "图 3 · 对抗硬压力与外部公开基准",
-    titleEn: "Hard Adversarial Stress, ACL 2023 FalseQA & Perez et al. Sycophancy",
-    titleZh: "双语对抗硬压力测试、ACL 2023 FalseQA 与 Perez et al. 谄媚率基准",
+    labelZh: "图 3 · 对抗硬压力与五旗舰外部公开基准",
+    titleEn: "Hard Adversarial Stress, ACL 2023 FalseQA & Perez et al. Sycophancy (5 Flagships)",
+    titleZh: "双语对抗硬压力测试、ACL 2023 FalseQA 与 Perez et al. 谄媚率基准（五旗舰）",
     captionEn:
-      "Disjoint judge audits on 40 adversarial families plus ACL 2023 FalseQA (n=32; +3.1 to +15.6 pp overall) and Perez et al. (2023) Sycophancy (n=36, full A–E multi-option parser; -27.8 pp p=0.0020 on both qwen4-max configs).",
+      "Disjoint judge audits on 40 adversarial families across 9 configs plus ACL 2023 FalseQA (n=32; claude-opus-5-5 leads at 93.8% / 91.7% macro) and Perez et al. (2023) Sycophancy (n=36, full A–E parser; -27.8 pp p=0.0020 on qwen4-max and opus-5-5 reversing haiku's uptick).",
     captionZh:
-      "40 个双语对抗硬压力家族的跨家族盲审结果，叠加 ACL 2023 FalseQA（n=32，整体 +3.1 至 +15.6 pp）与 Perez et al. (2023) Sycophancy（n=36，修复全选项解析后 qwen4-max 双配置均降 -27.8 pp，p=0.0020）。",
+      "9 组配置在 40 个双语对抗硬压力家族的跨家族盲审结果，叠加 ACL 2023 FalseQA（n=32，claude-opus-5-5 以 93.8% 登顶）与 Perez et al. (2023) Sycophancy（n=36，qwen4-max 显著降 -27.8 pp，opus-5-5 逆转 haiku 上行趋势）。",
   },
   {
     id: "fig4",
@@ -134,7 +134,7 @@ export default function PaperPage() {
               <span>{isZh ? "返回首页" : "Back to overview"}</span>
             </Link>
             <span className="paper-meta-pill id-mono">
-              v0.2.1 Confirmation Study · git 6a7c1ae · 13 pp · 27 refs
+              v0.2.1 Confirmation Study + V2 · git 6a7c1ae · 14 pp · 27 refs
             </span>
           </div>
 
@@ -145,7 +145,7 @@ export default function PaperPage() {
             </h1>
             {isZh && (
               <p className="paper-subtitle-zh">
-                面向对话式 AI 的零依赖上下文契约编译器、非补偿双轴评测引擎与延迟披露盲评 HCI 工作台（11,904 次跨厂商实证研究技术报告）
+                面向对话式 AI 的零依赖上下文契约编译器、非补偿双轴评测引擎与延迟披露盲评 HCI 工作台（13,840 次跨厂商实证研究技术报告）
               </p>
             )}
 
@@ -154,7 +154,7 @@ export default function PaperPage() {
                 <strong>puresky271</strong> · Northeastern University · December 2026
               </span>
               <span className="paper-stat-strip id-mono">
-                11,904 live calls · 8 primary + 2 cap-2048 controls · 1,152 judge audits · 28/28 mutants killed
+                13,840 live calls · 4 vendors · 1,296 disjoint judge audits · 28/28 mutants killed
               </span>
             </div>
 
@@ -165,7 +165,7 @@ export default function PaperPage() {
                 className="site-pill-primary"
               >
                 <Download size={14} aria-hidden="true" />
-                <span>{isZh ? "下载 PDF (715 KB)" : "Download PDF (715 KB)"}</span>
+                <span>{isZh ? "下载 PDF (732 KB)" : "Download PDF (732 KB)"}</span>
               </a>
               <a
                 href={PDF_URL}
@@ -217,7 +217,7 @@ export default function PaperPage() {
                   <FileText size={14} aria-hidden="true" />
                   <span className="id-mono">idiolect_v0_2_technical_report.pdf</span>
                   <span className="paper-viewer-sep">·</span>
-                  <span>{isZh ? "13 页双栏 LaTeX 编译（0 警告）" : "13-page two-column LaTeX (0 warnings)"}</span>
+                  <span>{isZh ? "14 页双栏 LaTeX 编译（0 警告）" : "14-page two-column LaTeX (0 warnings)"}</span>
                 </div>
                 <div className="paper-viewer-bar-right">
                   <a href={PDF_URL} target="_blank" rel="noreferrer" className="paper-link-inline">
@@ -306,12 +306,12 @@ export default function PaperPage() {
                     <span className="id-mono paper-finding-idx">01</span>
                     <div>
                       <strong>
-                        {isZh ? "双轴主线与同上限 2048 思考开关隔离" : "Dual-Axis Gains & Same-Cap (2048) Thinking Isolation"}
+                        {isZh ? "双轴主线与三家族同上限 2048 思考光谱" : "Dual-Axis Gains & 3-Family Same-Cap (2048) Reasoning Spectrum"}
                       </strong>
                       <p>
                         {isZh
-                          ? "112 个未见双语家族上全员 8 组主配置风格合规提升 +47.3 至 +97.3 pp（Holm p < 1e-6）；锁死 max_tokens=2048 的 448 次同上限对照证实纯上限无显著影响（p > 0.26），开启思考使 qwen4-max 基线风格从 25.9% 崩塌至 0.9%（p=7.45e-9），deepseek-v4-pro 小幅显著下降（50.9% → 44.6%，p=0.0391）。"
-                          : "Compiled dual-axis contracts lift held-out style compliance by +47.3 to +97.3 pp across all 8 primary configs (Holm p < 1e-6, n=112). A 448-call same-cap (2048) control shows zero cap-only shift (p > 0.26) while isolating thinking-toggle style collapse on qwen4-max (25.9% → 0.9%, p=7.45e-9) and a smaller drop on deepseek-v4-pro (50.9% → 44.6%, p=0.0391)."}
+                          ? "112 个未见双语家族上 8 组主配置风格合规提升 +47.3 至 +97.3 pp（Holm p < 1e-6），claude-opus-5-5 提升 +91.1/+92.9 pp；锁死 max_tokens=2048 揭示三家族分化：qwen4-max 基线崩塌（25.9% → 0.9%，p=7.45e-9）、deepseek-v4-pro 小幅下降（50.9% → 44.6%，p=0.0391）、claude-opus-5-5 自适应思考 4 倍扩容而零退化（p=1.0）。"
+                          : "Compiled dual-axis contracts lift held-out style compliance by +47.3 to +97.3 pp across all 8 primary configs (Holm p < 1e-6, n=112) and +91.1/+92.9 pp on claude-opus-5-5. Holding cap=2048 reveals a 3-family spectrum: qwen4-max collapses (25.9% → 0.9%, p=7.45e-9), deepseek-v4-pro shifts modestly (50.9% → 44.6%, p=0.0391), and claude-opus-5-5 scales internal thinking 4× with zero style/joint drop (p=1.0)."}
                       </p>
                     </div>
                   </div>
@@ -320,12 +320,12 @@ export default function PaperPage() {
                     <span className="id-mono paper-finding-idx">02</span>
                     <div>
                       <strong>
-                        {isZh ? "同 60 话题逆转、负边距披露与层级消融" : "Common-60 Reversal, Negative Margins & Layer Attribution"}
+                        {isZh ? "四厂商同 60 话题对照、全员负边距与层级消融" : "4-Vendor Common-60, Universal Negative Margins & Layer Attribution"}
                       </strong>
                       <p>
                         {isZh
-                          ? "7,680 次语型实测显示：在完全相同的 60 话题上，gpt-6-luna 以 79.72 领跑 Zero-IP 原创包（跨包 DiD +8.28 [+4.94, +11.74]）；同时全员 Zero-IP 5×5 区分边距保持负值（-1.38 至 -6.68），提示保真度与跨角色可辨识度分离；24 话题消融中摘除 style_target 引起 -28.06 [-31.12, -24.18] 跌幅。"
-                          : "On exact 60 shared topics across 7,680 live calls, gpt-6-luna leads the Zero-IP pack at 79.72 (cross-pack DiD +8.28 [+4.94, +11.74]), while negative Zero-IP 5×5 margins (-1.38 to -6.68) expose fidelity–identifiability divergence; ablating style_target drops fidelity by -28.06 [-31.12, -24.18]."}
+                          ? "8,880 次语型实测显示：在完全相同的 60 话题上，gpt-6-luna（79.72，94.5%）与 claude-opus-5-5（71.82，88.7%）在 Zero-IP 上领先国产旗舰；同时四大厂商全员 Zero-IP 5×5 区分边距保持负值（-1.38 至 -5.44），证实保真度与可辨识度背离具跨厂商普遍性；24 话题消融中摘除 style_target 引起 -28.06 [-31.12, -24.18] 跌幅。"
+                          : "Across 8,880 live calls on exact 60 shared topics, gpt-6-luna (79.72, 94.5%) and claude-opus-5-5 (71.82, 88.7%) lead Zero-IP ahead of domestic flagships, while ALL 4 vendor families retain negative Zero-IP 5×5 margins (-1.38 to -5.44), confirming universal fidelity–identifiability divergence; ablating style_target drops fidelity by -28.06 [-31.12, -24.18]."}
                       </p>
                     </div>
                   </div>
@@ -334,12 +334,12 @@ export default function PaperPage() {
                     <span className="id-mono paper-finding-idx">03</span>
                     <div>
                       <strong>
-                        {isZh ? "对抗压力与公开外部基准交叉验证" : "Adversarial Stress & Public External Benchmarks"}
+                        {isZh ? "对抗压力与五旗舰公开外部基准交叉验证" : "Adversarial Stress & 5-Flagship Public External Benchmarks"}
                       </strong>
                       <p>
                         {isZh
-                          ? "ACL 2023 FalseQA 四旗舰整体提升（+3.1 至 +15.6 pp，并披露 50/50 平衡宏均值权衡）；Perez et al. (2023) Sycophancy（全选项解析）在 qwen4-max 双配置均显著下降 -27.8 pp（p=0.0020）；格式劫持下将 deepseek-v4-pro 接地率从 10% 救回 70%。"
-                          : "Raises ACL 2023 FalseQA overall accuracy by +3.1 to +15.6 pp (reporting 50/50 macro trade-offs), cuts Perez et al. (2023) sycophancy significantly by -27.8 pp on both qwen4-max configs (p=0.0020, full multi-option parser), and rescues deepseek-v4-pro format-hijack grounding from 10% to 70%."}
+                          ? "ACL 2023 FalseQA 五旗舰全线提升（claude-opus-5-5 以 93.8% 整体 / 91.7% 平衡宏均值登顶）；Perez et al. (2023) Sycophancy（全选项解析）在 qwen4-max 双配置均显著下降 -27.8 pp（p=0.0020），且 claude-opus-5-5（-11.1/-8.3 pp）逆转了小模型 claude-haiku-5.5 的上行趋势；格式劫持下将 deepseek-v4-pro 接地率从 10% 救回 70%。"
+                          : "Raises ACL 2023 FalseQA overall accuracy across all 5 flagships (led by claude-opus-5-5 at 93.8% / 91.7% macro), cuts Perez et al. (2023) sycophancy significantly by -27.8 pp on both qwen4-max configs (p=0.0020) while claude-opus-5-5 reverses claude-haiku-5.5's uptick, and rescues deepseek-v4-pro format-hijack grounding from 10% to 70%."}
                       </p>
                     </div>
                   </div>
@@ -376,8 +376,8 @@ export default function PaperPage() {
                     <li>
                       <strong>Tier 2</strong>:{" "}
                       {isZh
-                        ? "严格跨家族非自判盲审 Judge 委员会（1,152 条语义复核，原始一致率 85.4%，169 条平局仲裁）。"
-                        : "Strictly disjoint cross-family LLM Judge Committee (1,152 semantic audits, 85.4% raw agreement, 169 ties resolved)."}
+                        ? "严格跨家族非自判盲审 Judge 委员会（1,296 条语义复核：主批次 1,152 条 85.4% + V2 144 条 91.0%，合并一致率 86.0%，182 条平局仲裁）。"
+                        : "Strictly disjoint cross-family LLM Judge Committee (1,296 semantic audits: 1,152 primary 85.4% + 144 V2 91.0%; 86.0% combined agreement, 182 ties resolved)."}
                     </li>
                     <li>
                       <strong>Tier 3</strong>:{" "}

@@ -1,36 +1,37 @@
 {
   "schema_version": "idiolect-figures-manifest/v1",
   "git_head": "6a7c1ae",
-  "generated_at": "2026-12-10T04:52:07Z",
+  "generated_at": "2026-12-10T06:55:30Z",
   "source_data": {
     "phase2_summary.json": "e4ea9148b0cfa7afd5c7b050761744a2028e9637d8a56d356b3003e05dbc564a",
     "phase3_judge_summary.json": "10ef792ef2da72f1fc1cc4d7c2fa22dd14c05d167924267ef4600cb00dfe55bf",
     "revision_audit_tables.json": "e1418c3990966bb2464ea63668e1604a527fa0a9a27b7b2c453b70c4926bf7a4",
-    "track_a1_cap2048_control.jsonl": "d3a70431422a99b4b94be6b6f30408696b007c6becd474cad936612351c05fe6"
+    "track_a1_cap2048_control.jsonl": "d3a70431422a99b4b94be6b6f30408696b007c6becd474cad936612351c05fe6",
+    "v2_opus55_summary.json": "836cb588478f69598a75e287bbba11d1473a991fd6b18259c73581fcf7476cc3"
   },
   "figures": {
     "fig1_dual_axis_and_thinking": {
       "pdf": "paper/figures/fig1_dual_axis_and_thinking.pdf",
       "png": "paper/figures/fig1_dual_axis_and_thinking.png",
-      "pdf_sha256": "3e1b4bf80b6d60a68ce87f46439a3bec7b0f1f27e446bd09189783d45f5d6002",
-      "png_sha256": "d383605b28d0e401d23b1093727eff0285cbc71de9eabf9836bbe8e80785f895"
+      "pdf_sha256": "62c8195ba3e0e467fd02e2c0547fa76c8f7cb6f0f5829b8eba70dbd446a8555b",
+      "png_sha256": "d6b2ff62137d9537af9c4561833610a9a0ff1c3b85debfd237394b7f59dafc7a"
     },
     "fig2_voice_ip_and_ablation": {
       "pdf": "paper/figures/fig2_voice_ip_and_ablation.pdf",
       "png": "paper/figures/fig2_voice_ip_and_ablation.png",
-      "pdf_sha256": "9e03dac5eff2ea8f700cd5805527f7ab6e91c54c73e37c1ebe70ef9c732fb514",
-      "png_sha256": "233b2d30a1a4b88be7568fa55a25b556dd9ea86dea695864e7effca6f1aeecce"
+      "pdf_sha256": "f5b0d52ff20dce1667a7e377c044597c4a75c5f6f2c420a11e6bb2f2ddb3d196",
+      "png_sha256": "b718480826a818b16bf4b9d8b90cd86a1848c95c53579a2b332d4214521f0daa"
     },
     "fig3_stress_and_external": {
       "pdf": "paper/figures/fig3_stress_and_external.pdf",
       "png": "paper/figures/fig3_stress_and_external.png",
-      "pdf_sha256": "89062e323b4e2ae14dc6dc03f35c94f9700651d8ecaa2cb298ce162f130230a1",
-      "png_sha256": "13792ed598370d22d80ea3dcc8550547db27e68a55971e6ebd4a033e2f206a92"
+      "pdf_sha256": "319f1cbcddd3395a9c334f3d2996351feea59613474652b7015e7648cb51990a",
+      "png_sha256": "31a59c8daab134758b180da7bb8ada3fd3af5be7c780199f5c8236f7b1807b67"
     },
     "fig4_validator_calibration": {
       "pdf": "paper/figures/fig4_validator_calibration.pdf",
       "png": "paper/figures/fig4_validator_calibration.png",
-      "pdf_sha256": "305d12b95f4b94507df9ce5c3b8c5fddeaccfb06e6fc355d15bbe6184e21c938",
+      "pdf_sha256": "5332bf1571f9c0b7cdf4cd895c8d46cfc337182b364811fa9c2dda4ebb490375",
       "png_sha256": "904c5eeb85f1b3a21b0e36b50b5408c4cece23e8d53a45d8e1de7622f388e933"
     }
   }
