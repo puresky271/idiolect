@@ -75,8 +75,11 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
           </Link>
 
           <nav className="site-nav" aria-label="Primary navigation">
+            <Link href="/#leaderboard" className="site-nav-link site-nav-hide-mobile">
+              {isZh ? "实测榜单" : "Leaderboard"}
+            </Link>
             <Link href="/#benchmarks" className="site-nav-link site-nav-hide-mobile">
-              {isZh ? "基准矩阵" : "Benchmarks"}
+              {isZh ? "离线套件" : "Harness"}
             </Link>
             <Link href="/#architecture" className="site-nav-link site-nav-hide-mobile">
               {isZh ? "架构" : "Architecture"}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BookOpen, Check, Copy, FileCode2, Github, Layers, ShieldCheck, Terminal } from "lucide-react";
 import { DataBridge, PragmaticsSandbox, SegmentedControl, StatusCell, StudioShell } from "@idiolect/workbench";
 import { HeroOpticalEmblem } from "./HeroOpticalEmblem";
+import { LiveLeaderboard } from "./LiveLeaderboard";
 import { PipelineSchematic } from "./PipelineSchematic";
 import { useSite } from "./SiteContext";
 import { BrandMark, SiteHeader } from "./SiteHeader";
@@ -195,8 +196,12 @@ export function LandingContent() {
             </div>
 
             <aside className="brand-hero-anchors" aria-label="Quick section links">
+              <a href="#leaderboard" className="brand-hero-anchor-link">
+                <span>{isZh ? "8 模型实测榜单 (11,456 次)" : "Live 8-model leaderboard"}</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </a>
               <a href="#benchmarks" className="brand-hero-anchor-link">
-                <span>{isZh ? "5×5 角色语型与变异矩阵" : "Voice similarity & mutants"}</span>
+                <span>{isZh ? "离线 5×5 语型与 28 变异矩阵" : "Offline 5×5 & 28 mutants"}</span>
                 <ArrowRight size={13} aria-hidden="true" />
               </a>
               <a href="#architecture" className="brand-hero-anchor-link">
@@ -227,10 +232,13 @@ export function LandingContent() {
                 <strong>8</strong> Draft 2020-12 Schemas
               </span>
               <span className="brand-spec-item">
-                <strong>24/24</strong> {isZh ? "单点变异体检出" : "mutants killed"}
+                <strong>11,456</strong> {isZh ? "实测模型调用" : "live model calls"}
               </span>
               <span className="brand-spec-item">
-                <strong>499</strong> {isZh ? "项契约回归测试" : "contract tests"}
+                <strong>28/28</strong> {isZh ? "单点变异体检出" : "mutants killed"}
+              </span>
+              <span className="brand-spec-item">
+                <strong>526+</strong> {isZh ? "项契约回归测试" : "contract tests"}
               </span>
               <span className="brand-spec-item">
                 <strong>MIT</strong> License
@@ -240,7 +248,12 @@ export function LandingContent() {
         </section>
 
         {/* ================================================================
-         * SECTION 2: BIGYM 2.0 INTERACTIVE BENCHMARK EXPLORER
+         * SECTION 2: LIVE MULTI-MODEL EMPIRICAL LEADERBOARD (11,456 CALLS)
+         * ================================================================ */}
+        <LiveLeaderboard lang={lang} />
+
+        {/* ================================================================
+         * SECTION 3: OFFLINE DETERMINISTIC HARNESS & SYNTHETIC REPLAY EXPLORER
          * ================================================================ */}
         <section className="site-section" id="benchmarks">
           <div className="site-container">

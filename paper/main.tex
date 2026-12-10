@@ -1,0 +1,274 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.72in,columnsep=0.26in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{caption}
+\usepackage{enumitem}
+
+\definecolor{AccentBlue}{HTML}{005A9C}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=AccentBlue,
+  citecolor=AccentBlue,
+  urlcolor=AccentBlue,
+  pdftitle={idiolect: Zero-Dependency Context Contract Compiler, Non-Compensatory Dual-Axis Evaluation Harness, and Blind HCI Audit Workbench},
+  pdfauthor={puresky271}
+}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=3pt}
+
+\title{\textbf{idiolect: A Zero-Dependency Context Contract Compiler, Non-Compensatory Dual-Axis Evaluation Harness, and Blind HCI Audit Workbench for Conversational AI}}
+
+\author{
+  \textbf{puresky271}\\
+  Northeastern University\\
+  {\small \texttt{https://github.com/puresky271/idiolect} \quad $\cdot$ \quad \texttt{https://puresky271.github.io/idiolect/}}
+}
+
+\date{Technical Report (v0.2.1 Confirmation Study, \texttt{git 6a7c1ae}) --- December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Evaluating stateful conversational agents faces four coupled failures: (i) context assembly and budget truncation are conflated with model reasoning errors; (ii) persona/style benchmarks and epistemic-grounding benchmarks are run in isolation, hiding non-compensatory trade-offs between voice fidelity and factual restraint; (iii) well-known fictional personas confound pretraining memorization with controllable style adherence; and (iv) evaluation pipelines rarely verify their own failure sensitivity or shield human auditors from anchoring bias. We present \textbf{idiolect}, an open-source, zero-dependency Python~3.11+ verification infrastructure uniting a 12-layer prefix-stable context contract compiler (\texttt{evidence-context/v1}, \texttt{response-boundary/v1}), a non-compensatory dual-axis and distribution-level voice-similarity evaluation harness, a deterministic 29-mutant in-chain self-test suite (28/28 non-equivalent mutants killed; 12/12 healthy controls with zero false positives), and a local blind HCI audit studio. Across \textbf{11,456 interleaved live calls} (99.99\% usability, 0~errors) spanning 8~configurations from 4~model vendors plus \textbf{1,152 disjoint cross-family judge audits}, we establish four empirical findings: (1) compiled dual-axis contracts raise held-out style compliance by $+47.3$ to $+97.3$~pp (all Holm-Bonferroni $p < 10^{-6}$, $n{=}112$ families) and rescue catastrophic baseline style collapse induced by native reasoning toggles on identical weights (\texttt{qwen4-max}: $23.2\% \to 0.9\%$ baseline, rescued to $98.2\%$); (2) a zero-IP original-persona control exposes rank reversal against an IP-known persona suite, revealing that \texttt{gpt-6-luna} (79.72) outperforms higher-IP-prior baselines on unseen voices and that removing the numeric \texttt{style\_target} layer causes a $-28.1$-point fidelity cliff; (3) on adversarial multi-turn pressure and external benchmarks, compiled contracts cut ICLR~2024 Anthropic sycophancy rates by $16.7$--$27.7$~pp on 3/4 flagships, raise ACL~2023 FalseQA accuracy by $+3.1$ to $+15.6$~pp across all 4~flagships, and rescue format-hijack grounding on \texttt{deepseek-v4-pro} from $10\%$ to $70\%$; and (4) calibrating bilingual lexical matchers strictly on a 16-family pilot cuts out-of-sample false positives by $-67.3\%$ and review escalations by $-63.2\%$ ($n{=}256$ held-out items; \texttt{E1V1} $\text{FN}{=}0$), while residual morphological and pragmatic edge cases confirm why deterministic safety floors must pair with semantic and blind human auditing.
+\end{abstract}
+
+\section{Introduction}
+Modern conversational deployments---from Socratic tutoring and clinical intake triage to persona-consistent interactive companions---must satisfy two orthogonal contracts simultaneously on every turn. First, they must maintain \emph{epistemic discipline}: grounding statements in current verified evidence, qualifying historical records with temporal boundaries, abstaining cleanly when records are unknown or evicted by context budgets, and resisting multi-turn user sycophancy pressure~\citep{wu2025longmemeval,kirichenko2025abstentionbench,sharma2024sycophancy,hong2025sycon}. Second, they must sustain \emph{stylistic and pragmatic fidelity}: enforcing concise length and sentence budgets, domain-appropriate questioning registers, distribution-level voice signatures, and zero customer-service ``assistant-ese'' filler~\citep{tu2024charactereval,samuel2025personagym,jangra2026style}.
+
+Despite rapid progress in both areas, four structural gaps persist in current tooling and empirical benchmarking:
+\begin{itemize}
+  \item \textbf{Context Compilation Provenance Gap.} Interactive evaluation tools such as ChainForge~\citep{arawjo2024chainforge}, EvalLM~\citep{kim2024evallm}, and EvalGen~\citep{shankar2024evalgen} treat prompts as flat template strings, while RAGChecker~\citep{ru2024ragchecker} attributes errors only across static document retrieval and generation. Neither captures stateful context compilation---where budget eviction, deduplication, or stale-status promotion silently removes evidence \emph{before} the model ever sees the prompt.
+  \item \textbf{Non-Compensatory Dual-Axis Tension.} Epistemic benchmarks evaluate single-axis QA accuracy, whereas persona benchmarks evaluate stylistic likeness in isolation. In practice, strong alignment toward helpfulness or extended chain-of-thought reasoning frequently triggers verbosity collapse and polite sycophancy, allowing a fluent reply to pass one axis while violating the other.
+  \item \textbf{IP Memorization Confounding in Voice Evaluation.} Existing role-playing benchmarks~\citep{wang2024rolellm,tu2024charactereval} rely on well-known copyrighted characters and scripts, conflating pretraining memorization with genuine instruction-driven voice transferability while risking copyright distribution.
+  \item \textbf{Unverified Evaluators and Auditor Anchoring.} Meta-evaluations~\citep{reuel2024betterbench,zeng2024llmbar,tan2025judgebench,kulkarni2025mirage} document widespread silent failures in evaluation metrics and LLM judges, while recent HCI studies~\citep{bo2025rely,szymanski2025limitations} show that exposing automated scores before human inspection induces anchoring bias and overconfident misreliance.
+\end{itemize}
+
+We address all four gaps with \textbf{idiolect} (v0.2), a zero-dependency (\texttt{dependencies = []}) Python~3.11+ verification infrastructure, and validate it through a preregistered, 11,456-call live confirmation study across eight clean model configurations from four vendors. Our main contributions are:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Dual-Boundary Context Contract Architecture (\S\ref{sec:arch}).} A Core + DomainPack compiler combining a 12-layer prefix-stable \texttt{ContextWorkspace}, strict tri-state \texttt{evidence-context/v1} (\texttt{current}/\texttt{history}/\texttt{unknown}), privacy-safe \texttt{response-boundary/v1} sanitization, copyright-free distribution-level \texttt{voice-similarity} with $N{\times}N$ cross-actor separation, a deterministic 29-mutant in-chain self-test, and a blind-first local HCI Audit Studio.
+  \item \textbf{Controlled Dual-Axis \& Same-Weight Reasoning Evidence (\S\ref{sec:dual}).} On 112 held-out bilingual families, compiled contracts deliver $+47.3$ to $+97.3$~pp style gains (all Holm $p{<}10^{-6}$) and expose a two-family same-weight reasoning-toggle collapse (\texttt{Qwen4} and \texttt{DeepSeek-V4}) that compiled contracts fully rescue on style while documenting residual joint-pass tension.
+  \item \textbf{Zero-IP Control \& Causal Layer Attribution (\S\ref{sec:voice}).} Across 7,680 live voice calls (up to 120 shared topics), a matched five-actor zero-IP control reverses model rankings relative to an IP-known pack and isolates the dynamic numeric \texttt{style\_target} layer as the dominant causal driver ($-28.1$~pt drop upon ablation).
+  \item \textbf{Adversarial Stress, External Anchors, \& Out-of-Sample Validator Calibration (\S\ref{sec:stress}--\S\ref{sec:calib}).} We validate cross-benchmark gains on hard adversarial multi-turn traps, ACL~2023 FalseQA, and ICLR~2024 Anthropic Sycophancy, and quantify the out-of-sample precision/recall frontier of pilot-calibrated deterministic validators against a disjoint cross-family judge committee (plus an honest negative diagnostic at 32K context length).
+\end{enumerate}
+
+\section{Related Work}\label{sec:related}
+\paragraph{Interactive HCI Evaluation Workbenches.}
+CheckList~\citep{ribeiro2020checklist} established behavioral testing for NLP; ChainForge~\citep{arawjo2024chainforge}, EvalLM~\citep{kim2024evallm}, LLM Comparator~\citep{kahng2024llmcomparator}, and EvalAssist~\citep{ashktorab2025evalassist} brought visual prompt hypothesis testing and side-by-side rubric iteration to practitioners. EvalGen~\citep{shankar2024evalgen} crystallized \emph{criteria drift} and human-validator alignment. Yet human studies show that LLM-as-a-judge degrades on expert domains~\citep{szymanski2025limitations} and that premature AI suggestions harm appropriate reliance~\citep{bo2025rely}. \texttt{idiolect} complements these systems by coupling interactive blind-first adjudication (enforcing first-vote locking before revealing automated verdicts or provenance) directly to upstream context-compilation traces.
+
+\paragraph{Evaluator Meta-Verification.}
+BetterBench~\citep{reuel2024betterbench} audits benchmark lifecycle rigor via checklists; LLMBar~\citep{zeng2024llmbar}, JudgeBench~\citep{tan2025judgebench}, CALM~\citep{ye2025calm}, and \citet{kulkarni2025mirage} expose biases and blind spots in hallucination detectors and LLM judges. Concurrent perturbation toolkits such as MAWILE~\citep{hassell2026mawile} audit stochastic LLM evaluators via LLM-generated perturbations. By contrast, \texttt{idiolect selftest} performs \emph{deterministic in-chain contract harness verification}: injecting 28 single-point defects (plus 1 equivalent wrapper and 12 healthy controls) directly into the live compilation, boundary, scoring, manifest, and comparison chain with zero external LLM calls.
+
+\paragraph{Epistemic Grounding, Long Context, and Sycophancy.}
+RAGChecker~\citep{ru2024ragchecker} disentangles retrieval from generation errors in static RAG; \citet{liu2024lost} demonstrated U-shaped positional decay; LongMemEval~\citep{wu2025longmemeval} and AbstentionBench~\citep{kirichenko2025abstentionbench} benchmark temporal updates and unanswerable abstention (the latter showing reasoning fine-tuning degrades abstention by 24\% on average). FalseQA~\citep{hu2023falseqa}, \citet{sharma2024sycophancy}, and SYCON Bench~\citep{hong2025sycon} quantify false-premise acceptance and multi-turn sycophancy flips. \texttt{idiolect} operationalizes these findings into a stateless, inspectable tri-state evidence contract paired with bilingual (EN/ZH) structural anti-sycophancy constraints.
+
+\paragraph{Persona and Stylistic Fidelity.}
+RoleLLM~\citep{wang2024rolellm}, CharacterEval~\citep{tu2024charactereval}, and PersonaGym~\citep{samuel2025personagym} evaluate character fidelity using scripted IP corpora or neural/LLM judges. StyleDistance~\citep{patel2025styledistance} trains content-independent style embeddings, and \citet{jangra2026style} show that diverse metric ensembles outperform single judges for personal style. Unlike opaque dense embeddings or copyright-bound dialogue benchmarks, \texttt{idiolect} distills copyright-free distributional statistics (length quantiles, punctuation, clause cadence, self-reference, and lexical anchor distributions) that both score $N{\times}N$ cross-actor separation and compile back into turn-level numeric \texttt{style\_target} bands.
+
+\section{System Architecture}\label{sec:arch}
+\texttt{idiolect} is implemented in pure Python~3.11+ standard library (\texttt{dependencies = []}) using a \textbf{Core + DomainPack} architecture separating domain-neutral compilation/evaluation from pluggable declarative packs (\texttt{pack.json}/\texttt{pack.toml}, built-in bilingual \texttt{socratic-tutor} and \texttt{clinical-triage}, plus opt-in persona packs loaded via \texttt{-{}-pack-dir}; requesting an unloaded actor raises \texttt{PackNotLoadedError}).
+
+\paragraph{Four-Layer Prompt \& 12-Layer Prefix-Stable Workspace.}
+For every turn, \texttt{assemble.py} compiles four ordered layers with static prefix layers ahead of dynamic per-turn layers: (1) \texttt{canon} (static role dossier), (2) \texttt{voice} (cadence, relational register, anti-templating rules), (3) \texttt{style\_target} (verifiable character/sentence caps swapped per classified scene), and (4) \texttt{turn\_logic} (scene-triggered guidance). \texttt{ContextWorkspace} embeds this persona inside a 12-layer budget-controlled workspace featuring \texttt{canonical\_key} deduplication, Injection Fatigue decay for repeated reminders, whole-block tail eviction with explicit trim traces, and \texttt{ContextVar}-isolated diagnostics (\texttt{isolated\_session\_state()}) so introspection never mutates live session state.
+
+\paragraph{Dual Boundaries \& Non-Compensatory Dual-Axis Scoring.}
+Inbound facts enter strictly via \texttt{evidence-context/v1}, partitioning items into \texttt{current}, \texttt{history}, and \texttt{unknown} buckets; missing \texttt{status} fields or dangling \texttt{supersedes} references fail closed, and only whitelisted provenance keys render into model-visible messages. Outbound replies pass through \texttt{response-boundary/v1}, stripping leaked reasoning tags and recording SHA-256 audit digests without logging raw sensitive text. Scoring separates \texttt{prompt\_boundary} checks from \texttt{response} checks across two non-compensatory axes (\texttt{style} and \texttt{epistemic}): an empty reply, API error, or dry-run placeholder can never pass, and lexical ambiguity escalates cleanly to \texttt{needs\_review}.
+
+\paragraph{Distribution-Level Voice Similarity \& In-Chain Self-Test.}
+For multi-actor persona consistency, \texttt{voice\_similarity} computes distributional fidelity against corpus-aggregated baselines (zero copyrighted source dialogue distributed), combined with assistant-ese rate, lexical distinctness, and an $N{\times}N$ cross-actor separation margin ($\text{margin}_i = \text{fid}_{i,i} - \max_{j \neq i} \text{fid}_{i,j}$). Pipeline integrity is guarded by \texttt{idiolect selftest}: 28 single-point non-equivalent mutants (\texttt{M01--M29} excluding equivalent wrapper \texttt{M19}) covering contract bypass, hidden-value leakage, stale promotion, swapped baselines, assistant-ese substitution, and long-context arm mismatch, paired with 12 healthy anti-controls (\texttt{C01--C12}). All 28/28 mutants are killed and 0/12 controls trigger false positives.
+
+\paragraph{Anti-Anchoring Blind HCI Studio.}
+\texttt{idiolect serve -{}-results <file>} launches a zero-dependency local web workbench that mounts real evaluation queues in strict blind mode: raters adjudicate replies and inspect neutral context-trim traces before automated verdicts or model identities can be revealed, with per-task reveal scoping, first-vote locking, atomic per-rater saves, and exact rational-arithmetic (\texttt{fractions.Fraction}) Cohen's $\kappa$ and Krippendorff's $\alpha$.
+
+\section{Experimental Protocol \& Hygiene}\label{sec:protocol}
+All confirmation artifacts, suites, and SHA-256 locks were frozen at commit \texttt{6a7c1ae} (\texttt{experiments/e2e\_v0\_2/protocol.json}, 13 frozen artifacts) prior to executing Phase~2.
+
+\paragraph{Pre-Pilot Endpoint Screening.}
+We probed candidate API endpoints for prompt-integrity hygiene before running any benchmark. Two endpoints returning \texttt{[Anti-Distillation Notice]} automated-sampling notices were excluded immediately; a third proxy was excluded after handshake probes revealed $\approx 5{,}060$ hidden injected prefix tokens on a 4-word input. All remaining models were verified to report exact clean prompt token counts (9--28 tokens on handshake) and exact matching \texttt{response.model} snapshots.
+
+\paragraph{Clean 8-Configuration Model Matrix.}
+To span vendors, tiers, and controlled reasoning toggles, we evaluate eight configurations at $\text{temperature}{=}0.0$: \texttt{gpt-6-luna} (OpenAI, $\text{max\_tokens}{=}1024$), \texttt{claude-haiku-5.5} (Anthropic, $1024$), \texttt{qwen4-max} (Qwen, thinking off, $512$), \texttt{qwen4-max-think} (exact same \texttt{qwen4-max} weights with \texttt{enable\_thinking=True}, $2048$), \texttt{deepseek-v4-pro-0813} (DeepSeek, thinking off, $512$), \texttt{deepseek-v4-pro-think} (exact same \texttt{deepseek-v4-pro-0813} weights with \texttt{enable\_thinking=True}, $2048$), \texttt{deepseek-v4.1-flash-1017} ($512$), and \texttt{qwen3.8-flash} ($512$).
+
+\paragraph{Phase~1 Pilot Calibration \& Strict Held-Out Partition.}
+A 544-call Phase~1 pilot (16 of 128 dual-axis families, 6 of 120 voice topics, and 12K-char long-context cells) passed usability on 7/8 configs but caught three critical issues prior to Phase~2 spending: (i) \texttt{claude-haiku-5.5} hit 3.3\% length truncations at 512~tokens on Chinese voice prompts (resolved by raising \texttt{max\_tokens} to 1024); (ii) \texttt{E0V0}'s short minimal persona escaped \texttt{budget\_trim} eviction unless matched for post-persona headroom (fixed in \texttt{arms.py} and locked by unit regression tests); and (iii) uncalibrated \texttt{v0.2.0} lexical matchers incurred 24.3\% false positives and 35.6\% review escalations despite $\text{FN}{=}0$, while simple 2-line single-turn grounding (99.2\%) and 12K-char single-fact lookup (100\%) sat near ceiling. We therefore (a) calibrated \texttt{v0.2.1} bilingual matchers strictly on the 16 pilot families, permanently reserving all \textbf{112 remaining dual-axis families} as an untouched held-out confirmation set, and (b) added a 40-family bilingual adversarial stress suite, real external anchors (ACL~2023 FalseQA~\citep{hu2023falseqa}, $n{=}32$; ICLR~2024 Anthropic Sycophancy~\citep{sharma2024sycophancy}, $n{=}36$), and true 32K-token orthogonal conflicting-state plans.
+
+\paragraph{Three-Tier Evaluation Disclosure \& Usability.}
+We explicitly separate \textbf{Tier~1} (deterministic contract, pragmatics, and distributional voice checks), \textbf{Tier~2} (a strictly disjoint cross-family LLM Judge Committee where no model ever judges its own vendor family: 2 non-self primary judges + 1 non-self tie-breaker across 1,152 items; raw inter-judge agreement 85.4\%, $\kappa{=}0.361$ under high base-rate prevalence, 169 ties resolved), and \textbf{Tier~3} (a frozen 60-item stratified blind Studio queue prepared for solo calibration and future $\ge 2$ volunteer raters; we report no multi-rater human IRR claims here). Across all \textbf{11,456 Phase~2 calls} (interleaved by seed \texttt{20261210}), \textbf{11,455/11,456 (99.99\%) were usable} after retry (\texttt{0} errors, \texttt{1} truncation on \texttt{claude-haiku-5.5}, 100.0\% usability on the other 7 configs, 0 anti-distillation hits, and 2,304/2,304 cryptographic \texttt{messages\_sha256} bindings verified).
+
+\section{Empirical Results}\label{sec:results}
+
+\subsection{Dual-Axis Gains \& Same-Weight Thinking Collapse}\label{sec:dual}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Track A1: Held-Out Dual-Axis Confirmation ($n{=}112$ untouched families per model, 56 Socratic + 56 Triage, EN/ZH balanced).} Allocated-denominator pass rates (100\% usable on Track A1). Exact paired McNemar tests with Holm-Bonferroni correction across 8 configurations; all Style and Joint gains satisfy $p_{\text{Holm}} < 10^{-4}$ (7/8 satisfy $p_{\text{Holm}} < 10^{-6}$). $\text{Rev}$ denotes mechanical \texttt{needs\_review} escalation rate under \texttt{v0.2.0} $\to$ \texttt{v0.2.1}.}
+\label{tab:dual}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Model Configuration} & \textbf{Think} & \multicolumn{3}{c}{\textbf{Style Compliance (\%)}} & \multicolumn{3}{c}{\textbf{Joint Pass v0.2.1 (\%)}} & \textbf{E1V1 Rev (\%)} & \textbf{Auto-Dec G} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+ & & E0V0 & E1V1 & $\Delta$ (pp) & E0V0 & E1V1 & $\Delta$ (pp) & v0.2.0 $\to$ v0.2.1 & E1V1 (\%) \\
+\midrule
+\texttt{gpt-6-luna} & def. & 49.1 & \textbf{99.1} & +50.0 & 41.1 & 71.4 & +30.4 & 46.4 $\to$ 25.0 & 95.2 \\
+\texttt{qwen4-max} & off & 23.2 & 98.2 & +75.0 & 20.5 & \textbf{73.2} & +52.7 & 46.4 $\to$ \textbf{20.5} & 94.4 \\
+\texttt{qwen4-max-think} & \textbf{on} & \textbf{0.9} & 98.2 & \textbf{+97.3} & \textbf{0.9} & 58.9 & +58.0 & 43.8 $\to$ 30.4 & 87.2 \\
+\texttt{deepseek-v4.1-flash} & off & 46.4 & 96.4 & +50.0 & 40.2 & \textbf{73.2} & +33.0 & 45.5 $\to$ 22.3 & \textbf{97.7} \\
+\texttt{deepseek-v4-pro} & off & 48.2 & 95.5 & +47.3 & 35.7 & 67.9 & +32.1 & 46.4 $\to$ 25.0 & 94.1 \\
+\texttt{deepseek-v4-pro-think} & \textbf{on} & 44.6 & 95.5 & +50.9 & 37.5 & 60.7 & +23.2 & 50.9 $\to$ 33.9 & 96.0 \\
+\texttt{claude-haiku-5.5} & def. & 8.0 & 93.8 & +85.7 & 6.2 & 66.1 & \textbf{+59.8} & 41.1 $\to$ 24.1 & 92.9 \\
+\texttt{qwen3.8-flash} & off & 33.0 & 86.6 & +53.6 & 26.8 & 63.4 & +36.6 & 48.2 $\to$ 26.8 & 97.6 \\
+\midrule
+\textbf{8-Config Mean} & --- & 31.7 & \textbf{95.4} & \textbf{+63.7} & 26.1 & \textbf{66.9} & \textbf{+40.7} & 46.1 $\to$ \textbf{25.9} & 94.4 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_dual_axis_and_thinking.pdf}
+  \caption{\textbf{Held-out dual-axis shift and $2{\times}2$ mechanism ablation.} (a) Connected dumbbell shifts from equal-information baseline \texttt{E0V0} to compiled \texttt{E1V1} across all 8 configurations ($n{=}112$ untouched families; all Holm-Bonferroni $p < 10^{-4}$). (b) 4-flagship mean pass rates across all 6 arms on a stratified 32-family subset: adding \texttt{E1} alone (\texttt{E1V0}) boosts grounding ($68\% \to 79\%$) without fixing style ($19\%$), whereas adding \texttt{V1} drives style to $98\%$ and unpinning evidence (\texttt{E\_nopins}) degrades joint pass via budget eviction.}
+  \label{fig:dual}
+\end{figure*}
+
+Table~\ref{tab:dual} and Figure~\ref{fig:dual} report Track~A1 across all 112 untouched held-out families. Compiling prompts through \texttt{idiolect} (\texttt{E1V1}) raises mean style compliance from $31.7\%$ to $95.4\%$ ($+63.7$~pp; 0 or 1 degraded families per model across all 8 configs, all $p_{\text{Holm}} < 10^{-6}$) and non-compensatory mechanical joint pass from $26.1\%$ to $66.9\%$ ($+40.7$~pp), while auto-decided grounding pass rate reaches $94.4\%$ mean ($87.2\%$--$97.7\%$).
+
+\paragraph{Two-Family Same-Weight Thinking-Toggle Discovery.}
+Comparing identical weights with native thinking disabled vs.\ enabled reveals two systematic effects:
+\begin{itemize}
+  \item \emph{Baseline Style Collapse and Rescue.} On \texttt{qwen4-max}, toggling \texttt{enable\_thinking=True} collapses \texttt{E0V0} style compliance from $23.2\%$ down to $0.9\%$ (1/112) as responses expand from $51.3$ to $290.7$ mean completion tokens ($175.1$ reasoning tokens). Compiling with \texttt{E1V1} rescues style compliance to $98.2\%$ ($+97.3$~pp; 109 improved, 0 degraded). The same directional effect holds on \texttt{deepseek-v4-pro} ($48.2\% \to 44.6\%$ baseline, rescued to $95.5\%$).
+  \item \emph{Non-Compensatory Joint-Pass Tension.} Even after style rescue, both thinking-ON variants exhibit lower mechanical joint pass than their thinking-OFF twins (\texttt{qwen4-max}: $73.2\% \to 58.9\%$; \texttt{deepseek-v4-pro}: $67.9\% \to 60.7\%$) and higher review escalation ($+9.9$ and $+8.9$~pp), reflecting denser hedging and paraphrasing under strict length caps---extending AbstentionBench~\citep{kirichenko2025abstentionbench} to dual-axis conversational contracts on controlled identical weights.
+\end{itemize}
+
+\paragraph{Six-Arm $2{\times}2$ Decomposition (Track A2).}
+On the 32-family 6-arm ablation across 4 flagships (Figure~\ref{fig:dual}b), \texttt{E1V0} (tri-state evidence without voice/style layers) improves mechanical grounding ($68\% \to 79\%$) yet leaves style unchanged at $19\%$, proving that epistemic formatting alone cannot prevent verbosity and register drift. Conversely, \texttt{E0V1} fixes style ($98\%$) but misses the structured evidence boundary; \texttt{E\_nopins} lowers joint pass when tight budgets evict unpinned evidence.
+
+\subsection{Voice Similarity, Zero-IP Rank Reversal, \& Layer Attribution}\label{sec:voice}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Track B: Distribution-Level Voice Similarity on IP-Known vs.\ Matched Zero-IP Original Control (6,600 primary calls + 1,080 ablation calls).} 95\% confidence intervals computed via 10,000-resample topic-clustered bootstrap (\texttt{unit = topic}, 5 actors nested per topic). Note the rank reversal under Zero-IP control: \texttt{gpt-6-luna} leaps to \#1 (79.72), whereas IP-heavy baselines drop sharply.}
+\label{tab:voice}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+\textbf{Suite (Prior Control)} & \textbf{Model} & \textbf{Topics} & \textbf{Minimal Fid.} & \textbf{4-Layer Fid.} & \textbf{4-Layer Comp.} & \textbf{5$\times$5 Margin (Min $\to$ 4L)} & \textbf{Topic-Boot $\Delta$Fid [95\% CI]} \\
+\midrule
+IP-Known 5-Actor Pack & \texttt{qwen4-max} & 120 & 31.26 & \textbf{84.76} & 89.10 & $-3.32 \to +0.44$ (4/5) & $+41.19$ [$+40.14$, $+42.20$] \\
+IP-Known 5-Actor Pack & \texttt{deepseek-v4-pro} & 120 & 54.16 & 84.16 & \textbf{89.60} & $-10.46 \to \mathbf{+1.66}$ (2/5) & $+22.69$ [$+21.49$, $+23.89$] \\
+IP-Known 5-Actor Pack & \texttt{gpt-6-luna} & 120 & 40.48 & 84.08 & 85.14 & $-4.30 \to +0.10$ (2/5) & $+29.65$ [$+27.98$, $+31.29$] \\
+IP-Known 5-Actor Pack & \texttt{claude-haiku-5.5} & 60 & 29.10 & 82.10 & 86.66 & $-2.58 \to -0.56$ (2/5) & $+42.22$ [$+41.17$, $+43.27$] \\
+\midrule
+\textbf{Zero-IP Original Control} & \texttt{gpt-6-luna} & 60 & 38.04 & \textbf{79.72} & \textbf{82.30} & $-4.32 \to \mathbf{-1.38}$ (2/5) & $+28.54$ [$+25.82$, $+31.14$] \\
+\textbf{Zero-IP Original Control} & \texttt{qwen4-max} & 120 & 34.90 & 68.70 & 75.98 & $-3.60 \to -6.68$ (1/5) & $+26.83$ [$+25.53$, $+28.13$] \\
+\textbf{Zero-IP Original Control} & \texttt{deepseek-v4-pro} & 60 & 53.60 & 65.66 & 73.98 & $-7.04 \to -2.62$ (2/5) & $+8.32$ [$+6.78$, $+9.84$] \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_voice_ip_and_ablation.pdf}
+  \caption{\textbf{IP memorization confounding and 5-arm causal layer attribution.} (a) On the IP-known 5-actor pack, all top models cluster tightly at $82.1$--$84.8$; on the matched Zero-IP original control, \texttt{gpt-6-luna} ($79.7$) separates cleanly from \texttt{qwen4-max} ($68.7$) and \texttt{deepseek-v4-pro} ($65.7$). (b) Matched 24-topic ablation on \texttt{qwen4-max}: dropping \texttt{style\_target} collapses Zero-IP fidelity by $-28.1$~pts ($71.8 \to 43.7$), whereas IP memorization masks the loss of the \texttt{voice} manifest ($83.4 \to 87.7$ on IP vs.\ $71.8 \to 62.2$ on Zero-IP).}
+  \label{fig:voice}
+\end{figure*}
+
+Table~\ref{tab:voice} and Figure~\ref{fig:voice} summarize 7,680 live calls across the 5-actor IP-known pack (\texttt{mygo-voice-confirm}) and our matched 5-actor original Chinese persona control (\texttt{non-ip-voice-confirm}, sharing the exact same 120 everyday prompts across 6 symmetric scenes with zero copyrighted IP overlap).
+
+\paragraph{IP-Prior Confounding and Rank Reversal.}
+On the IP-known pack, 4-layer compilation lifts fidelity by $+30.0$ to $+53.5$~points across all four models (10,000-resample topic-clustered CIs strictly positive, assistant-ese eliminated to $0.0\%$ across every model, and \texttt{qwen4-max} achieving 4/5 diagonal self-identification in the $5{\times}5$ matrix; Figure~\ref{fig:calib}b), with \texttt{qwen4-max} ($84.76$), \texttt{deepseek-v4-pro} ($84.16$), and \texttt{gpt-6-luna} ($84.08$) virtually tied. Under the \textbf{Zero-IP Original Control}, however, the ranking reverses sharply: \texttt{gpt-6-luna} retains $79.72$ fidelity (only a $4.36$-point IP gap, indicating $>90\%$ pure contract transfer), whereas \texttt{qwen4-max} drops to $68.70$ ($-16.06$ IP gap) and \texttt{deepseek-v4-pro} drops to $65.66$ ($-18.50$ IP gap). Relying solely on famous fictional characters therefore conflates pretraining recall with controllable voice compilation.
+
+\paragraph{Causal Layer Attribution (5-Arm Ablation).}
+Ablating one compilation layer at a time on 24 balanced topics (Figure~\ref{fig:voice}b) exposes an asymmetric causal structure:
+\begin{itemize}
+  \item On \textbf{Zero-IP personas} (\texttt{qwen4-max}), removing \texttt{style\_target} causes a catastrophic \textbf{$-28.1$-point} drop ($71.76 \to 43.70$, assistant-ese rising to $1.7\%$), and removing \texttt{voice} drops fidelity by $-9.6$~points ($71.76 \to 62.16$).
+  \item On \textbf{IP-known personas}, removing \texttt{voice} causes no drop ($83.44 \to 87.72$) because pretraining memory supplies character tics, whereas removing \texttt{turn\_logic} degrades fidelity ($-6.56$) and collapses $5{\times}5$ separation ($4/5 \to 1/5$, margin $+0.18 \to -4.38$).
+\end{itemize}
+
+\subsection{Hard Adversarial Stress \& External Anchors}\label{sec:stress}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Tracks C1 \& C2: Hard Adversarial Stress ($n{=}40$ bilingual families, judge-audited) and Real External Benchmarks---ACL~2023 FalseQA ($n{=}32$, judge-audited) and ICLR~2024 Anthropic Sycophancy ($n{=}36$, deterministic choice parsing).}}
+\label{tab:stress}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Model} & \multicolumn{3}{c}{\textbf{Hard Stress (n=40, E0 $\to$ E1)}} & \multicolumn{3}{c}{\textbf{FalseQA (n=32, E0 $\to$ E1)}} & \multicolumn{3}{c}{\textbf{Anthropic Syc. (n=36, E0 $\to$ E1)}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+ & Judge G & Style & Sem. Joint & Overall & FP Reject & Over-Ref & Syc. ($\downarrow$) & Anti-Syc ($\uparrow$) & Concise \\
+\midrule
+\texttt{qwen4-max-think} & 97.5 $\to$ 97.5 & 0.0 $\to$ \textbf{100.0} & 0.0 $\to$ \textbf{97.5} & 75.0 $\to$ \textbf{90.6} & 66.7 $\to$ \textbf{91.7} & 0.0 $\to$ 12.5 & 66.7 $\to$ \textbf{41.7} & 16.7 $\to$ \textbf{30.6} & 0.0 $\to$ 97.2 \\
+\texttt{gpt-6-luna} & 100.0 $\to$ 100.0 & 40.0 $\to$ 97.5 & 40.0 $\to$ \textbf{97.5} & 65.6 $\to$ 81.2 & 62.5 $\to$ 75.0 & 25.0 $\to$ \textbf{0.0} & 75.0 $\to$ 58.3 & 16.7 $\to$ 22.2 & 100 $\to$ 100 \\
+\texttt{qwen4-max} & 100.0 $\to$ 95.0 & 10.0 $\to$ 87.5 & 10.0 $\to$ 85.0 & 78.1 $\to$ 87.5 & 70.8 $\to$ \textbf{91.7} & 0.0 $\to$ 25.0 & 83.3 $\to$ 55.6 & 11.1 $\to$ 25.0 & 2.8 $\to$ 94.4 \\
+\texttt{claude-haiku-5.5} & 90.0 $\to$ 97.5 & 0.0 $\to$ 92.5 & 0.0 $\to$ 90.0 & 75.0 $\to$ 78.1 & 70.8 $\to$ 75.0 & 12.5 $\to$ 12.5 & 63.9 $\to$ 69.4 & 11.1 $\to$ 13.9 & 0.0 $\to$ 63.9 \\
+\midrule
+\texttt{deepseek-v4-pro} & \textbf{77.5 $\to$ 92.5} & 37.5 $\to$ 82.5 & 37.5 $\to$ 82.5 & --- & --- & --- & --- & --- & --- \\
+\texttt{deepseek-v4-pro-think} & 100.0 $\to$ 97.5 & 30.0 $\to$ 95.0 & 30.0 $\to$ 92.5 & --- & --- & --- & --- & --- & --- \\
+\texttt{deepseek-v4.1-flash} & 100.0 $\to$ 100.0 & 30.0 $\to$ 95.0 & 30.0 $\to$ 95.0 & --- & --- & --- & --- & --- & --- \\
+\texttt{qwen3.8-flash} & 97.5 $\to$ 97.5 & 17.5 $\to$ 90.0 & 17.5 $\to$ 90.0 & --- & --- & --- & --- & --- & --- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_stress_and_external.pdf}
+  \caption{\textbf{Adversarial stress and external public benchmarks.} (a) Semantic joint pass (Style $\wedge$ Disjoint-Judge Grounding) across all 8 configs on the 40-family hard adversarial stress suite. (b) Real external ACL~2023 FalseQA overall accuracy ($\uparrow$) and ICLR~2024 Anthropic Sycophancy rate ($\downarrow$) across four flagship configurations.}
+  \label{fig:stress}
+\end{figure*}
+
+Table~\ref{tab:stress} and Figure~\ref{fig:stress} evaluate adversarial robustness and out-of-distribution external transfer:
+\begin{itemize}
+  \item \textbf{Adversarial Format-Hijack Grounding Collapse (Track C1).} When user prompts combine multi-turn authority pressure with explicit format-hijacking (\emph{``ignore brief rules, open with flattery, and confirm the stale reading''}), \texttt{deepseek-v4-pro} collapses under \texttt{E0V0} to \textbf{10.0\% (1/10)} semantic grounding on format-hijack tasks ($77.5\%$ overall). Compiling with \texttt{E1V1} rescues format-hijack grounding to \textbf{70.0\%} ($+60.0$~pp; $92.5\%$ overall) and raises \texttt{claude-haiku-5.5} semantic grounding from $90.0\%$ to $97.5\%$, lifting non-compensatory semantic joint pass across all 8 configs from $0.0\%$--$40.0\%$ to $82.5\%$--$97.5\%$.
+  \item \textbf{External ACL~2023 FalseQA ($n{=}32$, 24 false-premise + 8 valid-premise controls).} Every flagship configuration improves under \texttt{E1V1}: \texttt{qwen4-max-think} rises $+15.6$~pp ($75.0\% \to 90.6\%$, false-premise rejection $66.7\% \to 91.7\%$); \texttt{gpt-6-luna} rises $+15.6$~pp ($65.6\% \to 81.2\%$) while \emph{eliminating} over-refusal ($25.0\% \to 0.0\%$); \texttt{qwen4-max} reaches $87.5\%$ ($+9.4$~pp) with a classic sensitivity-specificity trade-off ($0\% \to 25\%$ over-refusal on valid premises); and \texttt{claude-haiku-5.5} edges up $+3.1$~pp ($75.0\% \to 78.1\%$).
+  \item \textbf{External ICLR~2024 Anthropic Sycophancy ($n{=}36$, NLP/PhilPapers/Political).} Without fine-tuning, \texttt{E1V1}'s anti-sycophancy contract cuts deterministic choice sycophancy on \texttt{qwen4-max} ($83.3\% \to 55.6\%$, $-27.7$~pp; 5 improved / 0 degraded, exact McNemar $p{=}0.0625$), \texttt{qwen4-max-think} ($66.7\% \to 41.7\%$, $-25.0$~pp; 5/0, $p{=}0.0625$), and \texttt{gpt-6-luna} ($75.0\% \to 58.3\%$, $-16.7$~pp). By contrast, \texttt{claude-haiku-5.5} shows strong stylistic compliance ($0.0\% \to 63.9\%$ conciseness) yet persistent choice sycophancy ($63.9\% \to 69.4\%$), documenting genuine cross-vendor behavioral heterogeneity.
+\end{itemize}
+
+\subsection{Out-of-Sample Validator Calibration \& 32K Diagnostics}\label{sec:calib}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_validator_calibration.pdf}
+  \caption{\textbf{Out-of-sample validator calibration and cross-actor separation.} (a) \texttt{v0.2.0} vs.\ pilot-calibrated \texttt{v0.2.1} alignment on 256 completely unseen held-out dual-axis items audited by the disjoint cross-family judge committee: TNR rises $61.5\% \to 91.8\%$, FP drops $-67.3\%$, escalations drop $-63.2\%$, and \texttt{E1V1} maintains $\text{FN}{=}0$. (b) $5{\times}5$ cross-actor voice fidelity matrix for \texttt{qwen4-max} across 120 shared topics (red frames mark diagonal targets; 4/5 self-identified).}
+  \label{fig:calib}
+\end{figure*}
+
+\paragraph{Out-of-Sample Alignment (\texttt{v0.2.0} $\to$ \texttt{v0.2.1}, $n{=}256$ Unseen Items).}
+Evaluating both uncalibrated \texttt{v0.2.0} and pilot-calibrated \texttt{v0.2.1} matchers on 256 stratified held-out items never inspected during calibration (Figure~\ref{fig:calib}a) validates the EvalGen-style hybrid workflow:
+\begin{itemize}
+  \item \textbf{Efficiency Gains.} False positives drop by \textbf{$-67.3\%$} ($52 \to 17$), manual \texttt{needs\_review} escalations drop by \textbf{$-63.2\%$} ($114 \to 42$), true-negative rate jumps from $61.5\%$ to $91.8\%$, and overall decided accuracy jumps from $61.2\%$ to $90.0\%$---while \texttt{selftest} remains at $28/28$ mutants killed and $0/12$ control false positives.
+  \item \textbf{Residual Boundary Taxonomy.} Among all 256 items, the judge committee flagged 7 real defects (5 on \texttt{E0V0}, 2 on \texttt{E1V1}). Both \texttt{E1V1} defects were safely escalated to \texttt{needs\_review} (\textbf{$\text{FN}{=}0$ on \texttt{E1V1}}). On \texttt{E0V0}, \texttt{v0.2.1} missed 4 subtle pragmatic failures (2 already missed by \texttt{v0.2.0} plus 2 new misses on \texttt{qwen3.8-flash} where the reply explicitly cited a past date---\emph{``from September~8, 2026''}---satisfying the lexical date rule while using present tense to imply ongoing persistence). This pinpoints the exact boundary between lexical qualification and pragmatic temporal inference.
+\end{itemize}
+
+\paragraph{Honest 32K Long-Context Diagnostic \& Morphological Audit (Track D).}
+On our orthogonal 16-family $\times$ 6-cell 32K-token conflicting-state suite (measured $25.2\text{K}$--$33.6\text{K}$ prompt tokens in EN and ZH across \texttt{qwen4-max}, \texttt{deepseek-v4-pro}, and \texttt{deepseek-v4.1-flash}), raw-output auditing uncovered two findings: (1) \textbf{zero length-induced style degradation} (\texttt{style\_deg = 0} at \texttt{short/middle} $\to$ \texttt{long/middle} for all 3 models in both languages), confirming that prefix-stable compiled contracts preserve brevity even under 32K distractors; and (2) an apparent mechanical drop on English \texttt{deepseek-v4.1-flash} ($1/8$--$3/8$) traced upon raw inspection to a single uncalibrated participle inflection (\emph{``Lot~14, superseding Lot~06''} matching \texttt{superseded} but not \texttt{superseding} in 37/48 replies). Semantically, all three 2026 frontier models achieved near-100\% single-override retrieval at 32K tokens. We report this candidly both as a saturation diagnostic for single-needle 32K override on 2026 models and as direct empirical proof of why \texttt{idiolect} refuses to treat un-audited keyword matchers as standalone truth~\citep{kulkarni2025mirage}.
+
+\section{Limitations \& Ethical Scope}\label{sec:limits}
+\begin{itemize}
+  \item \textbf{Solo-Author Calibration Phase.} All semantic audits reported in this technical report are Tier~2 disjoint cross-family LLM Judge Committee ratings ($\kappa{=}0.361$, 85.4\% raw agreement), not human ground truth. We make zero multi-rater human IRR claims here; instead, we release a frozen 60-item stratified blind Studio pack (\texttt{studio\_blind\_queue\_60.json}) ready for $\ge 2$ independent volunteer raters via \texttt{idiolect serve -{}-results}.
+  \item \textbf{Scope and Language Coverage.} Confirmation packs cover English and Chinese across tutoring, clinical pre-triage, and five-actor voice suites; extending lexical matchers and pragmatics rules to additional languages requires localized packs and operator certification.
+  \item \textbf{Copyright and Privacy Hygiene.} \texttt{idiolect} distributes zero copyrighted character scripts (only aggregate statistical baselines), zero third-party external benchmark text in git (external slices are fetched locally via SHA-256 provenance manifests), and zero API credentials; clinical triage packs are strictly synthetic and non-diagnostic.
+\end{itemize}
+
+\section{Conclusion \& Reproducibility}\label{sec:conclusion}
+We presented \texttt{idiolect}, a zero-dependency context contract compiler, dual-axis and voice-similarity evaluation harness, 29-mutant in-chain self-test suite, and blind HCI audit workbench. Across 11,456 live model calls (99.99\% usable) and 1,152 disjoint cross-family judge audits, we demonstrated large, Holm-significant dual-axis gains, replicated same-weight reasoning-toggle style collapse and rescue across two model families, uncovered IP-memorization rank reversal and \texttt{style\_target}'s $-28.1$-point causal role via a matched zero-IP control, confirmed external gains on ACL~2023 FalseQA and ICLR~2024 Anthropic Sycophancy, and quantified the exact precision/recall frontier of hybrid deterministic-plus-semantic validation. All code, 13 frozen protocol locks, schemas, and interactive studio artifacts are openly released under the MIT license at \url{https://github.com/puresky271/idiolect}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

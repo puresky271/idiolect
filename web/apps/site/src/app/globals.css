@@ -1115,6 +1115,384 @@ a {
   }
 }
 
+/* ============================================================================
+ * 6B. LIVE MULTI-MODEL EMPIRICAL LEADERBOARD
+ * ============================================================================ */
+.lb-eyebrow-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 0.85rem;
+}
+
+.lb-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.lb-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+}
+
+.lb-meta-chip {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.lb-shell {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-1);
+  overflow: hidden;
+}
+
+.lb-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-0);
+}
+
+.lb-provenance-note {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.lb-panel {
+  padding: 1.25rem;
+}
+
+.lb-table-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.lb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.lb-table th {
+  text-align: left;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.lb-table td {
+  padding: 0.78rem 0.8rem;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+.lb-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.lb-table tbody tr:hover {
+  background: color-mix(in oklab, var(--surface-2) 55%, transparent);
+}
+
+.lb-table-compact th,
+.lb-table-compact td {
+  padding: 0.6rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+.lb-num {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.lb-model-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.lb-vendor-icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  padding: 3px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  box-sizing: border-box;
+}
+
+.lb-vendor-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+[data-theme="dark"] .lb-icon-mono {
+  filter: invert(1) brightness(1.08);
+}
+
+.lb-model-name {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.lb-inline-note {
+  display: block;
+  font-size: 0.7rem;
+  color: #f59e0b;
+  margin-top: 2px;
+}
+
+.lb-pill {
+  display: inline-block;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.lb-pill-accent {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--accent);
+}
+
+.lb-pill-warn {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+}
+
+.lb-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 210px;
+}
+
+.lb-bar-track {
+  position: relative;
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+  min-width: 90px;
+}
+
+.lb-bar-e1 {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #2563eb, #38bdf8);
+  border-radius: 999px;
+}
+
+.lb-bar-e0 {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgba(148, 163, 184, 0.55);
+  border-radius: 999px;
+  z-index: 2;
+}
+
+.lb-bar-label {
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.lb-delta-pos {
+  color: #10b981;
+  font-weight: 600;
+}
+
+.lb-delta-warn {
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+.lb-muted {
+  color: var(--ink-muted);
+}
+
+.lb-sub-tag {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.lb-ci-cell {
+  font-size: 0.76rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.lb-callout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 1.15rem;
+}
+
+.lb-callout {
+  padding: 0.95rem 1.05rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-0);
+}
+
+.lb-callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 0.4rem;
+}
+
+.lb-callout p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.lb-ablation-strip {
+  margin-top: 1.25rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border);
+}
+
+.lb-ablation-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.82rem;
+}
+
+.lb-ablation-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.lb-ablation-card {
+  padding: 0.75rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-0);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.lb-ablation-arm {
+  font-size: 0.74rem;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.lb-ablation-nums {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.76rem;
+  color: var(--ink-2);
+}
+
+.lb-split-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+
+.lb-subhead {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.82rem;
+}
+
+.lb-footnote {
+  margin: 0.85rem 0 0 0;
+  font-size: 0.78rem;
+  line-height: 1.58;
+  color: var(--ink-2);
+}
+
+.lb-calib-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.lb-calib-card {
+  padding: 1rem 1.05rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-0);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.lb-calib-label {
+  font-size: 0.74rem;
+  color: var(--ink-2);
+}
+
+.lb-calib-big {
+  font-size: 1.65rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+@media (max-width: 960px) {
+  .lb-callout-grid,
+  .lb-split-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .lb-ablation-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lb-calib-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brand-hero-left,
   .brand-hero-emblem,

@@ -1,0 +1,27 @@
+{
+  "source_data": [
+    "report/e2e_v0_2/phase2_20261210/phase2_summary.json",
+    "report/e2e_v0_2/phase2_20261210/phase3_judge_summary.json"
+  ],
+  "git_head": "6a7c1ae",
+  "palette": "okabe_ito_on_white",
+  "pdf_fonttype": 42,
+  "figures": {
+    "fig1": {
+      "pdf": "paper\\figures\\fig1_dual_axis_and_thinking.pdf",
+      "png": "paper\\figures\\fig1_dual_axis_and_thinking.png"
+    },
+    "fig2": {
+      "pdf": "paper\\figures\\fig2_voice_ip_and_ablation.pdf",
+      "png": "paper\\figures\\fig2_voice_ip_and_ablation.png"
+    },
+    "fig3": {
+      "pdf": "paper\\figures\\fig3_stress_and_external.pdf",
+      "png": "paper\\figures\\fig3_stress_and_external.png"
+    },
+    "fig4": {
+      "pdf": "paper\\figures\\fig4_validator_calibration.pdf",
+      "png": "paper\\figures\\fig4_validator_calibration.png"
+    }
+  }
+}
