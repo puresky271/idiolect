@@ -196,8 +196,8 @@ def main(argv=None, *, source_dir: Path | None = None) -> int:
     if empty and len(empty) == len([x for x in args.langs.split(",") if x.strip()]):
         raise SystemExit(
             f"[stop] 全部语言都没有语料（{empty}）——空语料会算出空画像，所以这里直接退出。\n"
-            f"       先跑 tools/corpus/build_gold.py，或用 IDIOLECT_CORPUS_DIR 指向语料目录"
-            f"（见 docs/02-corpus.md）。"
+            f"       先跑 packs/mygo/tools/corpus/build_gold.py，或用 IDIOLECT_CORPUS_DIR 指向语料目录"
+            f"（见 packs/mygo/docs/corpus-distillation.md）。"
         )
     print(text)
     return 0

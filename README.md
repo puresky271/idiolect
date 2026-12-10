@@ -157,7 +157,9 @@ messages = build_workspace_messages(
 |---|---|---|---|
 | **`socratic-tutor`** *(built-in)* | Bilingual (EN/ZH) Socratic questioning tutor | Concise questioning register, anti-answer-dumping, student knowledge tri-state (`mastered`, `prior_error`, `unprobed`) | `python -m idiolect eval --suite socratic-tutor --responses builtin:socratic-tutor.healthy` |
 | **`clinical-triage`** *(built-in)* | Bilingual (EN/ZH) clinical triage intake | Calm non-customer-service register, resolved-history vs. active-symptom isolation, diagnostic-overreach & false-premise refusal | `python -m idiolect eval --suite clinical-triage --responses builtin:clinical-triage.healthy` |
-| **`packs/mygo`** *(domain pack)* | 5-character corpus-distilled voice similarity & multi-scene stylometry (aggregate statistics only; 0 copyrighted dialogue lines) | Distributional fidelity against 5 character profiles & 130 scene baselines, composite anchor score, 5x5 cross-character separation, OOB & multi-turn drift | `python -m idiolect --pack-dir packs/mygo voice score --suite mygo-voice-similarity --responses builtin:mygo-voice-similarity.healthy` |
+| **`packs/mygo`** *(optional pack / v0.1 RP keepsake)* | 5-character corpus-distilled voice similarity pack & preserved early-origin RP keepsake (aggregate statistics only; 0 copyrighted dialogue lines) | Distributional fidelity against 5 character profiles & 130 scene baselines, composite anchor score, 5x5 cross-character separation, OOB & multi-turn drift | `python -m idiolect --pack-dir packs/mygo voice score --suite mygo-voice-similarity --responses builtin:mygo-voice-similarity.healthy` |
+
+> `packs/mygo` is explicitly decoupled from the domain-neutral core (requesting its actors without mounting `--pack-dir packs/mygo` raises `PackNotLoadedError`). Alongside serving as a multi-character `voice-similarity` benchmark, it preserves `idiolect`'s v0.1 roleplay heritage (including the standalone Claude/Codex Skill) as an opt-in keepsake for RP builders.
 
 To evaluate live probe JSONL outputs against corpus baselines directly:
 
@@ -205,14 +207,16 @@ Scope and explicit non-claims are documented in [`docs/CONCEPTUAL-MODEL.md`](doc
 
 - [`docs/CONCEPTUAL-MODEL.md`](docs/CONCEPTUAL-MODEL.md): HCI theory, related work, and explicit non-claims
 - [`docs/ARTIFACT.md`](docs/ARTIFACT.md): ACM Artifact claim-to-command verification table
-- [`docs/01-quickstart.md`](docs/01-quickstart.md): Setup, CLI walkthrough, and live probe workflow
-- [`docs/04-evaluation.md`](docs/04-evaluation.md): Voice similarity metrics, pooling, OOB safety, and drift audits
-- [`docs/08-context-workspace.md`](docs/08-context-workspace.md): 12-layer prefix-stable workspace specification
-- [`docs/09-evidence-grounding.md`](docs/09-evidence-grounding.md): Evidence contract, snapshot adapter, and dual-axis evaluation
-- [`docs/10-long-context-stress.md`](docs/10-long-context-stress.md): Factor-isolated long-context stress harness
-- [`docs/11-upgrade-guide.md`](docs/11-upgrade-guide.md): Versioning, plugin contract, and roadmap
-- [`docs/README.md`](docs/README.md): Full methodology index (`00` to `11`)
-- [`packs/mygo/README.md`](packs/mygo/README.md): MyGO 5-character corpus-distilled voice pack and IP notice
+- [`docs/quickstart.md`](docs/quickstart.md): Setup, built-in packs, CLI walkthrough, and local Audit Studio
+- [`docs/context-workspace.md`](docs/context-workspace.md): 12-layer prefix-stable workspace specification
+- [`docs/evidence-grounding.md`](docs/evidence-grounding.md): Evidence contract, snapshot/OTLP adapters, dual-axis gating, and blind auditing
+- [`docs/voice-evaluation.md`](docs/voice-evaluation.md): Voice similarity metrics, N x N separation, pooling, OOB safety, and drift audits
+- [`docs/long-context-stress.md`](docs/long-context-stress.md): Factor-isolated long-context stress harness
+- [`docs/cli-reference.md`](docs/cli-reference.md): Unified CLI commands, JSON Schemas, and CI integration
+- [`docs/plugins-and-versioning.md`](docs/plugins-and-versioning.md): Versioning, `DomainPack` / plugin contracts, and roadmap
+- [`docs/engineering-lessons.md`](docs/engineering-lessons.md): Distilled invariants and failure post-mortems
+- [`docs/README.md`](docs/README.md): Full documentation hub
+- [`packs/mygo/README.md`](packs/mygo/README.md): Optional 5-character voice reference pack, early-origin RP keepsake, and IP notice
 
 ## License
 

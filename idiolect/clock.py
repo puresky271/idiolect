@@ -85,7 +85,7 @@ def main(argv=None) -> int:
     if args.real:
         print(f"$env:{ENV_VAR} = 'real'")
         print("[warn] 真实时钟下跑出来的数字不能与 mock 批次比较："
-              "时段会变成隐藏变量（见 docs/04-evaluation.md 第 7 节）。")
+              "时段会变成隐藏变量（见 docs/voice-evaluation.md 第 7 节）。")
     elif args.set_iso:
         parse_spec(args.set_iso)  # 校验
         print(f"$env:{ENV_VAR} = '{args.set_iso}'")

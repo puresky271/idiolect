@@ -493,7 +493,7 @@ class AbBlindTests(unittest.TestCase):
 class ReadmeMetricNamingTests(unittest.TestCase):
     """N1 契约（2026-09-13 复审）：三语 README 旗舰表的头号指标必须是 composite，
     fidelity 必须标注为对照列——落地页不许再把 fidelity 叫作「像不像」
-    （docs/04 第 8 节已把那条列为常见误读，落地页与文档不得打架）。
+    （docs/voice-evaluation.md 第 8 节已把那条列为常见误读，落地页与文档不得打架）。
     smoke 的 README 对账只管字数表，指标命名由这里守。"""
 
     READMES = {

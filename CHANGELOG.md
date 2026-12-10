@@ -1,6 +1,6 @@
 # 变更记录
 
-版本策略见 [`docs/11-upgrade-guide.md`](docs/11-upgrade-guide.md) 第 3 节。
+版本策略见 [`docs/plugins-and-versioning.md`](docs/plugins-and-versioning.md) 第 3 节。
 
 ## v0.2.1（2026-12-11）
 

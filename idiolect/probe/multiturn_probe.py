@@ -14,7 +14,7 @@ probe_runner 的 composite 测的是静态分布拟合，测不到「第 1 轮�
     漂移的极端形态就是聊着聊着出戏）。
   · 漂移判定：前半段 vs 后半段的**合并计数泊松检验**（复用 accept_check 的
     实现，不重写第二份统计口径）。样本不足时照实打印「无结论」，不硬判——
-    这是 docs/00 §4.4 的纪律。
+    这是 docs/engineering-lessons.md C1 的纪律。
 
 用法：
   py -X utf8 tools/probe/multiturn_probe.py --label mt1                # 真跑（需 LLM_API_KEY）

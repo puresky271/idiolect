@@ -2,8 +2,8 @@
 同链变异自测、长上下文压力计划与离线 inspect 报告。
 
 入口在 `python -m idiolect` 的 `contract / bench / eval / run / compare / report /
-selftest / capabilities` 子命令；方法与边界见 docs/09-evidence-grounding.md 与
-docs/10-long-context-stress.md。
+selftest / capabilities` 子命令；方法与边界见 docs/evidence-grounding.md 与
+docs/long-context-stress.md。
 """
 from __future__ import annotations
 

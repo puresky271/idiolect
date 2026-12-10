@@ -1,6 +1,6 @@
 """乐奈「名词起手率」缺口：当前生产臂 vs 原作基线（非 prompt 手段的起点）。
 
-背景（原作基线见 `docs/03-features.md` 的句式结构一节）：乐奈原作起手 55% 是
+背景（原作基线见 `packs/mygo/docs/features-and-scenes.md`）：乐奈原作起手 55% 是
 **名词/体言直出**（五人最高；其余四人 38~42%），而主谓起手五个人都在 10~13%——
 她不是「不说主谓句」，是**换了一种起手**。两次 prompt 侧 A/B 都是负结论
 （+2.04pp，z=0.30 n.s.），所以这一项改用**非 prompt 手段**——但先要把缺口量准
@@ -51,7 +51,7 @@ def opening_shape(t: str) -> str:
 
 
 def corpus(char: str) -> list[str]:
-    require_corpus("cn")  # 空语料当场给出人话提示，别抛原始 traceback（见 docs/02-corpus.md）
+    require_corpus("cn")  # 空语料给出清晰提示（见 packs/mygo/docs/corpus-distillation.md）
     out = []
     for line in corpus_file("cn").read_text(encoding="utf-8").splitlines():
         if line.strip():

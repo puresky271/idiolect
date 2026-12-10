@@ -17,7 +17,7 @@
   · 带 `schema_version` 的输入走 `parse_evidence_context`：缺字段、未知字段、
     桶与状态不符、重复/悬空引用、时间矛盾、可见性违规、私有路径一律报错；
   · 不带版本的旧字典走兼容层：行为与旧实现一致（status 缺省为 current），但发
-    `DeprecationWarning`，迁移说明见 docs/11-upgrade-guide.md。
+    `DeprecationWarning`，迁移说明见 docs/plugins-and-versioning.md。
 
 渲染只输出白名单元数据（evidence_id、历史条目时间、安全 locator、允许的 provenance
 键）。opaque locator 只是定位符，不是权限凭证。
@@ -318,7 +318,7 @@ class TemporalEvidenceContext:
         warnings.warn(
             "无版本的证据字典走旧兼容层：缺失的 status 会按 current 处理。"
             f"新代码请写 schema_version={EVIDENCE_CONTEXT_SCHEMA!r} 并用 parse_evidence_context"
-            "（迁移说明见 docs/11-upgrade-guide.md）。",
+            "（迁移说明见 docs/plugins-and-versioning.md）。",
             DeprecationWarning, stacklevel=2)
         return cls(
             as_of=value.get("as_of"), scene_id=value.get("scene_id"),

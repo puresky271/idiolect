@@ -28,7 +28,7 @@
 （场景靠「茶/咖啡」触发本身是成立的，不必因为举例词换了就改触发词。）
 
 2026-09-12 示例复述整改：三个模块的「正例：」整句已全部改为**形态描述**
-（句数 + 每句承担什么 + 收尾落点）。依据见 `docs/00-methodology.md`：
+（句数 + 每句承担什么 + 收尾落点）。依据见 `packs/mygo/docs/features-and-scenes.md`：
 注入正文里的例句会被逐字复述（实测 22~27%），门禁见
 `test_scene_turn_logic.NoReusableExampleSentencesTests`。
 """

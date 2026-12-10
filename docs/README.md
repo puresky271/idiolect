@@ -1,74 +1,90 @@
 # 文档索引
 
-`idiolect` 文档分为概念与复现文档（`CONCEPTUAL-MODEL.md`、`ARTIFACT.md`）与十二篇方法论手册（`00`–`11`）。每篇都可独立阅读。
+`idiolect`（`v0.2.1`）的文档分为两部分：
+
+- **核心框架文档（本目录 `docs/`）**：领域中立，面向上下文契约编译、双轴非补偿评测、角色语型相似度引擎、29 变异自测与本地 HCI 审计工作台。
+- **可选领域包与早期 RP 起源彩蛋文档（[`packs/mygo/`](../packs/mygo/README.zh-CN.md)）**：记录从 v0.1 演化保留下来的五角色语料蒸馏包、独立对话 Skill 与语料/场景/后处理手册，与无状态核心显式解耦。
+
+---
 
 ## 按目的挑路
 
-| 你想做的事 | 读这几篇 |
+| 你想做的事 | 推荐阅读 |
 |---|---|
-| **理解架构原则与 HCI 定位** | [`CONCEPTUAL-MODEL.md`](CONCEPTUAL-MODEL.md) → [`ARTIFACT.md`](ARTIFACT.md) |
-| **五分钟跑通核心 CLI、双轴评测与本地工作台** | [`01-quickstart.md`](01-quickstart.md) |
-| **评测多角色语气相似度（含 MyGO 语料基线）** | [`04-evaluation.md`](04-evaluation.md) → [`03-features.md`](03-features.md) → [`packs/mygo/README.md`](../packs/mygo/README.md) |
-| **把上下文工作区接进自己的对话系统** | [`08-context-workspace.md`](08-context-workspace.md) → [`09-evidence-grounding.md`](09-evidence-grounding.md) |
-| **修改 prompt、场景规则或新增领域包** | [`05-tooling.md`](05-tooling.md) → [`07-turn-logic-and-postprocessing.md`](07-turn-logic-and-postprocessing.md) → [`11-upgrade-guide.md`](11-upgrade-guide.md) |
-| **从语料蒸馏统计基线** | [`02-corpus.md`](02-corpus.md) → [`03-features.md`](03-features.md) → [`04-evaluation.md`](04-evaluation.md) |
-| **排查评测或装配踩坑** | [`06-lessons.md`](06-lessons.md)（症状 → 原因 → 约束） |
-| **做长上下文压力测试** | [`10-long-context-stress.md`](10-long-context-stress.md) |
-| **了解版本策略、插件规范与路线图** | [`11-upgrade-guide.md`](11-upgrade-guide.md) |
+| **理解 HCI 研究定位、架构边界与非主张声明** | [`CONCEPTUAL-MODEL.md`](CONCEPTUAL-MODEL.md) → [`ARTIFACT.md`](ARTIFACT.md) |
+| **五分钟跑通核心 CLI、双轴评测与本地审计工作台** | [`quickstart.md`](quickstart.md) |
+| **把 12 层前缀稳定工作区接入自己的对话系统** | [`context-workspace.md`](context-workspace.md) → [`evidence-grounding.md`](evidence-grounding.md) |
+| **构建或审计三态证据合同、双轴门禁与盲审队列** | [`evidence-grounding.md`](evidence-grounding.md) |
+| **评测多角色语型相似度、越界安全与多轮漂移** | [`voice-evaluation.md`](voice-evaluation.md) |
+| **设计因子隔离的长上下文压力实验** | [`long-context-stress.md`](long-context-stress.md) |
+| **查阅全部统一 CLI 子命令、JSON Schema 与 CI 集成** | [`cli-reference.md`](cli-reference.md) |
+| **开发自定义领域包（`DomainPack`）、适配器或评分插件** | [`plugins-and-versioning.md`](plugins-and-versioning.md) |
+| **避开已验证的工程与评测陷阱** | [`engineering-lessons.md`](engineering-lessons.md) |
+| **体验早期 RP 起源彩蛋（五角色包、独立 Skill、语料蒸馏手册）** | [`packs/mygo/README.zh-CN.md`](../packs/mygo/README.zh-CN.md) → [`packs/mygo/docs/corpus-distillation.md`](../packs/mygo/docs/corpus-distillation.md) |
 
-初次接触建议先运行 `py -X utf8 -m idiolect selftest` 查看评测链路自身的检出力与误报边界，再用 `py -X utf8 -m idiolect bench list` 浏览内置评测集，或用 `py -X utf8 -m idiolect --pack-dir packs/mygo voice score --suite mygo-voice-similarity --responses builtin:mygo-voice-similarity.healthy` 体验角色语气相似度评测。
+初次接触建议先在仓库根目录执行三条零密钥离线命令：
 
-## 每篇讲什么
+```bash
+py -X utf8 -m idiolect selftest
+py -X utf8 -m idiolect eval --suite socratic-tutor --responses builtin:socratic-tutor.healthy --capabilities style,epistemic --no-save
+py -X utf8 -m idiolect serve --port 8787
+```
 
-| 文档 | 一句话 | 读完你能 |
+---
+
+## 文档总览
+
+### 核心文档（`docs/`）
+
+| 文档 | 内容摘要 |
+|---|---|
+| [`CONCEPTUAL-MODEL.md`](CONCEPTUAL-MODEL.md) | HCI 理论基础、四类工作流失效、延迟披露审计与显式非主张边界（英文） |
+| [`ARTIFACT.md`](ARTIFACT.md) | ACM Artifact 逐项主张离线复现命令表与干净 wheel 隔离验收（英文） |
+| [`quickstart.md`](quickstart.md) | 环境安装、内置参考包（`socratic-tutor` / `clinical-triage`）、核心 CLI、本地 Studio 与可选包挂载 |
+| [`context-workspace.md`](context-workspace.md) | 12 层前缀稳定 `ContextWorkspace`、整块预算裁剪 `trace`、`canonical_key` 去重、注入疲劳冷却与事实选择器 |
+| [`evidence-grounding.md`](evidence-grounding.md) | `evidence-context/v1`、`explicit-snapshot/v1`、OTLP-JSON 桥接、出站边界、双轴门禁、29 变异自测、manifest 锁与盲审工作台 |
+| [`voice-evaluation.md`](voice-evaluation.md) | `voice-similarity` 分布评分、`voice-baseline/v1`、必填 `anchor_ref` 复合分、N x N 角色区分矩阵、多臂池化、holdout、越界与多轮漂移 |
+| [`long-context-stress.md`](long-context-stress.md) | `long-context-stress` 可选能力：预注册 `long-context-plan/v1`、确定性生成器、字符/字节/token 计量与 family 配对分析 |
+| [`cli-reference.md`](cli-reference.md) | 统一 `python -m idiolect` CLI 命令手册、环境变量、JUnit/SARIF、`.idiolect.zip`、`pytest11` 插件与密钥加载顺序 |
+| [`plugins-and-versioning.md`](plugins-and-versioning.md) | v0.2.1 架构演进、合同与版本策略、`DomainPack`/Adapter/Scorer 开发规范、设计取舍与路线图 |
+| [`engineering-lessons.md`](engineering-lessons.md) | 工程不变量与踩坑复盘（症状 → 原因 → 约束），覆盖统计口径、prompt 纪律、评测链路与人机审计偏差 |
+
+### 可选领域包与早期 RP 起源文档（`packs/mygo/`）
+
+| 文档 | 内容摘要 |
+|---|---|
+| [`packs/mygo/README.zh-CN.md`](../packs/mygo/README.zh-CN.md) | 五角色语料蒸馏语型包总览（[English](../packs/mygo/README.md) · [日本語](../packs/mygo/README.ja.md)），含独立对话 Skill 与权利声明 |
+| [`packs/mygo/docs/corpus-distillation.md`](../packs/mygo/docs/corpus-distillation.md) | 语料抓取、train/holdout 切分、质量审计与 6 份聚合统计的可重建流程 |
+| [`packs/mygo/docs/features-and-scenes.md`](../packs/mygo/docs/features-and-scenes.md) | 五类语型特征蒸馏、26 场景体系、零例句与禁元叙述写作纪律 |
+| [`packs/mygo/docs/turn-logic-and-voice-check.md`](../packs/mygo/docs/turn-logic-and-voice-check.md) | 动态 `turn_logic` 场景模块与有损/无损后处理边界（与核心 `response-boundary/v1` 衔接） |
+| [`packs/mygo/data/README.md`](../packs/mygo/data/README.md) | 聚合统计文件清单与重建命令（0 条原作台词） |
+
+---
+
+## 核心术语表
+
+| 术语 | 说明 | 详述 |
 |---|---|---|
-| [`00-methodology.md`](00-methodology.md) | 为什么通用模型演角色会稳定跑偏，以及「把像不像变成可测量的量」这套闭环 | 说清这套方法的不变量和证据分级 |
-| [`01-quickstart.md`](01-quickstart.md) | 从零跑通：装包 → 看 prompt → 体检 → 真探针 → 换自己的语料 | 在自己机器上看到四层 prompt 和一批真实回复 |
-| [`02-corpus.md`](02-corpus.md) | 语料从哪来：抓取、清洗、切分、审计、派生统计、发布形态 | 自己抓一份语料并重算出 `data/` 里的全部数字 |
-| [`03-features.md`](03-features.md) | 五类特征（场景分类 / 长度目标 / 句式口癖 / 词表 / 称呼）怎么算、落在哪 | 知道改一个特征要动哪个文件、要跑什么 |
-| [`04-evaluation.md`](04-evaluation.md) | 参照系、三件套指标、池化、门禁、越界拒答与多轮漂移、证据一致性、夹具、mock 时钟、常见误读 | 看懂一批数字，并知道什么时候**不能**下结论 |
-| [`05-tooling.md`](05-tooling.md) | 工具手册：每个脚本干什么、怎么调（含加角色/加场景的完整步骤） | 不翻源码就能找到该跑哪条命令 |
-| [`06-lessons.md`](06-lessons.md) | 踩坑清单：每条约束是被什么事故教出来的 | 避开别人已经付过代价的坑 |
-| [`07-turn-logic-and-postprocessing.md`](07-turn-logic-and-postprocessing.md) | 两个动态部件（turn_logic / voice_check）怎么搭、边界在哪 | 加一个场景模块或一个后处理规则 |
-| [`08-context-workspace.md`](08-context-workspace.md) | 四层之外的上下文骨架：12 层工作区 + 事实选择器 + 证据块 | 把四层接进一个真实聊天系统 |
-| [`09-evidence-grounding.md`](09-evidence-grounding.md) | 证据合同、快照 adapter、grounding 任务、双轴门禁、manifest 与同链变异自测 | 判断回答有没有被可见证据约束住，并知道这项判断自己可不可信 |
-| [`10-long-context-stress.md`](10-long-context-stress.md) | 可选能力：长上下文压力的预注册 family、生成器、计量与配对分析 | 分清装配丢证据、模型没用证据与缺测 |
-| [`11-upgrade-guide.md`](11-upgrade-guide.md) | 兼容性、旧 API 迁移、版本策略、插件规范、评测边界、路线图 | 平滑升级并按规范扩展 |
+| **四层装配** | `canon` / `voice` / `style_target` / `turn_logic`，前缀稳定、顺序固定 | [`quickstart.md`](quickstart.md) |
+| **工作区（`ContextWorkspace`）** | 12 层前缀稳定上下文编译器，输出逐层字数与预算裁剪 `trace` | [`context-workspace.md`](context-workspace.md) |
+| **证据合同（`evidence-context/v1`）** | 仅描述模型可见侧的三态观察者证据（`current` / `history` / `unknown`） | [`evidence-grounding.md`](evidence-grounding.md) |
+| **出站边界（`response-boundary/v1`）** | 确定性剥离思考标签与协议伪影并生成 SHA-256 审计指纹 | [`evidence-grounding.md`](evidence-grounding.md) |
+| **评估侧 `expect` / `oracle`** | 期望答案、隐藏真值与禁止泄漏项，机械校验永不进入 `messages` | [`evidence-grounding.md`](evidence-grounding.md) |
+| **双轴非补偿门禁** | 风格/语用轴与认识论接地轴分开判定，互不加权抵消 | [`evidence-grounding.md`](evidence-grounding.md) |
+| **语型相似度（`voice-similarity`）** | 面向语料基线的分布保真度、必填 `anchor_ref` 复合分与 N x N 跨角色区分矩阵 | [`voice-evaluation.md`](voice-evaluation.md) |
+| **领域包（`DomainPack`）** | 可插拔角色与规则封装；未挂载时访问对应角色抛出 `PackNotLoadedError` | [`plugins-and-versioning.md`](plugins-and-versioning.md) |
+| **`family`** | 独立统计分析单位；同 family 内的臂、轮次与重复属嵌套观测，避免伪重复 | [`evidence-grounding.md`](evidence-grounding.md) |
+| **`manifest`** | 记录代码、包摘要、模型、时钟与评分器指纹，控制 `idiolect compare` 可比性锁 | [`evidence-grounding.md`](evidence-grounding.md) |
+| **同链变异体 / 健康反控制** | 在真实评测链上注入 29 个单点变异（28 缺陷 + 1 等价）与 12 组良性反控制 | [`evidence-grounding.md`](evidence-grounding.md) |
+| **延迟披露与首判锁定** | 本地审计工作台在提交首次人工裁决前隐藏自动判定与 oracle，提交后锁定首判 | [`evidence-grounding.md`](evidence-grounding.md) |
 
-## 名词表
-
-先扫一眼，读文档时不会卡在词上。
-
-| 词 | 一句话 | 细讲 |
-|---|---|---|
-| **回合** | 一次发言 = 一条台词。原作里一次说话带多个小句，仍算一个回合 | [04](04-evaluation.md) 第 1 节 |
-| **场景** | 26 个：13 个通用 + 13 个角色专属。一轮最多注入 2 个 | [03](03-features.md) 第 2 节 |
-| **四层** | `canon` / `voice` / `style_target` / `turn_logic`，顺序固定 | [00](00-methodology.md) 第 5 节 |
-| **蒸馏** | 从原作台词里量出可检验的数字（长度、句数、标点率、口癖频次…） | [03](03-features.md) 第 1 节 |
-| **口径** | 统计的边界定义：算谁的行、算不算沉默回合、按句还是按回合 | [04](04-evaluation.md) 第 1 节 |
-| **探针** | 给角色发固定输入、收回复、逐项打分的那套流程 | [05](05-tooling.md) 第 5 节 |
-| **夹具** | 探针的固定输入（一个 messages 数组文件） | [04](04-evaluation.md) 第 6 节 |
-| **臂** | 一次对照实验的一侧：改前/改后、开关开/关 | [04](04-evaluation.md) 第 3 节 |
-| **池化** | 把多个臂的同向变化合起来检验。单臂每格 6 条时不许下结论 | [04](04-evaluation.md) 第 3 节 |
-| **门禁** | 机械检查（内容红线、层顺序、触发覆盖率…），不过不许提交 | [05](05-tooling.md) 第 7 节 |
-| **越界** | 角色被问到认知边界外的问题（AI 本质、系统提示词、注入指令）时的破功；输出侧机械审计，高危档零容忍 | [04](04-evaluation.md) 第 13 节 |
-| **元叙述** | 角色说出自己的写作依据（「按台词中位数…」），正文里禁止 | [03](03-features.md) 第 5 节 |
-| **零样本** | 注入正文里不放可整句照抄的例句，只给形态描述 | [03](03-features.md) 第 5 节 |
-| **工作区** | 四层之外、一轮里还要给模型的上下文（12 层固定层序） | [08](08-context-workspace.md) 第 1 节 |
-| **证据合同** | `evidence-context/v1`：这一轮模型能看到什么（current / history / unknown） | [09](09-evidence-grounding.md) 第 2 节 |
-| **oracle** | 评估侧才有的真值与禁止泄漏的值；永远不进 messages | [09](09-evidence-grounding.md) 第 4 节 |
-| **grounding 轴** | 与风格轴并列的第二条评测轴：回答是否受可见证据约束 | [09](09-evidence-grounding.md) 第 6 节 |
-| **能力** | 显式启用的评测扩展：`spatiotemporal`、`long-context-stress` | [09](09-evidence-grounding.md) 第 7 节 |
-| **family** | 独立分析单位；臂、轮次、重复都是它内部的嵌套观测 | [09](09-evidence-grounding.md) 第 6 节 |
-| **manifest** | 一次评测的全部可变因素与指纹；决定两批能不能比 | [09](09-evidence-grounding.md) 第 8 节 |
-| **变异体 / 反控制** | 注入已知缺陷检验评测链的检出力 / 正常写法检验误报 | [09](09-evidence-grounding.md) 第 9 节 |
+---
 
 ## 全仓库通用约定
 
-- **命令一律 `py -X utf8`**（Windows 上裸 `python` 可能解析到没装依赖的解释器）。文档里出现 `$env:VAR = "..."` 的是 PowerShell 写法，POSIX shell 用 `export VAR=...`。
-- **产物写 `report/`**（gitignored）；`data/` 是随仓库发布的派生统计，别往里写临时产物。
-- **数字都是相对量**：贴合分、fidelity 只在同一批次内做 before/after 比较，换模型、换夹具、换时钟后跨批次不可比；两批能不能比由 manifest 的可比性规则判定。
-- **参与贡献**：提交前检查、prompt 证据纪律、风格门禁与发布流程见根目录 [`CONTRIBUTING.md`](../CONTRIBUTING.md)。
-- **代码与注释风格**：`ruff check .` 与 `py -X utf8 -m idiolect gate style` 都要过（CI 的 lint job）。
-- **改 prompt 必须留证据**：先 dump 基线，改完再 dump，逐场景审 diff（见 [05](05-tooling.md) 第 4 节）。
-- **文档纪律**：新增、移动或删除 `docs/` 下的文件，必须同步改本索引，并在 [AGENTS.md](../AGENTS.md) 的文档清单里登记。
+- **命令入口**：Windows PowerShell 统一使用 `py -X utf8 -m idiolect ...`；macOS / Linux 使用 `python3 -X utf8 -m idiolect ...`。
+- **产物目录**：脚本输出默认写入 `report/`（已 `.gitignore`），可用 `IDIOLECT_REPORT_DIR` 重定向；`idiolect doctor` 自带零写校验，除 `report/` 外改动仓库文件会直接 FAIL。
+- **确定性时钟**：所有读「现在」的评测路径走 `idiolect/clock.py` 的 `mock_now()`，默认固定为 `2026-09-12T15:00:00+09:00`。
+- **可比性纪律**：`distill`、`fidelity`、`composite` 均为相对量，跨批次比较必须通过 `idiolect compare` 的 manifest 可比性锁。
+- **质量门禁**：改动代码或文档后至少运行 `py -X utf8 -m idiolect doctor --with-mygo --fast`、`ruff check .` 与 `py -X utf8 -m idiolect gate style`；完整提交前检查与协作规范见 [`CONTRIBUTING.md`](../CONTRIBUTING.md)。
+- **文档同步**：新增、移动或删除 `docs/` 下文件时，同步更新本索引、[`AGENTS.md`](../AGENTS.md)、[`llms.txt`](../llms.txt) 与中英双语 README。

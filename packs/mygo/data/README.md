@@ -1,43 +1,43 @@
-# data/ —— 派生统计（不含原作文本）
+# `packs/mygo/data/` —— 派生聚合统计（不含原作文本）
 
-这里的文件是从原作台词**统计出来的聚合量**，随仓库发布，用来让「clone 下来就能跑」成立：prompt 里的数字、评分的基线、探针的参照系都读这些文件。
+本目录存放从外部本地语料**统计出来的聚合量**，随 `packs/mygo` 领域包发布，使离线评测与探针开箱可用。本目录**严禁包含任何原作台词、剧本或音频**。
 
-| 文件 | 内容 | 生成脚本 | 被谁消费 |
+| 文件 | 内容 | 生成命令 | 主要消费方 |
 |---|---|---|---|
-| `style_targets.json` | 每个角色的全局说话尺度：中位/p90 字数、句数、小句数、标点出现率、自称率、高频语气词 | `tools/distill/export_targets.py` | `tools/probe/prompt_patch.py`、`tools/probe/probe_runner.py`、`tools/offline_smoke.py`（**生产 prompt 不读它**：`idiolect/style_target.py` 是手抄的字面量，要人手同步） |
-| `scene_char_baseline.json` | 130 个 `角色\|场景` 组合的原作分布（条数、字数分位、句数分位） | `tools/distill/scene_char_baseline.py` | `tools/score/scene_distill.py` |
-| `scene_stats.json` | 逐场景的通用统计与角色侧对照 | `tools/distill/scene_stats.py` | 场景发现与文档 |
-| `tic_profile.json` | 每角色的口癖排行：频次、每万字出现率、句首/句末占比、专指度 | `tools/distill/tic_profile.py` | `idiolect/characters/*/voice.py` 的编写依据 |
-| `tic_by_scene.json` | 口癖按场景拆开的显著项 | `tools/distill/tic_by_scene.py` | 场景化口癖指引 |
-| `style_profiles.json` | 评分用的完整风格画像（均值/标准差/分位/出现率），探针在无语料时读它 | `tools/distill/export_profiles.py` | `tools/probe/probe_runner.py` |
+| `style_targets.json` | 5 角色全局说话尺度：字长中位/p90、句数、小句数、标点率、自称率、高频语气词 | `idiolect --pack-dir packs/mygo distill targets` | `idiolect/probe/`、`packs/mygo/tools/doctor_checks.py`（运行时尺度以 `idiolect_pack_mygo/style_target.py` 为准） |
+| `scene_char_baseline.json` | 130 个 `角色\|场景` 分布与 `anchor_density`（`--no-exemplars`） | `idiolect --pack-dir packs/mygo distill baseline --no-exemplars` | `idiolect/evals/voice_similarity.py`、`idiolect/score/scene_distill.py`、唯一 `anchor_ref` 派生源 |
+| `scene_stats.json` | 26 个跨角色场景统计与话题词表 `vocab`（`--no-exemplars`） | `idiolect --pack-dir packs/mygo distill stats --no-exemplars` | 场景分析与话题词表参考 |
+| `tic_profile.json` | 5 角色口癖排行：频次、每万字率、句首/句末占比、`specificity` | `python -m idiolect.distill.tic_profile` | `characters/*/voice.py` 口癖声称核对 |
+| `tic_by_scene.json` | 114 个 `角色\|场景` 显著口癖（`count >= 5`、`lift >= 1.4`） | `python -m idiolect.distill.tic_by_scene` | `SceneModule.tics` 唯一合法来源 |
+| `style_profiles.json` | train-only 完整分布画像（无 `anchor_density`，无原句） | `idiolect --pack-dir packs/mygo distill profiles` | 无本地语料时 `voice score` 与探针的默认 gold 画像 |
 
-两点说明：
+## 口径守卫
 
-1. **没有台词。** 原本的基线文件里带例句字段，发布前已用脚本剥掉（`--no-exemplars`）。要例句就自己抓语料重算，见 `docs/02-corpus.md`。
-2. **语料换代要重算。** `py -X utf8 tools/distill/export_profiles.py --check` 会比对已发布画像与新语料的重算结果；不一致说明语料换了版本，数字需要重新导出，否则 prompt 里的尺度与评分基线会对不上。
-3. **画像不导出 `anchor_density`**（2026-09-13 复审定死）：composite 的 anchor_ref 唯一来源是 `scene_char_baseline.json` 的派生值（`docs/04-evaluation.md` 第 2.1 节）。画像字段曾短暂存在，因与派生值构成双口径（乐奈差 28%）而移除——别把它加回来。
+1. **零原作台词**：`scene_char_baseline.json` 与 `scene_stats.json` 必须经 `--no-exemplars` 剥离例句字段；`tests/test_tooling_contracts.py` 与 `idiolect doctor --with-mygo` 持续扫描检查。
+2. **语料换代核验**：重跑前通过 `py -X utf8 -m idiolect --pack-dir packs/mygo distill profiles --check` 检查已发布画像与新语料是否一致。
+3. **`anchor_ref` 唯一口径**：`style_profiles.json` 刻意不导出 `anchor_density`；`composite` 的 `anchor_ref` 唯一来源是 `scene_char_baseline.json` 按样本数加权派生值（见 [`docs/voice-evaluation.md`](../../../docs/voice-evaluation.md)）。
 
-## 怎么重建这些文件
+## 重建步骤
 
-六个文件加起来就是下面这几条命令的产物。参数支持不统一，所以先说清路径怎么给（2026-09-13 逐个 `--help` 核过）：`export_targets` / `tic_profile` / `tic_by_scene` **没有 `--out`**，只能靠 `IDIOLECT_REPORT_DIR` 决定落到哪；`export_profiles` 直接写 `DATA`；只有 `scene_char_baseline` / `scene_stats` / `export_scene_targets` 带 `--out`。
+需先自备本地语料并设置 `IDIOLECT_CORPUS_DIR`（完整说明见 [`packs/mygo/docs/corpus-distillation.md`](../docs/corpus-distillation.md)）：
 
-```bash
-# 语料目录（本仓库不分发语料）
-export IDIOLECT_CORPUS_DIR=/path/to/gold           # PowerShell: $env:IDIOLECT_CORPUS_DIR = "D:\corpus\mygo-gold"
-# 让「默认写 report/」的三个脚本落到 data/
-export IDIOLECT_REPORT_DIR=data                    # PowerShell: $env:IDIOLECT_REPORT_DIR = "data"
+```powershell
+$env:IDIOLECT_CORPUS_DIR = "D:\corpus\mygo-gold"
+$env:IDIOLECT_DATA_DIR   = "packs/mygo/data"
+$env:IDIOLECT_REPORT_DIR = "packs/mygo/data"
 
-py -X utf8 tools/distill/export_targets.py                 # → data/style_targets.json
-py -X utf8 tools/distill/tic_profile.py                    # → data/tic_profile.json
-py -X utf8 tools/distill/tic_by_scene.py                   # → data/tic_by_scene.json
-py -X utf8 tools/distill/export_profiles.py                # → data/style_profiles.json（写 DATA，不受 REPORT_DIR 影响）
-py -X utf8 tools/distill/scene_char_baseline.py --no-exemplars --out data/scene_char_baseline.json
-py -X utf8 tools/distill/scene_stats.py        --no-exemplars --out data/scene_stats.json
-py -X utf8 tools/distill/export_scene_targets.py           # → idiolect/scene_length_targets.py（包内文件，原位更新）
+py -X utf8 -m idiolect --pack-dir packs/mygo distill targets
+py -X utf8 -m idiolect.distill.tic_profile
+py -X utf8 -m idiolect.distill.tic_by_scene
+Remove-Item Env:\IDIOLECT_REPORT_DIR
+
+py -X utf8 -m idiolect --pack-dir packs/mygo distill profiles
+py -X utf8 -m idiolect --pack-dir packs/mygo distill baseline --no-exemplars --out packs/mygo/data/scene_char_baseline.json
+py -X utf8 -m idiolect --pack-dir packs/mygo distill stats    --no-exemplars --out packs/mygo/data/scene_stats.json
+py -X utf8 -m idiolect --pack-dir packs/mygo distill scene-targets
+
+py -X utf8 -m idiolect --pack-dir packs/mygo distill profiles --check
+py -X utf8 -m idiolect doctor --with-mygo --fast
 ```
 
-后两条用 `--out` 而不是靠 `IDIOLECT_REPORT_DIR`，是为了不让它们的 `.md` 伴随产物一起写进 `data/`。
-
-2026-09-13 的实测：金标准 cn 语料（5548 条）跑完上面六条，六个文件的 **JSON 值与键序**与仓库里发布的版本逐字段一致（含 `scene_stats.json` 的 26 场景词表）——数字完全可重建。这是**内容级**结论：生成物与发布版可能在行尾与结尾换行上差一两个字节（Windows 上 Python 文本模式写 CRLF），所以别用 `git diff` 是否为空来判断，逐字段比较才算。
-
-这条结论依赖两个确定性修正：词表并列项按词排序、`logodds_signature` 的 top-N 截断加兜底排序（`set` 迭代序受哈希随机化影响，此前同一份语料两次跑出的词表会不同）。
+使用同一份语料重复执行，6 份 JSON 的键集合、键序与值跨进程逐字段一致（内容级可重建，行尾差异不计入）。

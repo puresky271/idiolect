@@ -8,7 +8,7 @@
 
 ## 开始之前
 
-- 先读 [`AGENTS.md`](AGENTS.md)（仓库结构与协作约定）和 [`docs/README.md`](docs/README.md)（按主题选择阅读路径）。如果改动涉及上下文装配、证据边界或评测统计，建议先看 [`docs/CONCEPTUAL-MODEL.md`](docs/CONCEPTUAL-MODEL.md) 与 [`docs/06-lessons.md`](docs/06-lessons.md)。
+- 先读 [`AGENTS.md`](AGENTS.md)（仓库结构与协作约定）和 [`docs/README.md`](docs/README.md)（按主题选择阅读路径）。如果改动涉及上下文装配、证据边界或评测统计，建议先看 [`docs/CONCEPTUAL-MODEL.md`](docs/CONCEPTUAL-MODEL.md) 与 [`docs/engineering-lessons.md`](docs/engineering-lessons.md)。
 - **能力边界**：idiolect 专注于无状态上下文契约编译、双轴与角色语型相似度评测、同链变异自测和离线 HCI 审计工作台。它不附带持久化记忆数据库、聊天记录存储或外部状态读写器；外部状态只能通过显式脱敏快照（`explicit-snapshot/v1`）进入。
 - 较大改动（新增评测能力、升级 JSON Schema / 合同版本、调整公共 API 或默认渲染）请先开 issue 说明动机与方案，避免重复返工。
 
@@ -31,7 +31,7 @@ py -X utf8 -m pip install -r requirements.txt  # 可选：pytest、探针与蒸�
 
 ```bash
 py -X utf8 -m idiolect doctor --with-mygo                           # 全量离线体检（含 MyGO 领域包与零写校验）
-py -X utf8 -m idiolect selftest                                     # 25 同链变异体 + 9 健康反控制
+py -X utf8 -m idiolect selftest                                     # 29 同链变异体（28 缺陷 + 1 等价）+ 12 健康反控制
 py -X utf8 -m pytest tests/ --basetemp=report/_pytest_tmp -q        # 全量契约与回归测试
 py -X utf8 -m ruff check .                                          # 静态检查（钉死版本 ruff==0.14.14）
 py -X utf8 -m idiolect gate style                                   # 编码、docstring、annotations 与简体规范
@@ -108,7 +108,7 @@ py -X utf8 .github/scripts/check_studio_wheel.py
 - 新增、移动或删除 `docs/` 下的文档时，同步更新 [`docs/README.md`](docs/README.md) 索引与 [`AGENTS.md`](AGENTS.md)。
 - 文档中不要硬编码 pytest 用例总数；量化指标须能由仓库内命令或已存档产物复核。
 - 中英双语 README（[`README.md`](README.md) 与 [`README.zh-CN.md`](README.zh-CN.md)）保持结构、指标口径与命令一致。
-- 面向用户的变更写入 [`CHANGELOG.md`](CHANGELOG.md)；影响兼容性的变更写入 [`docs/11-upgrade-guide.md`](docs/11-upgrade-guide.md)。
+- 面向用户的变更写入 [`CHANGELOG.md`](CHANGELOG.md)；影响兼容性的变更写入 [`docs/plugins-and-versioning.md`](docs/plugins-and-versioning.md)。
 
 ## 分支、提交与 PR
 
@@ -124,7 +124,7 @@ py -X utf8 .github/scripts/check_studio_wheel.py
 
 ## 发布流程
 
-1. 更新 `idiolect/__init__.py` 的 `__version__`、`packs/mygo/pyproject.toml` 版本（如需联动）、`CITATION.cff` 与 `CHANGELOG.md`，必要时更新 `docs/11-upgrade-guide.md`。
+1. 更新 `idiolect/__init__.py` 的 `__version__`、`packs/mygo/pyproject.toml` 版本（如需联动）、`CITATION.cff` 与 `CHANGELOG.md`，必要时更新 `docs/plugins-and-versioning.md`。
 2. 如改动了工作台前端，重新执行 `pnpm --dir web build:studio` 并将 `idiolect/studio_dist/` 纳入提交。
 3. 在待发布的干净 `main` 提交上跑通全套检查（`doctor --with-mygo`、`selftest`、`pytest`、`ruff check .`、`gate style`）。
 4. 构建发行包到 `report/release_vX.Y.Z/`（不污染仓库工作树）：

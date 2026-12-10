@@ -510,7 +510,7 @@ def composite_score(gold: dict, actual: dict, texts: Iterable[str],
 
     anchor_score 有封顶（min(ad/ref, 1)）：达到该角色自身常态即满分，
     超过常态的波动不可见——这是刻意不奖励堆锚点，代价与兜底指标见
-    docs/04-evaluation.md 第 2.1 节（饱和段）。
+    docs/voice-evaluation.md 第 2.2 节。
     """
     fid = style_fidelity(gold, actual)
     if anchor_ref is None:

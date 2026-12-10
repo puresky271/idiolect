@@ -1,99 +1,68 @@
 ---
 name: idiolect-evaluate
-description: "Run and read idiolect's evaluation loop on your own cast: build fixtures, dry-run the probe, run a real probe against an OpenAI-compatible endpoint, score with the four-step report, pool multiple arms, estimate power, and leave before/after prompt evidence. Use this skill whenever the user asks to prove a prompt change made replies more in character, wants to run the probe or probe_report, asks what fidelity or the scene fit score mean, wonders whether a score difference is real, or needs the gates that must pass before claiming an improvement. Covers the mock clock, the n=6-per-cell rule, pooling, the verbatim-copy audit, and the mechanical plus prompt-diff gates."
+description: "Run and interpret idiolect v0.2.1 evaluations: mutation selftest, dual-axis epistemic/style evaluation, voice-similarity N x N scoring, live probes, manifest comparability locks, and delayed-disclosure blind adjudication."
 ---
 
-# idiolect-evaluate：跑评测，并且知道什么时候不能下结论
+# idiolect-evaluate：执行评测并守住结论边界
 
-这套评测存在的唯一理由是：**「像不像」要变成可以测量、可以复现、可以否证的量**。
+权威参考：[`docs/evidence-grounding.md`](../../../docs/evidence-grounding.md)（双轴与自测）、[`docs/voice-evaluation.md`](../../../docs/voice-evaluation.md)（语型相似度与探针）与 [`docs/cli-reference.md`](../../../docs/cli-reference.md)。
 
-前置：角色包可跑（[`idiolect-cast`](../idiolect-cast/SKILL.md)）。方法学细节见 [`docs/04-evaluation.md`](../../../docs/04-evaluation.md)。
-
-## 1. 时钟先钉住
-
-角色对时段敏感（凌晨和下午的回复不一样），所以评测统一跑在固定的假白天：
+## 1. 先验链路自身再评模型
 
 ```bash
-py -X utf8 tools/mock_clock.py                                  # 看当前生效时间与来源
-py -X utf8 tools/mock_clock.py --set 2026-09-12T15:00:00+09:00  # 打印要设的环境变量行
+py -X utf8 -m idiolect clock                  # 确认评测时钟已固定在默认白天
+py -X utf8 -m idiolect selftest               # 28/28 缺陷变异体 + 1 等价 M19 + 0/12 反控制误报
+py -X utf8 -m idiolect doctor --with-mygo
 ```
 
-那条命令只**打印**环境变量（子进程改不了父 shell），贴进 shell 才生效。真实时钟下跑出的数字不能与 mock 批次比较。
-
-## 2. 夹具 → 干跑 → 真跑
+## 2. 双轴评测与可比性锁
 
 ```bash
-py -X utf8 tools/probe/make_fixtures.py                                   # 生成占位夹具（system 段为空）
-py -X utf8 tools/probe/probe_runner.py --label dry --dry-run \
-    --assemble --registry --runs 1                                        # 不调 LLM，只验证夹具与装配
-py -X utf8 tools/probe/probe_runner.py --label run1 \
-    --assemble --turn-logic --registry --cats 通用场景 --runs 3           # 真跑（要 LLM_* 三个环境变量）
+# 离线验证内置套件
+py -X utf8 -m idiolect eval --suite socratic-tutor --responses builtin:socratic-tutor.healthy --capabilities style,epistemic --html
+
+# 真实模型调用：先 --dry-run 估算，再显式确认上限
+py -X utf8 -m idiolect run --suite socratic-tutor --capabilities style,epistemic --dry-run
+py -X utf8 -m idiolect run --suite socratic-tutor --capabilities style,epistemic --yes --max-calls 12
+
+# 跨批次比较（自动校验 manifest 可比性锁与 family 配对统计）
+py -X utf8 -m idiolect compare report/experiments/<exp_a> report/experiments/<exp_b>
 ```
 
-**`--assemble` 不能省**：仓库自带的夹具 system 是空的，不加它测到的是「没有任何角色 prompt 的裸模型」。
-
-想要自己的夹具，就把真实运行时的 messages dump 放进 `fixtures/`（只换最后一条 user 内容）——来源顺序是 `fixtures/` 里最新的 `messages_<char>*.json`，再退到 `_offline_smoke_out/`。
-
-## 3. 打分：四步 + 可选池化
+## 3. 角色语型相似度与传统探针
 
 ```bash
-py -X utf8 tools/score/probe_report.py --label run1 --scenes crisis,comfort --cat 通用场景
-py -X utf8 tools/score/probe_report.py --off-labels run1 --on-labels run2   # 加两个臂才跑池化
+# 统一 voice-similarity 引擎（合成回放或真实探针 JSONL）
+py -X utf8 -m idiolect --pack-dir packs/mygo voice score --suite mygo-voice-similarity --responses builtin:mygo-voice-similarity.healthy
+py -X utf8 -m idiolect --pack-dir packs/mygo voice score --probe-jsonl report/probe_run1.jsonl
+
+# 探针 + 四件套报告 + 池化 / 功效 / 验收门禁
+py -X utf8 -m idiolect --pack-dir packs/mygo probe fixtures
+py -X utf8 -m idiolect --pack-dir packs/mygo probe run --label dry --dry-run --assemble --registry --runs 1
+py -X utf8 -m idiolect --pack-dir packs/mygo probe run --label run1 --assemble --turn-logic --registry --cats 通用场景 --runs 3 --intervention prompt
+py -X utf8 -m idiolect --pack-dir packs/mygo score report --label run1 --scenes crisis,comfort --cat 通用场景
+py -X utf8 -m idiolect --pack-dir packs/mygo score pool off_arm on_arm1,on_arm2
+py -X utf8 -m idiolect --pack-dir packs/mygo score power
+py -X utf8 -m idiolect --pack-dir packs/mygo gate accept --before base_arm --after new_arm
 ```
 
-四个指标必须**一起**看，少看一个就会得出错误结论：
+## 4. 延迟披露人工盲审与 IRR
 
-| 指标 | 看什么 | 误读方式 |
-|---|---|---|
-| `scene_distill` | 回复长度/句数与「同角色同场景原作分布」的贴合度 | 当绝对分用——它是相对量 |
-| `_repeat_rate` | 同一格多次回复是否互不重样 | 忽略它，把复读当成「稳定」 |
-| `_copy_audit` | 是否逐字照抄了注入正文里的句子 | 只看分数不看复述率 |
-| `scene_feedback` | 原作句与模型句并排 | 不看回复就下结论 |
-
-**单臂每格 6 条不下结论**：同一场景同一 prompt，贴合分能从 0.551 摆到 0.350，比要测的效应还大。要下结论就池化多臂（多个夹具/批次的同向变化），并用功效估算看样本量够不够：
+开放改写触发 `INCONCLUSIVE`（退出码 3）时，启动本地工作台进行盲审并计算精确有理数一致性：
 
 ```bash
-py -X utf8 tools/score/_pool_arms.py --off-labels … --on-labels …
-py -X utf8 tools/score/power_calc.py
+py -X utf8 -m idiolect serve --port 8787 --results report/experiments/<exp_id>/results.json
+py -X utf8 -m idiolect review irr rater1.json rater2.json
+py -X utf8 -m idiolect review align consensus.json report/experiments/<exp_id>/results.json
 ```
 
-## 4. 门禁（不过就别提交）
+## 5. 不得下结论的红线
 
-```bash
-py -X utf8 tools/offline_smoke.py                      # 零写零 LLM 的总闸（含单测）
-py -X utf8 tools/gates/voice_meta_gate.py              # 元叙述
-py -X utf8 tools/gates/_gen_scene_check.py             # 通用场景正文
-py -X utf8 tools/gates/_tl_deep_check.py               # 深模块
-py -X utf8 tools/gates/dump_prompt.py --all --matrix --phase before
-#   …改 prompt…
-py -X utf8 tools/gates/dump_prompt.py --all --matrix --phase after
-```
-
-prompt diff 门禁逐项确认：层顺序、块边界、触发范围、**无关场景零漂移**、预算、当前 user 与回复目标的位置。`--phase before` 是「深模块/通用场景开关全关」的 A/B 臂，不是改动前快照——比改动前后请用同一 phase。
-
-## 5. 什么时候该说「没有结论」
-
-- 每格样本 < 6 条，或只跑了一个臂 → 只能当线索。
-- 换了模型 / 夹具 / 时钟 → 跨批次不可比。
-- 分数涨了但回复更难读 → **读至少 6 条回复并和原作同场景并排看**，分数只负责筛嫌疑。
-- 「长度偏差」只用来找嫌疑人：灯的输出比参照长 5 倍，一半原因是她的省略号也计字数。
-- 两批的 manifest 判 `blocked` / `incomparable` → 不池化、不说「改善」；先补齐预注册干预或重跑。
-
-## 6. 第二条轴：grounding（显式启用）
-
-风格分高不代表回答受证据约束。需要查「当前/历史/未知、引用、错误前提、不可见信息」时：
-
-```bash
-py -X utf8 -m idiolect selftest                         # 先确认评测链自己能翻转判决、不误报
-py -X utf8 -m idiolect eval --suite <suite> --responses <回复集> --capabilities spatiotemporal --html
-py -X utf8 -m idiolect compare report/experiments/<A> report/experiments/<B>
-```
-
-- 默认只评风格；`spatiotemporal` / `long-context-stress` 不启用时 grounding 为 not_applicable，不阻塞。
-- 退出码：0 PASS / 1 FAIL / 3 INCONCLUSIVE（needs_review 未标注）。空回复、报错、干跑永远不算通过。
-- 内置回放是合成的，只验证链路；真实模型批次用 `idiolect run --yes --max-calls N`，先 `--dry-run` 看估算。
-- family 数低于预注册下限时 PASS 只表示「未检出违规」。
+- 单臂每格样本过小或 family 数低于预注册下限（`underpowered`）→ 只能作线索；
+- `idiolect compare` 判 `blocked` / `incomparable` → 禁止池化或宣称提升；
+- 仅看 `fidelity` 或忽略空回复/复读/越界 → 无效结论；
+- 合成回放与干跑仅验证链路，不能表述为真实模型表现。
 
 ---
 
-相关：[`docs/04-evaluation.md`](../../../docs/04-evaluation.md)（指标口径与常见误读）｜[`docs/09-evidence-grounding.md`](../../../docs/09-evidence-grounding.md)（grounding 轴）｜[`docs/06-lessons.md`](../../../docs/06-lessons.md) 的 C 组（评测方法踩过的坑）
+相关：[`docs/voice-evaluation.md`](../../../docs/voice-evaluation.md) ｜ [`docs/evidence-grounding.md`](../../../docs/evidence-grounding.md) ｜ [`docs/engineering-lessons.md`](../../../docs/engineering-lessons.md)

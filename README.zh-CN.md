@@ -157,7 +157,9 @@ messages = build_workspace_messages(
 |---|---|---|---|
 | **`socratic-tutor`** *（内置）* | 中英双语苏格拉底教学导师 | 启发式提问语域、禁止直接公布答案、学生知识三态（`mastered`、`prior_error`、`unprobed`） | `python -m idiolect eval --suite socratic-tutor --responses builtin:socratic-tutor.healthy` |
 | **`clinical-triage`** *（内置）* | 中英双语临床分诊预检 | 克制非客服语域、既往痊愈病史与当前症状隔离、越权诊断与错误前提拒答 | `python -m idiolect eval --suite clinical-triage --responses builtin:clinical-triage.healthy` |
-| **`packs/mygo`** *（领域包）* | 5 角色语料蒸馏语型相似度与多场景评测（仅聚合统计；含 0 条原作台词） | 对齐 5 个角色画像与 130 格场景基线的分布保真度、锚点复合分、5x5 跨角色辨识矩阵、越界拒答与多轮漂移 | `python -m idiolect --pack-dir packs/mygo voice score --suite mygo-voice-similarity --responses builtin:mygo-voice-similarity.healthy` |
+| **`packs/mygo`** *（可选包 / v0.1 RP 彩蛋）* | 5 角色语料蒸馏语型参考包与早期起源 RP 彩蛋（仅聚合统计；含 0 条原作台词） | 对齐 5 个角色画像与 130 格场景基线的分布保真度、锚点复合分、5x5 跨角色辨识矩阵、越界拒答与多轮漂移 | `python -m idiolect --pack-dir packs/mygo voice score --suite mygo-voice-similarity --responses builtin:mygo-voice-similarity.healthy` |
+
+> `packs/mygo` 与领域中立核心显式解耦（未挂载 `--pack-dir packs/mygo` 直接请求其中角色会抛出 `PackNotLoadedError`）。它既是多角色 `voice-similarity` 评测参考包，也是给 AI RP 同好保留的 v0.1 早期起源彩蛋（内含独立 Claude/Codex 对话 Skill 与语料蒸馏手册）。
 
 可直接对真实模型探针产物（JSONL）进行语型相似度评分：
 
@@ -205,14 +207,16 @@ python -m idiolect --pack-dir packs/mygo voice score --probe-jsonl report/probe_
 
 - [`docs/CONCEPTUAL-MODEL.md`](docs/CONCEPTUAL-MODEL.md)：HCI 理论框架、相关工作与边界声明
 - [`docs/ARTIFACT.md`](docs/ARTIFACT.md)：ACM Artifact 逐项主张复现命令总表
-- [`docs/01-quickstart.md`](docs/01-quickstart.md)：环境安装、CLI 速查与真实探针流程
-- [`docs/04-evaluation.md`](docs/04-evaluation.md)：角色语型相似度指标、池化、越界安全与多轮漂移
-- [`docs/08-context-workspace.md`](docs/08-context-workspace.md)：12 层前缀稳定上下文工作区规格
-- [`docs/09-evidence-grounding.md`](docs/09-evidence-grounding.md)：证据合同、显式快照与双轴 grounding 评测
-- [`docs/10-long-context-stress.md`](docs/10-long-context-stress.md)：因子隔离长上下文压力测试
-- [`docs/11-upgrade-guide.md`](docs/11-upgrade-guide.md)：版本策略、插件规范与路线图
-- [`docs/README.md`](docs/README.md)：完整方法论文档索引（`00` 至 `11`）
-- [`packs/mygo/README.md`](packs/mygo/README.md)：MyGO 5 角色语料蒸馏语型包与权利声明
+- [`docs/quickstart.md`](docs/quickstart.md)：环境安装、内置参考包、CLI 速查与本地审计工作台
+- [`docs/context-workspace.md`](docs/context-workspace.md)：12 层前缀稳定上下文工作区规格
+- [`docs/evidence-grounding.md`](docs/evidence-grounding.md)：证据合同、快照/OTLP 适配器、双轴门禁与盲审工作台
+- [`docs/voice-evaluation.md`](docs/voice-evaluation.md)：角色语型相似度、N x N 区分矩阵、池化、越界安全与多轮漂移
+- [`docs/long-context-stress.md`](docs/long-context-stress.md)：因子隔离长上下文压力测试
+- [`docs/cli-reference.md`](docs/cli-reference.md)：统一 CLI 命令手册、JSON Schema 与 CI 集成
+- [`docs/plugins-and-versioning.md`](docs/plugins-and-versioning.md)：版本策略、`DomainPack` / 插件规范与路线图
+- [`docs/engineering-lessons.md`](docs/engineering-lessons.md)：工程不变量与踩坑复盘
+- [`docs/README.md`](docs/README.md)：完整文档导航中心
+- [`packs/mygo/README.zh-CN.md`](packs/mygo/README.zh-CN.md)：可选 5 角色语型参考包、早期 RP 起源彩蛋与权利声明
 
 ## 许可协议
 
