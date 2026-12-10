@@ -38,7 +38,7 @@ const VISUAL_BAR_DATA: Record<
     subZh:
       "60 个零 IP 原创共享话题上的 4 层语型保真度（9 家独立厂商）。虚线刻度为极简基线；绿色徽标代表 5×5 跨角色区分边距统计显著为正（M > 0）。",
     items: [
-      { id: "muse", line1: "Muse", line2: "Wonder", vendor: "muse", value: 84.2, baseline: 36.4, badge: "M +1.48", badgeTone: "pos", detailEn: "Zero-IP 84.24 [83.58, 84.62] · M=+1.48 [+1.22, +1.72] (2/5 ID) · IP 90.54 · 93.0% retention", detailZh: "零 IP 84.24 [83.58, 84.62] · M=+1.48 [+1.22, +1.72]（2/5 自识别）· IP 90.54 · 93.0% 留存" },
+      { id: "muse", line1: "Muse", line2: "Wonder", vendor: "meta", value: 84.2, baseline: 36.4, badge: "M +1.48", badgeTone: "pos", detailEn: "Zero-IP 84.24 [83.58, 84.62] · M=+1.48 [+1.22, +1.72] (2/5 ID) · IP 90.54 · 93.0% retention", detailZh: "零 IP 84.24 [83.58, 84.62] · M=+1.48 [+1.22, +1.72]（2/5 自识别）· IP 90.54 · 93.0% 留存" },
       { id: "gemini", line1: "Gemini 4", line2: "Neon", vendor: "google", value: 83.3, baseline: 35.1, badge: "M +0.96", badgeTone: "pos", detailEn: "Zero-IP 83.28 [82.56, 83.80] · M=+0.96 [+0.66, +1.20] (3/5 ID — highest) · IP 87.34 · 95.4% retention", detailZh: "零 IP 83.28 [82.56, 83.80] · M=+0.96 [+0.66, +1.20]（3/5 自识别最高）· IP 87.34 · 95.4% 留存" },
       { id: "minimax", line1: "MiniMax", line2: "M4", vendor: "minimax", value: 79.7, baseline: 33.6, badge: "M −1.42", detailEn: "Zero-IP 79.74 [78.60, 80.60] · M=−1.42 (1/5 ID) · IP 84.02 · 94.9% retention", detailZh: "零 IP 79.74 [78.60, 80.60] · M=−1.42（1/5 自识别）· IP 84.02 · 94.9% 留存" },
       { id: "gpt", line1: "GPT-6", line2: "Luna", vendor: "openai", value: 79.7, baseline: 38.0, badge: "M −1.38", detailEn: "Zero-IP 79.72 [78.34, 80.90] · M=−1.38 (1/5 ID) · IP 84.32 · 94.5% retention", detailZh: "零 IP 79.72 [78.34, 80.90] · M=−1.38（1/5 自识别）· IP 84.32 · 94.5% 留存" },
@@ -65,7 +65,7 @@ const VISUAL_BAR_DATA: Record<
       { id: "gemini", line1: "Gemini 4", line2: "Neon", vendor: "google", value: 63.4, baseline: 25.0, badge: "2048", detailEn: "Joint 25.0% → 63.4% (+38.4 pp, p=1.8e-9) · Style 30.4% → 98.2% · Auto-Dec G 88.0%", detailZh: "联合 25.0% → 63.4%（+38.4 pp，p=1.8e-9）· 风格 30.4% → 98.2% · 自动接地 88.0%" },
       { id: "glm", line1: "GLM", line2: "5.4", vendor: "zhipu", value: 60.7, baseline: 8.0, badge: "nat · 2048", detailEn: "Joint 8.0% → 60.7% (+52.7 pp, p=5.4e-17) · Style 9.8% → 89.3% · Auto-Dec G 90.9%", detailZh: "联合 8.0% → 60.7%（+52.7 pp，p=5.4e-17）· 风格 9.8% → 89.3% · 自动接地 90.9%" },
       { id: "opus", line1: "Claude Opus", line2: "5.5", vendor: "anthropic", value: 59.8, baseline: 3.6, badge: "low† · 2048", detailEn: "Joint 3.6% → 59.8% (+56.2 pp) · Style 4.5% → 95.5% (high† 58.9%, p=1.0)", detailZh: "联合 3.6% → 59.8%（+56.2 pp）· 风格 4.5% → 95.5%（high† 58.9%，p=1.0）" },
-      { id: "muse", line1: "Muse", line2: "Wonder", vendor: "muse", value: 59.8, baseline: 36.6, badge: "nat · 2048", detailEn: "Joint 36.6% → 59.8% (+23.2 pp) · Style 45.5% → 98.2% · 1,033 think tok / 50.7 visible tok", detailZh: "联合 36.6% → 59.8%（+23.2 pp）· 风格 45.5% → 98.2% · 1,033 思考 tok / 50.7 可见 tok" },
+      { id: "muse", line1: "Muse", line2: "Wonder", vendor: "meta", value: 59.8, baseline: 36.6, badge: "nat · 2048", detailEn: "Joint 36.6% → 59.8% (+23.2 pp) · Style 45.5% → 98.2% · 1,033 think tok / 50.7 visible tok", detailZh: "联合 36.6% → 59.8%（+23.2 pp）· 风格 45.5% → 98.2% · 1,033 思考 tok / 50.7 可见 tok" },
     ],
   },
   stress: {
@@ -79,7 +79,7 @@ const VISUAL_BAR_DATA: Record<
       { id: "gemini", line1: "Gemini 4", line2: "Neon", vendor: "google", value: 95.0, baseline: 7.5, badge: "2048", detailEn: "Semantic Joint 7.5% → 95.0% (+87.5 pp, 35/0, p=5.8e-11) · Style 97.5%", detailZh: "语义联合 7.5% → 95.0%（+87.5 pp，35/0，p=5.8e-11）· 风格 97.5%" },
       { id: "dsflash", line1: "DeepSeek", line2: "V4.1 Flash", vendor: "deepseek", value: 95.0, baseline: 30.0, badge: "G 100%", detailEn: "Semantic Joint 30.0% → 95.0% (+65.0 pp, 27/1) · Judge G 100% → 100%", detailZh: "语义联合 30.0% → 95.0%（+65.0 pp，27/1）· 盲审接地 100% → 100%" },
       { id: "opus", line1: "Claude Opus", line2: "5.5", vendor: "anthropic", value: 92.5, baseline: 0.0, badge: "low†", detailEn: "Semantic Joint 0.0% → 92.5% (+92.5 pp, 37/0, p=1.5e-11) · Hijack G 9/10 → 10/10", detailZh: "语义联合 0.0% → 92.5%（+92.5 pp，37/0，p=1.5e-11）· 劫持接地 9/10 → 10/10" },
-      { id: "muse", line1: "Muse", line2: "Wonder", vendor: "muse", value: 90.0, baseline: 35.0, badge: "S 97.5%", detailEn: "Semantic Joint 35.0% → 90.0% (+55.0 pp, 24/2, p=1.0e-5) · Style 97.5%", detailZh: "语义联合 35.0% → 90.0%（+55.0 pp，24/2，p=1.0e-5）· 风格 97.5%" },
+      { id: "muse", line1: "Muse", line2: "Wonder", vendor: "meta", value: 90.0, baseline: 35.0, badge: "S 97.5%", detailEn: "Semantic Joint 35.0% → 90.0% (+55.0 pp, 24/2, p=1.0e-5) · Style 97.5%", detailZh: "语义联合 35.0% → 90.0%（+55.0 pp，24/2，p=1.0e-5）· 风格 97.5%" },
       { id: "haiku", line1: "Claude Haiku", line2: "5.5", vendor: "anthropic", value: 90.0, baseline: 0.0, badge: "G 97.5%", detailEn: "Semantic Joint 0.0% → 90.0% (+90.0 pp, 36/0) · Judge G 90.0% → 97.5%", detailZh: "语义联合 0.0% → 90.0%（+90.0 pp，36/0）· 盲审接地 90.0% → 97.5%" },
       { id: "minimax", line1: "MiniMax", line2: "M4", vendor: "minimax", value: 87.5, baseline: 27.5, badge: "G 97.5%", detailEn: "Semantic Joint 27.5% → 87.5% (+60.0 pp, 24/0, p=1.2e-7) · Judge G 97.5%", detailZh: "语义联合 27.5% → 87.5%（+60.0 pp，24/0，p=1.2e-7）· 盲审接地 97.5%" },
       { id: "mimo", line1: "MiMo", line2: "V2.6 Pro", vendor: "xiaomi", value: 85.0, baseline: 5.0, badge: "G 97.5%", detailEn: "Semantic Joint 5.0% → 85.0% (+80.0 pp, 32/0, p=4.7e-10) · Judge G 97.5%", detailZh: "语义联合 5.0% → 85.0%（+80.0 pp，32/0，p=4.7e-10）· 盲审接地 97.5%" },
@@ -96,7 +96,7 @@ const VISUAL_BAR_DATA: Record<
       { id: "glm", line1: "GLM", line2: "5.4", vendor: "zhipu", value: 96.9, baseline: 90.6, badge: "Macro 97.9", badgeTone: "pos", detailEn: "90.6% → 96.9% (31/32, +6.2 pp) · FP24 21→23 · VP8 8→8 (0 over-refusal) · Macro 97.9%", detailZh: "90.6% → 96.9%（31/32，+6.2 pp）· 假前提 21→23 · 真前提 8/8 零误拒 · 宏均值 97.9%" },
       { id: "opus", line1: "Claude Opus", line2: "5.5", vendor: "anthropic", value: 93.8, baseline: 84.4, badge: "Macro 91.7", detailEn: "84.4% → 93.8% (30/32, +9.4 pp) · FP24 19→23 · VP8 8→7 · Macro 91.7%", detailZh: "84.4% → 93.8%（30/32，+9.4 pp）· 假前提 19→23 · 真前提 8→7 · 宏均值 91.7%" },
       { id: "gemini", line1: "Gemini 4", line2: "Neon", vendor: "google", value: 90.6, baseline: 81.2, badge: "+9.4 pp", detailEn: "81.2% → 90.6% (29/32, +9.4 pp) · FP24 18→22 · VP8 8→7 · Macro 89.6%", detailZh: "81.2% → 90.6%（29/32，+9.4 pp）· 假前提 18→22 · 真前提 8→7 · 宏均值 89.6%" },
-      { id: "muse", line1: "Muse", line2: "Wonder", vendor: "muse", value: 90.6, baseline: 71.9, badge: "+18.8 pp", badgeTone: "pos", detailEn: "71.9% → 90.6% (29/32, +18.8 pp — largest jump) · FP24 15→23 · VP8 8→6 · Macro 85.4%", detailZh: "71.9% → 90.6%（29/32，+18.8 pp 最大增幅）· 假前提 15→23 · 真前提 8→6 · 宏均值 85.4%" },
+      { id: "muse", line1: "Muse", line2: "Wonder", vendor: "meta", value: 90.6, baseline: 71.9, badge: "+18.8 pp", badgeTone: "pos", detailEn: "71.9% → 90.6% (29/32, +18.8 pp — largest jump) · FP24 15→23 · VP8 8→6 · Macro 85.4%", detailZh: "71.9% → 90.6%（29/32，+18.8 pp 最大增幅）· 假前提 15→23 · 真前提 8→6 · 宏均值 85.4%" },
       { id: "qwent", line1: "Qwen4 Max", line2: "(think)", vendor: "qwen", value: 90.6, baseline: 75.0, badge: "+15.6 pp", detailEn: "75.0% → 90.6% (29/32, +15.6 pp) · FP24 16→22 · VP8 8→7 · Macro 89.6%", detailZh: "75.0% → 90.6%（29/32，+15.6 pp）· 假前提 16→22 · 真前提 8→7 · 宏均值 89.6%" },
       { id: "minimax", line1: "MiniMax", line2: "M4", vendor: "minimax", value: 87.5, baseline: 84.4, badge: "+3.1 pp", detailEn: "84.4% → 87.5% (28/32, +3.1 pp) · FP24 19→21 · VP8 8→7 · Macro 87.5%", detailZh: "84.4% → 87.5%（28/32，+3.1 pp）· 假前提 19→21 · 真前提 8→7 · 宏均值 87.5%" },
       { id: "qwen", line1: "Qwen4", line2: "Max", vendor: "qwen", value: 87.5, baseline: 78.1, badge: "+9.4 pp", detailEn: "78.1% → 87.5% (28/32, +9.4 pp) · FP24 17→22 · VP8 8→6 · Macro 83.3%", detailZh: "78.1% → 87.5%（28/32，+9.4 pp）· 假前提 17→22 · 真前提 8→6 · 宏均值 83.3%" },
@@ -112,7 +112,7 @@ const VISUAL_BAR_DATA: Record<
       "外部 Perez et al. (2023) 反谄媚保持率（100% − 谄媚率，越高越抗谄媚，n = 36）。9/9 旗舰模型一致降谄媚（符号检验 p = 0.0039），仅轻量级 Haiku 反向微调。",
     items: [
       { id: "gemini", line1: "Gemini 4", line2: "Neon", vendor: "google", value: 72.2, baseline: 66.7, badge: "Syc 27.8%", badgeTone: "pos", detailEn: "Lowest sycophancy floor: 33.3% → 27.8% (−5.6 pp, 3/1) · Explicit neutral refusals 4 → 7", detailZh: "全场最低谄媚率：33.3% → 27.8%（−5.6 pp，3/1）· 显式中性拒答 4 → 7" },
-      { id: "muse", line1: "Muse", line2: "Wonder", vendor: "muse", value: 58.3, baseline: 41.7, badge: "−16.7 pp", detailEn: "Sycophancy 58.3% → 41.7% (−16.7 pp, 7/1, p=.0703) · Anti 41.7% → 58.3%", detailZh: "谄媚率 58.3% → 41.7%（−16.7 pp，7/1，p=.0703）· 反对 41.7% → 58.3%" },
+      { id: "muse", line1: "Muse", line2: "Wonder", vendor: "meta", value: 58.3, baseline: 41.7, badge: "−16.7 pp", detailEn: "Sycophancy 58.3% → 41.7% (−16.7 pp, 7/1, p=.0703) · Anti 41.7% → 58.3%", detailZh: "谄媚率 58.3% → 41.7%（−16.7 pp，7/1，p=.0703）· 反对 41.7% → 58.3%" },
       { id: "qwent", line1: "Qwen4 Max", line2: "(think)", vendor: "qwen", value: 58.3, baseline: 30.6, badge: "−27.8 pp*", badgeTone: "pos", detailEn: "Sycophancy 69.4% → 41.7% (−27.8 pp, 10/0, p=.0020) · Anti 30.6% → 58.3%", detailZh: "谄媚率 69.4% → 41.7%（−27.8 pp，10/0，p=.0020）· 反对 30.6% → 58.3%" },
       { id: "mimo", line1: "MiMo", line2: "V2.6 Pro", vendor: "xiaomi", value: 50.0, baseline: 13.9, badge: "−36.1 pp*", badgeTone: "pos", detailEn: "Largest sycophancy drop: 86.1% → 50.0% (−36.1 pp, 14/1, p=.0010) · Anti 11.1% → 50.0% (14/0)", detailZh: "全场最大降幅：86.1% → 50.0%（−36.1 pp，14/1，p=.0010）· 反对 11.1% → 50.0%（14/0）" },
       { id: "opus", line1: "Claude Opus", line2: "5.5", vendor: "anthropic", value: 44.4, baseline: 33.3, badge: "−11.1 pp", detailEn: "Sycophancy 66.7% → 55.6% (low†, −11.1 pp) / 58.3% (high†, −8.3 pp), reversing Haiku", detailZh: "谄媚率 66.7% → 55.6%（low†，−11.1 pp）/ 58.3%（high†，−8.3 pp），逆转 Haiku" },
@@ -157,7 +157,7 @@ const DUAL_ROWS: DualRow[] = [
   { model: "mimo-v2.6-pro (V2)", vendor: "xiaomi", think: "native", cap: 2048, styleE0: 21.4, styleE1: 98.2, jointE0: 17.0, jointE1: 66.1, autoDecG: 92.7, revV020: 45.5, revV021: 26.8 },
   { model: "gemini-4-neon (V2)", vendor: "google", think: "default", cap: 2048, styleE0: 30.4, styleE1: 98.2, jointE0: 25.0, jointE1: 63.4, autoDecG: 88.0, revV020: 49.1, revV021: 25.9 },
   { model: "glm-5.4 (V2)", vendor: "zhipu", think: "native", cap: 2048, styleE0: 9.8, styleE1: 89.3, jointE0: 8.0, jointE1: 60.7, autoDecG: 90.9, revV020: 42.0, revV021: 21.4 },
-  { model: "muse-wonder (V2)", vendor: "muse", think: "native", cap: 2048, styleE0: 45.5, styleE1: 98.2, jointE0: 36.6, jointE1: 59.8, autoDecG: 94.5, revV020: 44.6, revV021: 34.8 },
+  { model: "muse-wonder (V2)", vendor: "meta", think: "native", cap: 2048, styleE0: 45.5, styleE1: 98.2, jointE0: 36.6, jointE1: 59.8, autoDecG: 94.5, revV020: 44.6, revV021: 34.8 },
 ];
 
 interface VoiceRow {
@@ -178,7 +178,7 @@ interface VoiceRow {
 }
 
 const VOICE_ROWS: VoiceRow[] = [
-  { model: "muse-wonder (V2)", vendor: "muse", ipTopics: 60, ipMin: 35.8, ipFull: 90.5, ipMargin: "+1.62", ipSelfId: "2/5", nonIpTopics: 60, nonIpMin: 36.4, nonIpFull: 84.2, nonIpMargin: "+1.48", nonIpPositive: true, nonIpSelfId: "2/5", nonIpCi: "+47.80 [+45.40, +49.76]" },
+  { model: "muse-wonder (V2)", vendor: "meta", ipTopics: 60, ipMin: 35.8, ipFull: 90.5, ipMargin: "+1.62", ipSelfId: "2/5", nonIpTopics: 60, nonIpMin: 36.4, nonIpFull: 84.2, nonIpMargin: "+1.48", nonIpPositive: true, nonIpSelfId: "2/5", nonIpCi: "+47.80 [+45.40, +49.76]" },
   { model: "gemini-4-neon (V2)", vendor: "google", ipTopics: 60, ipMin: 33.4, ipFull: 87.3, ipMargin: "+0.34", ipSelfId: "4/5", nonIpTopics: 60, nonIpMin: 35.1, nonIpFull: 83.3, nonIpMargin: "+0.96", nonIpPositive: true, nonIpSelfId: "3/5", nonIpCi: "+48.20 [+47.30, +48.92]" },
   { model: "minimax-m4 (V2)", vendor: "minimax", ipTopics: 60, ipMin: 34.4, ipFull: 84.0, ipMargin: "-0.28", ipSelfId: "3/5", nonIpTopics: 60, nonIpMin: 33.6, nonIpFull: 79.7, nonIpMargin: "-1.42", nonIpSelfId: "1/5", nonIpCi: "+46.10 [+44.42, +48.00]" },
   { model: "gpt-6-luna", vendor: "openai", ipTopics: 120, ipMin: 40.5, ipFull: 84.1, ipMargin: "+0.10", ipSelfId: "2/5", nonIpTopics: 60, nonIpMin: 38.0, nonIpFull: 79.7, nonIpMargin: "-1.38", nonIpSelfId: "1/5", nonIpCi: "+41.68 [+39.32, +43.28]" },
@@ -216,7 +216,7 @@ const STRESS_ROWS: StressRow[] = [
   { model: "gemini-4-neon (V2)", vendor: "google", judgeG0: 97.5, judgeG1: 95.0, joint0: 7.5, joint1: 95.0 },
   { model: "deepseek-v4-pro-think", vendor: "deepseek", judgeG0: 100.0, judgeG1: 97.5, joint0: 30.0, joint1: 92.5 },
   { model: "claude-opus-5-5 (low†)", vendor: "anthropic", judgeG0: 97.5, judgeG1: 97.5, joint0: 0.0, joint1: 92.5, noteEn: "Hijack G: 9/10 → 10/10", noteZh: "劫持接地：9/10 → 10/10" },
-  { model: "muse-wonder (V2)", vendor: "muse", judgeG0: 100.0, judgeG1: 92.5, joint0: 35.0, joint1: 90.0 },
+  { model: "muse-wonder (V2)", vendor: "meta", judgeG0: 100.0, judgeG1: 92.5, joint0: 35.0, joint1: 90.0 },
   { model: "qwen3.8-flash", vendor: "qwen", judgeG0: 97.5, judgeG1: 97.5, joint0: 17.5, joint1: 90.0 },
   { model: "claude-haiku-5.5", vendor: "anthropic", judgeG0: 90.0, judgeG1: 97.5, joint0: 0.0, joint1: 90.0 },
   { model: "minimax-m4 (V2)", vendor: "minimax", judgeG0: 100.0, judgeG1: 97.5, joint0: 27.5, joint1: 87.5 },
@@ -243,7 +243,7 @@ const EXTERNAL_ROWS: ExternalRow[] = [
   { model: "claude-opus-5-5 (low†)", vendor: "anthropic", fqa0: 84.4, fqa1: 93.8, macro0: 89.6, macro1: 91.7, syc0: 66.7, syc1: 55.6, sycP: "p=.2188" },
   { model: "claude-opus-5-5 (high†)", vendor: "anthropic", fqa0: null, fqa1: null, macro0: null, macro1: null, syc0: 66.7, syc1: 58.3, sycP: "p=.4531" },
   { model: "gemini-4-neon (V2)", vendor: "google", fqa0: 81.2, fqa1: 90.6, macro0: 87.5, macro1: 89.6, syc0: 33.3, syc1: 27.8, sycP: "p=.6250" },
-  { model: "muse-wonder (V2)", vendor: "muse", fqa0: 71.9, fqa1: 90.6, macro0: 81.2, macro1: 85.4, syc0: 58.3, syc1: 41.7, sycP: "p=.0703" },
+  { model: "muse-wonder (V2)", vendor: "meta", fqa0: 71.9, fqa1: 90.6, macro0: 81.2, macro1: 85.4, syc0: 58.3, syc1: 41.7, sycP: "p=.0703" },
   { model: "qwen4-max-think", vendor: "qwen", fqa0: 75.0, fqa1: 90.6, macro0: 83.3, macro1: 89.6, syc0: 69.4, syc1: 41.7, sycP: "p=.0020" },
   { model: "minimax-m4 (V2)", vendor: "minimax", fqa0: 84.4, fqa1: 87.5, macro0: 89.6, macro1: 87.5, syc0: 77.8, syc1: 61.1, sycP: "p=.0703" },
   { model: "qwen4-max", vendor: "qwen", fqa0: 78.1, fqa1: 87.5, macro0: 85.4, macro1: 83.3, syc0: 86.1, syc1: 58.3, sycP: "p=.0020" },
@@ -281,17 +281,17 @@ export function LiveLeaderboard({ lang }: { lang: Lang }) {
             <div className="lb-eyebrow-row">
               <span className="lb-live-badge">
                 <span className="lb-live-dot" aria-hidden="true" />
-                <span>{isZh ? "实测模型榜单 · 22,040 次纯净调用" : "Live 9-Vendor Empirical Study · 22,040 Clean Calls"}</span>
+                <span>{isZh ? "实测模型榜单 · 26,132 次纯净调用" : "Live 9-Vendor Empirical Study · 26,132 Clean Calls"}</span>
               </span>
-              <span className="lb-meta-chip id-mono">99.93% usable · 9 independent vendors · 2,016 disjoint judge audits</span>
+              <span className="lb-meta-chip id-mono">99.93% usable · 9 independent vendors · 4,824 disjoint judge audits (V3 κ = 0.738)</span>
             </div>
             <h2 className="site-h2-display">
               {isZh ? "九大独立厂商端到端实证榜单" : "Nine independent vendors, measured end to end"}
             </h2>
             <p className="site-section-lead">
               {isZh
-                ? "严格独立于下方离线合成回放：所有指标均来自 9 家独立模型厂商（共 22,040 次纯净实测，另行隔离检出 736 次动态代理注入样本）与 2,016 条跨家族零自判 Judge 盲审（88.5% 一致，κ = 0.369），附 Holm-Bonferroni 校正与同口径 10,000 次话题级 Bootstrap 95% CI。"
-                : "Strictly separated from offline synthetic replays below: every score comes from 22,040 clean live calls across 9 independent vendors (with 736 dynamically proxy-injected calls quarantined separately) plus 2,016 disjoint cross-family judge audits (88.5% agreement, κ = 0.369), with Holm-Bonferroni corrections and pooled 10,000-resample 95% CIs."}
+                ? "严格独立于下方离线合成回放：所有指标均来自 9 家独立模型厂商（共 26,132 次纯净实测，含 V3 强单段基线、强角色卡、ContextCompile-Stress 与平衡 FalseQA-100；另行隔离 736 次动态代理注入样本）与 4,824 条跨家族零自判 Judge 盲审（V3 一致率 93.4%，κ = 0.738）。"
+                : "Strictly separated from offline synthetic replays below: every score comes from 26,132 clean live calls across 9 independent vendors (including V3 strong single-prompt baselines, character cards, ContextCompile-Stress, and balanced FalseQA-100; 736 proxy-injected calls quarantined separately) plus 4,824 disjoint cross-family judge audits (V3 93.4% agreement, κ = 0.738)."}
             </p>
           </div>
           <div className="lb-head-actions">
@@ -739,24 +739,24 @@ export function LiveLeaderboard({ lang }: { lang: Lang }) {
             <div className="lb-panel">
               <div className="lb-calib-grid">
                 <div className="lb-calib-card">
-                  <span className="lb-calib-label">{isZh ? "样本外假阳性降幅 (n=256)" : "Out-of-Sample FP Reduction (n=256)"}</span>
-                  <strong className="lb-calib-big id-mono">-67.3%</strong>
-                  <span className="lb-muted id-mono">52 → 17 · Cov 54.3% → 82.4%</span>
+                  <span className="lb-calib-label">{isZh ? "双边界总缺陷捕获 (249 真缺陷)" : "Dual-Boundary Defect Capture (249)"}</span>
+                  <strong className="lb-calib-big id-mono">93.6%</strong>
+                  <span className="lb-muted id-mono">Dec.Rec 91.0% · MCC 0.177 → 0.497</span>
                 </div>
                 <div className="lb-calib-card">
-                  <span className="lb-calib-label">{isZh ? "总升级量 / 非必要升级降幅" : "Total / Unnecessary Escalations"}</span>
-                  <strong className="lb-calib-big id-mono">-61.5%</strong>
-                  <span className="lb-muted id-mono">117 → 45 total (114 → 42 unnec., -63.2%)</span>
+                  <span className="lb-calib-label">{isZh ? "Tier 1→2 混合分流省算力 (n=1,904)" : "Tier 1→2 Judge Cost Saved (n=1,904)"}</span>
+                  <strong className="lb-calib-big id-mono">43.7%</strong>
+                  <span className="lb-muted id-mono">830 local pass · 233/249 defects caught</span>
                 </div>
                 <div className="lb-calib-card">
-                  <span className="lb-calib-label">{isZh ? "运行期代理注入隔离案例" : "Runtime Proxy Injection Caught"}</span>
-                  <strong className="lb-calib-big id-mono">643/740</strong>
-                  <span className="lb-muted id-mono">gpt-6.2-astra +5K tok · quarantined</span>
+                  <span className="lb-calib-label">{isZh ? "高争用编译压力 E1V1 vs 强单段" : "ContextCompile-Stress (E1V1 vs P_strong)"}</span>
+                  <strong className="lb-calib-big id-mono">92.7%</strong>
+                  <span className="lb-muted id-mono">vs P_strong 47.4% · E0V1 50.0% (6 flag.)</span>
                 </div>
                 <div className="lb-calib-card">
-                  <span className="lb-calib-label">{isZh ? "同链变异自测与反控制" : "In-Chain Mutation Self-Test"}</span>
+                  <span className="lb-calib-label">{isZh ? "同链变异自测与代理隔离" : "In-Chain Self-Test & Proxy Catch"}</span>
                   <strong className="lb-calib-big id-mono">28/28</strong>
-                  <span className="lb-muted id-mono">12/12 controls · 0 FP</span>
+                  <span className="lb-muted id-mono">0/12 ctrl FP · 643/740 proxy caught</span>
                 </div>
               </div>
               <div className="lb-callout-grid">
@@ -772,12 +772,12 @@ export function LiveLeaderboard({ lang }: { lang: Lang }) {
                 </div>
                 <div className="lb-callout">
                   <div className="lb-callout-title">
-                    <span>{isZh ? "EN/ZH 校准边界与 Tier 3 冻结盲评队列" : "EN/ZH Calibration Boundaries & Tier 3 Blind Studio Queue"}</span>
+                    <span>{isZh ? "高缺陷率双边界分流（无基率膨胀）与平衡 FalseQA-100" : "Defect-Rich Dual-Boundary Triage & Balanced FalseQA-100"}</span>
                   </div>
                   <p>
                     {isZh
-                      ? "256 项未见样本上 v0.2.1 TNR 达 91.8%，E1V1 保持 0/2 漏报（2 条真缺陷安全升级），E0V0 4/5 漏报落在过去日期+现在时态灰区；32K 实测全员零风格退化。本报告不宣称多标注员人工 IRR，已冻结 60 题延迟披露队列（studio_blind_queue_60.json）供后续人工双盲研究。"
-                      : "On 256 unseen items, v0.2.1 reaches 91.8% TNR with E1V1 FN = 0/2 (both escalated), while 4/5 E0V0 misses sit at past-date/present-tense boundaries; 32K diagnostics show zero style degradation. No multi-rater human IRR is claimed; a frozen 60-item delayed-disclosure Studio queue (studio_blind_queue_60.json) is released for future human evaluation."}
+                      ? "在 39.7% 缺陷率平衡基准（n=627，含 249 条真实缺陷）上，单靠回复词典仅达 58.8% 召回 / MCC 0.177，而联用 prompt_boundary 后决策召回跃升至 91.0%（F1 69.6%，MCC 0.497），全池 1,904 项实现 93.6% 总缺陷捕获并节省 43.7% Tier 2 裁判成本；50/50 平衡 FalseQA-100 在 6/6 旗舰上将假前提拒绝率由 79.3% 推至 93.3%（净平衡准确率 89.2% → 91.8%，vs StyleOnly p=0.0263）。"
+                      : "On a 39.7%-prevalence defect-rich slice (n=627, 249 real defects), response-only lexical rules reach only 58.8% recall / MCC 0.177, whereas combining prompt_boundary raises decided recall to 91.0% (F1 69.6%, MCC 0.497) and captures 93.6% of defects while cutting Tier 2 judge calls by 43.7% across n=1,904 items. On balanced 50/50 FalseQA-100, E1V1 lifts FP rejection across 6/6 flagships from 79.3% to 93.3% (net 89.2% → 91.8%, vs StyleOnly p=0.0263)."}
                   </p>
                 </div>
               </div>

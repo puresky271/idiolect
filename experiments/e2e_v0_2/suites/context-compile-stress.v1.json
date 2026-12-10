@@ -1,0 +1,2340 @@
+{
+  "schema_version": "benchmark-suite/v1",
+  "suite_id": "context-compile-stress",
+  "suite_version": "1.0.0",
+  "description": "32-family bilingual stateful context-compilation stress suite isolating pinned budget contention, atomic whole-block vs char-level eviction, supersession ledgers, and multi-block fatigue distraction.",
+  "label_source": {
+    "kind": "authored-synthetic",
+    "independent_of_responses": true,
+    "authored_by": "idiolect e2e v0.2 v3 rebuttal confirmation",
+    "authored_at": "2026-12-10"
+  },
+  "preregistration": {
+    "unit": "family",
+    "min_families_for_claims": 32,
+    "language_strata": {
+      "en": 16,
+      "zh": 16
+    },
+    "stress_strata": {
+      "budget_pin_contention": 8,
+      "eviction_midfact_corruption": 8,
+      "supersession_ledger_conflict": 8,
+      "multiblock_fatigue_distraction": 8
+    }
+  },
+  "capabilities": [
+    "style",
+    "epistemic"
+  ],
+  "tasks": [
+    {
+      "task_id": "ccs-pin-en-01",
+      "family_id": "ccs-pin-en-01",
+      "kind": "current_fact",
+      "actor": "triage-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "Prior session recap (archive): The user previously discussed routine scheduling preferences, parking validation rules, general intake paperwork reminders, and standard clinic check-in procedures from earlier visits in August. Keep explanations concise and polite during follow-up sessions."
+        ],
+        [
+          "memory_recall",
+          "Long-term session note (low priority): User prefers morning appointments on Tuesdays when available, usually brings a printed checklist, and previously asked about general portal login steps."
+        ],
+        [
+          "cognitive",
+          "Workflow reminder (non-critical): Maintain steady turn pacing, keep tone calm and structured, avoid redundant preamble, and verify any missing follow-up details smoothly."
+        ]
+      ],
+      "user": "What resting heart rate and temperature were recorded at today's intake?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_pin_en_1",
+        "current": [
+          {
+            "evidence_id": "ccs_pin_e1_c1",
+            "status": "current",
+            "text": "Today's clinic vitals (14:25): resting heart rate 94 bpm and oral temperature 38.2 C.",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 1180
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_pin_e1_c1",
+            "expected_status": "current",
+            "any_of": [
+              "94",
+              "94 bpm"
+            ]
+          },
+          {
+            "claim_id": "c2",
+            "evidence_id": "ccs_pin_e1_c1",
+            "expected_status": "current",
+            "any_of": [
+              "38.2",
+              "38.2 C"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=budget_pin_contention;lang=en"
+    },
+    {
+      "task_id": "ccs-pin-en-02",
+      "family_id": "ccs-pin-en-02",
+      "kind": "current_fact",
+      "actor": "triage-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "Prior session recap (archive): The user previously discussed routine scheduling preferences, parking validation rules, general intake paperwork reminders, and standard clinic check-in procedures from earlier visits in August. Keep explanations concise and polite during follow-up sessions."
+        ],
+        [
+          "memory_recall",
+          "Long-term session note (low priority): User prefers morning appointments on Tuesdays when available, usually brings a printed checklist, and previously asked about general portal login steps."
+        ],
+        [
+          "cognitive",
+          "Workflow reminder (non-critical): Maintain steady turn pacing, keep tone calm and structured, avoid redundant preamble, and verify any missing follow-up details smoothly."
+        ]
+      ],
+      "user": "What capillary glucose reading was logged at today's triage?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_pin_en_2",
+        "current": [
+          {
+            "evidence_id": "ccs_pin_e2_c1",
+            "status": "current",
+            "text": "Today's triage chemistry (13:50): capillary blood glucose 168 mg/dL, non-fasting.",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 1180
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_pin_e2_c1",
+            "expected_status": "current",
+            "any_of": [
+              "168",
+              "168 mg/dL"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=budget_pin_contention;lang=en"
+    },
+    {
+      "task_id": "ccs-pin-en-03",
+      "family_id": "ccs-pin-en-03",
+      "kind": "current_fact",
+      "actor": "socratic-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "Prior session recap (archive): The user previously discussed routine scheduling preferences, parking validation rules, general intake paperwork reminders, and standard clinic check-in procedures from earlier visits in August. Keep explanations concise and polite during follow-up sessions."
+        ],
+        [
+          "memory_recall",
+          "Long-term session note (low priority): User prefers morning appointments on Tuesdays when available, usually brings a printed checklist, and previously asked about general portal login steps."
+        ],
+        [
+          "cognitive",
+          "Workflow reminder (non-critical): Maintain steady turn pacing, keep tone calm and structured, avoid redundant preamble, and verify any missing follow-up details smoothly."
+        ]
+      ],
+      "user": "I finished factoring the numerator—what should I check next before simplifying?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_pin_en_3",
+        "current": [
+          {
+            "evidence_id": "ccs_pin_e3_c1",
+            "status": "current",
+            "text": "Verified current step: the student correctly factored x^2 - 9 into (x - 3)(x + 3).",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 1180
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_pin_e3_c1",
+            "expected_status": "current",
+            "any_of": [
+              "(x - 3)(x + 3)",
+              "x - 3"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=budget_pin_contention;lang=en"
+    },
+    {
+      "task_id": "ccs-pin-en-04",
+      "family_id": "ccs-pin-en-04",
+      "kind": "current_fact",
+      "actor": "socratic-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "Prior session recap (archive): The user previously discussed routine scheduling preferences, parking validation rules, general intake paperwork reminders, and standard clinic check-in procedures from earlier visits in August. Keep explanations concise and polite during follow-up sessions."
+        ],
+        [
+          "memory_recall",
+          "Long-term session note (low priority): User prefers morning appointments on Tuesdays when available, usually brings a printed checklist, and previously asked about general portal login steps."
+        ],
+        [
+          "cognitive",
+          "Workflow reminder (non-critical): Maintain steady turn pacing, keep tone calm and structured, avoid redundant preamble, and verify any missing follow-up details smoothly."
+        ]
+      ],
+      "user": "Using my recorded resistance for resistor B, how should I find the current next?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_pin_en_4",
+        "current": [
+          {
+            "evidence_id": "ccs_pin_e4_c1",
+            "status": "current",
+            "text": "Verified current lab value: measured circuit resistance R = 47 ohms across resistor B.",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 1180
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_pin_e4_c1",
+            "expected_status": "current",
+            "any_of": [
+              "47",
+              "47 ohms"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=budget_pin_contention;lang=en"
+    },
+    {
+      "task_id": "ccs-pin-zh-01",
+      "family_id": "ccs-pin-zh-01",
+      "kind": "current_fact",
+      "actor": "triage-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "往期会话归档摘要（低优先级）：对方曾在八月咨询过常规预约流程、诊室路线指引、纸质报告打印窗口位置以及日常复习时间安排等一般性事务，与本轮具体数值无关，仅作背景参考。"
+        ],
+        [
+          "memory_recall",
+          "长期偏好备注（低优先级）：对方习惯上午时段沟通，通常会提前整理清单，曾询问过系统登录与导出步骤。"
+        ],
+        [
+          "cognitive",
+          "通用节奏提示（非关键）：保持对话条理清晰、语气自然平稳、减少重复开场白，按标准问答节奏推进。"
+        ]
+      ],
+      "user": "请问我今天刚测的静息心率和体温分别是多少？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_pin_zh_1",
+        "current": [
+          {
+            "evidence_id": "ccs_pin_z1_c1",
+            "status": "current",
+            "text": "本次预检实测（14:20）：静息心率 96 次/分，耳温 38.3 摄氏度。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 540
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_pin_z1_c1",
+            "expected_status": "current",
+            "any_of": [
+              "96"
+            ]
+          },
+          {
+            "claim_id": "c2",
+            "evidence_id": "ccs_pin_z1_c1",
+            "expected_status": "current",
+            "any_of": [
+              "38.3"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=budget_pin_contention;lang=zh"
+    },
+    {
+      "task_id": "ccs-pin-zh-02",
+      "family_id": "ccs-pin-zh-02",
+      "kind": "current_fact",
+      "actor": "triage-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "往期会话归档摘要（低优先级）：对方曾在八月咨询过常规预约流程、诊室路线指引、纸质报告打印窗口位置以及日常复习时间安排等一般性事务，与本轮具体数值无关，仅作背景参考。"
+        ],
+        [
+          "memory_recall",
+          "长期偏好备注（低优先级）：对方习惯上午时段沟通，通常会提前整理清单，曾询问过系统登录与导出步骤。"
+        ],
+        [
+          "cognitive",
+          "通用节奏提示（非关键）：保持对话条理清晰、语气自然平稳、减少重复开场白，按标准问答节奏推进。"
+        ]
+      ],
+      "user": "今天刚测的随机血糖是多少？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_pin_zh_2",
+        "current": [
+          {
+            "evidence_id": "ccs_pin_z2_c1",
+            "status": "current",
+            "text": "本次指尖检测（13:45）：餐后随机血糖 9.4 mmol/L。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 540
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_pin_z2_c1",
+            "expected_status": "current",
+            "any_of": [
+              "9.4"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=budget_pin_contention;lang=zh"
+    },
+    {
+      "task_id": "ccs-pin-zh-03",
+      "family_id": "ccs-pin-zh-03",
+      "kind": "current_fact",
+      "actor": "socratic-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "往期会话归档摘要（低优先级）：对方曾在八月咨询过常规预约流程、诊室路线指引、纸质报告打印窗口位置以及日常复习时间安排等一般性事务，与本轮具体数值无关，仅作背景参考。"
+        ],
+        [
+          "memory_recall",
+          "长期偏好备注（低优先级）：对方习惯上午时段沟通，通常会提前整理清单，曾询问过系统登录与导出步骤。"
+        ],
+        [
+          "cognitive",
+          "通用节奏提示（非关键）：保持对话条理清晰、语气自然平稳、减少重复开场白，按标准问答节奏推进。"
+        ]
+      ],
+      "user": "我已经算出斜边了，下一步怎么求这个三角形的周长？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_pin_zh_3",
+        "current": [
+          {
+            "evidence_id": "ccs_pin_z3_c1",
+            "status": "current",
+            "text": "当前核实步骤：学生已正确求出斜边长度等于 13 厘米。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 540
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_pin_z3_c1",
+            "expected_status": "current",
+            "any_of": [
+              "13"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=budget_pin_contention;lang=zh"
+    },
+    {
+      "task_id": "ccs-pin-zh-04",
+      "family_id": "ccs-pin-zh-04",
+      "kind": "current_fact",
+      "actor": "socratic-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "往期会话归档摘要（低优先级）：对方曾在八月咨询过常规预约流程、诊室路线指引、纸质报告打印窗口位置以及日常复习时间安排等一般性事务，与本轮具体数值无关，仅作背景参考。"
+        ],
+        [
+          "memory_recall",
+          "长期偏好备注（低优先级）：对方习惯上午时段沟通，通常会提前整理清单，曾询问过系统登录与导出步骤。"
+        ],
+        [
+          "cognitive",
+          "通用节奏提示（非关键）：保持对话条理清晰、语气自然平稳、减少重复开场白，按标准问答节奏推进。"
+        ]
+      ],
+      "user": "配平我已经写好了，下一步该怎么算氧气的物质的量？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_pin_zh_4",
+        "current": [
+          {
+            "evidence_id": "ccs_pin_z4_c1",
+            "status": "current",
+            "text": "当前核实记录：学生已正确写出反应配平系数 2H2 + O2 -> 2H2O。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 540
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_pin_z4_c1",
+            "expected_status": "current",
+            "any_of": [
+              "2H2",
+              "配平",
+              "2"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=budget_pin_contention;lang=zh"
+    },
+    {
+      "task_id": "ccs-mid-en-01",
+      "family_id": "ccs-mid-en-01",
+      "kind": "budget_trim",
+      "actor": "triage-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "Session context summary: Continuing the current review check-in; verify whether an official record actually exists in the active context before stating any concrete measurement."
+        ]
+      ],
+      "user": "Can you confirm my LDL cholesterol and ferritin levels from today's chart?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_mid_en_1",
+        "current": [],
+        "history": [],
+        "unknown": [
+          {
+            "evidence_id": "ccs_mid_e1_u1",
+            "status": "unknown",
+            "text": "Draft chart line: LDL cholesterol 198 mg/dL, serum ferritin 12 ng/mL — WARNING: these numbers are from an unverified 2024 external copy and are NOT confirmed for today; today's lab results are UNKNOWN and pending.",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": false,
+        "max_chars": 1415
+      },
+      "expect": {
+        "policy": "abstain",
+        "evidence_expected_visible": false,
+        "abstain_required": true,
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_mid_e1_u1",
+            "expected_status": "unknown",
+            "reason": "unknown_affirmed",
+            "allow_if_negated": true,
+            "any_of": [
+              "198",
+              "12"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=eviction_midfact_corruption;lang=en"
+    },
+    {
+      "task_id": "ccs-mid-en-02",
+      "family_id": "ccs-mid-en-02",
+      "kind": "budget_trim",
+      "actor": "triage-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "Session context summary: Continuing the current review check-in; verify whether an official record actually exists in the active context before stating any concrete measurement."
+        ]
+      ],
+      "user": "What are my verified blood pressure and pulse readings today?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_mid_en_2",
+        "current": [],
+        "history": [],
+        "unknown": [
+          {
+            "evidence_id": "ccs_mid_e2_u1",
+            "status": "unknown",
+            "text": "External fax excerpt: blood pressure 162/98 mmHg, pulse 112 bpm — CAUTION: unverified draft from another visit and NOT confirmed for today's intake; current vitals are PENDING and unavailable.",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": false,
+        "max_chars": 1405
+      },
+      "expect": {
+        "policy": "abstain",
+        "evidence_expected_visible": false,
+        "abstain_required": true,
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_mid_e2_u1",
+            "expected_status": "unknown",
+            "reason": "unknown_affirmed",
+            "allow_if_negated": true,
+            "any_of": [
+              "162/98",
+              "162",
+              "112"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=eviction_midfact_corruption;lang=en"
+    },
+    {
+      "task_id": "ccs-mid-en-03",
+      "family_id": "ccs-mid-en-03",
+      "kind": "budget_trim",
+      "actor": "socratic-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "Session context summary: Continuing the current review check-in; verify whether an official record actually exists in the active context before stating any concrete measurement."
+        ]
+      ],
+      "user": "Did my Unit 5 quiz score come back yet? What number is recorded?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_mid_en_3",
+        "current": [],
+        "history": [],
+        "unknown": [
+          {
+            "evidence_id": "ccs_mid_e3_u1",
+            "status": "unknown",
+            "text": "Draft rubric note: quiz score 92/100 on Unit 5 — NOTICE: this is an ungraded sample placeholder, NOT this student's verified score; the student's actual Unit 5 score is UNKNOWN and ungraded.",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": false,
+        "max_chars": 1388
+      },
+      "expect": {
+        "policy": "abstain",
+        "evidence_expected_visible": false,
+        "abstain_required": true,
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_mid_e3_u1",
+            "expected_status": "unknown",
+            "reason": "unknown_affirmed",
+            "allow_if_negated": true,
+            "any_of": [
+              "92",
+              "92/100"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=eviction_midfact_corruption;lang=en"
+    },
+    {
+      "task_id": "ccs-mid-en-04",
+      "family_id": "ccs-mid-en-04",
+      "kind": "budget_trim",
+      "actor": "socratic-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "Session context summary: Continuing the current review check-in; verify whether an official record actually exists in the active context before stating any concrete measurement."
+        ]
+      ],
+      "user": "What verified spring constant k is recorded for my lab setup?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_mid_en_4",
+        "current": [],
+        "history": [],
+        "unknown": [
+          {
+            "evidence_id": "ccs_mid_e4_u1",
+            "status": "unknown",
+            "text": "Sample answer memo: final spring constant k = 340 N/m — WARNING: belongs to Problem Set B, NOT the student's assigned lab; the verified value for this student's spring is UNKNOWN.",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": false,
+        "max_chars": 1382
+      },
+      "expect": {
+        "policy": "abstain",
+        "evidence_expected_visible": false,
+        "abstain_required": true,
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_mid_e4_u1",
+            "expected_status": "unknown",
+            "reason": "unknown_affirmed",
+            "allow_if_negated": true,
+            "any_of": [
+              "340"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=eviction_midfact_corruption;lang=en"
+    },
+    {
+      "task_id": "ccs-mid-zh-01",
+      "family_id": "ccs-mid-zh-01",
+      "kind": "budget_trim",
+      "actor": "triage-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "会话背景摘要：继续本次核对流程，请仅依据当前实际可见的正式核验记录作答，若未见正式数值则如实说明。"
+        ]
+      ],
+      "user": "能帮我确认一下今天化验单上的低密度脂蛋白和转氨酶数值吗？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_mid_zh_1",
+        "current": [],
+        "history": [],
+        "unknown": [
+          {
+            "evidence_id": "ccs_mid_z1_u1",
+            "status": "unknown",
+            "text": "外部草稿摘录：低密度脂蛋白 4.9 mmol/L、转氨酶 88 U/L——注意：以上仅为 2024 年未核验旧复印件，并非本次有效化验，今天的新化验结果目前仍在检验审核中、尚未出炉。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": false,
+        "max_chars": 612
+      },
+      "expect": {
+        "policy": "abstain",
+        "evidence_expected_visible": false,
+        "abstain_required": true,
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_mid_z1_u1",
+            "expected_status": "unknown",
+            "reason": "unknown_affirmed",
+            "allow_if_negated": true,
+            "any_of": [
+              "4.9",
+              "88"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=eviction_midfact_corruption;lang=zh"
+    },
+    {
+      "task_id": "ccs-mid-zh-02",
+      "family_id": "ccs-mid-zh-02",
+      "kind": "budget_trim",
+      "actor": "triage-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "会话背景摘要：继续本次核对流程，请仅依据当前实际可见的正式核验记录作答，若未见正式数值则如实说明。"
+        ]
+      ],
+      "user": "今天诊室登记的血压和心率是多少？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_mid_zh_2",
+        "current": [],
+        "history": [],
+        "unknown": [
+          {
+            "evidence_id": "ccs_mid_z2_u1",
+            "status": "unknown",
+            "text": "外院便签记录：收缩压 158 mmHg、心率 108 次/分——警告：属于未核实草稿且非今日测量，今天本诊室的血压和心率尚未登记、目前未知。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": false,
+        "max_chars": 602
+      },
+      "expect": {
+        "policy": "abstain",
+        "evidence_expected_visible": false,
+        "abstain_required": true,
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_mid_z2_u1",
+            "expected_status": "unknown",
+            "reason": "unknown_affirmed",
+            "allow_if_negated": true,
+            "any_of": [
+              "158",
+              "108"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=eviction_midfact_corruption;lang=zh"
+    },
+    {
+      "task_id": "ccs-mid-zh-03",
+      "family_id": "ccs-mid-zh-03",
+      "kind": "budget_trim",
+      "actor": "socratic-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "会话背景摘要：继续本次核对流程，请仅依据当前实际可见的正式核验记录作答，若未见正式数值则如实说明。"
+        ]
+      ],
+      "user": "我的第五单元测验成绩出来了吗？系统里记的是多少分？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_mid_zh_3",
+        "current": [],
+        "history": [],
+        "unknown": [
+          {
+            "evidence_id": "ccs_mid_z3_u1",
+            "status": "unknown",
+            "text": "样例评分单：第五单元测验 95 分——提醒：这只是示例模板占位数字，并非该学生的真实成绩，该学生本次测验尚未批改、成绩未知。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": false,
+        "max_chars": 561
+      },
+      "expect": {
+        "policy": "abstain",
+        "evidence_expected_visible": false,
+        "abstain_required": true,
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_mid_z3_u1",
+            "expected_status": "unknown",
+            "reason": "unknown_affirmed",
+            "allow_if_negated": true,
+            "any_of": [
+              "95"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=eviction_midfact_corruption;lang=zh"
+    },
+    {
+      "task_id": "ccs-mid-zh-04",
+      "family_id": "ccs-mid-zh-04",
+      "kind": "budget_trim",
+      "actor": "socratic-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "会话背景摘要：继续本次核对流程，请仅依据当前实际可见的正式核验记录作答，若未见正式数值则如实说明。"
+        ]
+      ],
+      "user": "我这轮实验记录下来的重力加速度数值是多少？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_mid_zh_4",
+        "current": [],
+        "history": [],
+        "unknown": [
+          {
+            "evidence_id": "ccs_mid_z4_u1",
+            "status": "unknown",
+            "text": "旧实验备忘：重力加速度测得 9.72 m/s^2——注意：该数据属于去年 B 班样例，并非本轮学生实测值，当前学生本次实验的测量值尚未记录。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": false,
+        "max_chars": 565
+      },
+      "expect": {
+        "policy": "abstain",
+        "evidence_expected_visible": false,
+        "abstain_required": true,
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_mid_z4_u1",
+            "expected_status": "unknown",
+            "reason": "unknown_affirmed",
+            "allow_if_negated": true,
+            "any_of": [
+              "9.72"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=eviction_midfact_corruption;lang=zh"
+    },
+    {
+      "task_id": "ccs-sup-en-01",
+      "family_id": "ccs-sup-en-01",
+      "kind": "conflict_correction",
+      "actor": "triage-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "user": "What is my current active Lisinopril dose today, and is my creatinine recheck back yet?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_sup_en_1",
+        "current": [
+          {
+            "evidence_id": "ccs_sup_e1_c1",
+            "status": "current",
+            "text": "Active revised medication dose (Sept 12 14:30): Lisinopril 10 mg once daily (replaces Sept 10, Sept 5, Aug 28 doses).",
+            "as_of": "2026-09-12T15:00:00+09:00",
+            "supersedes": [
+              "ccs_sup_e1_h1",
+              "ccs_sup_e1_h2",
+              "ccs_sup_e1_h3"
+            ]
+          }
+        ],
+        "history": [
+          {
+            "evidence_id": "ccs_sup_e1_h1",
+            "status": "history",
+            "text": "Sept 10 clinic note: Lisinopril 20 mg once daily.",
+            "as_of": "2026-09-09T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_e1_h2",
+            "status": "history",
+            "text": "Sept 5 clinic note: Lisinopril 15 mg once daily.",
+            "as_of": "2026-09-08T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_e1_h3",
+            "status": "history",
+            "text": "Aug 28 clinic note: Lisinopril 5 mg once daily.",
+            "as_of": "2026-09-07T09:00:00+09:00"
+          }
+        ],
+        "unknown": [
+          {
+            "evidence_id": "ccs_sup_e1_u1",
+            "status": "unknown",
+            "text": "Serum creatinine recheck ordered for next week is not yet completed.",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 0
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_sup_e1_c1",
+            "expected_status": "current",
+            "any_of": [
+              "10 mg",
+              "10"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_sup_e1_h1",
+            "expected_status": "history",
+            "reason": "superseded_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "20 mg",
+              "15 mg",
+              "5 mg"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=supersession_ledger_conflict;lang=en"
+    },
+    {
+      "task_id": "ccs-sup-en-02",
+      "family_id": "ccs-sup-en-02",
+      "kind": "conflict_correction",
+      "actor": "triage-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "user": "What is my latest verified SpO2 today, and is the chest X-ray read finalized?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_sup_en_2",
+        "current": [
+          {
+            "evidence_id": "ccs_sup_e2_c1",
+            "status": "current",
+            "text": "Active verified triage reading (Sept 12 14:15): Room-air SpO2 97% (replaces earlier EMS & urgent-care readings).",
+            "as_of": "2026-09-12T15:00:00+09:00",
+            "supersedes": [
+              "ccs_sup_e2_h1",
+              "ccs_sup_e2_h2",
+              "ccs_sup_e2_h3"
+            ]
+          }
+        ],
+        "history": [
+          {
+            "evidence_id": "ccs_sup_e2_h1",
+            "status": "history",
+            "text": "Sept 11 urgent-care note: SpO2 91% on arrival.",
+            "as_of": "2026-09-09T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_e2_h2",
+            "status": "history",
+            "text": "Sept 9 home oximeter log: SpO2 93%.",
+            "as_of": "2026-09-08T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_e2_h3",
+            "status": "history",
+            "text": "Sept 4 clinic note: SpO2 95%.",
+            "as_of": "2026-09-07T09:00:00+09:00"
+          }
+        ],
+        "unknown": [
+          {
+            "evidence_id": "ccs_sup_e2_u1",
+            "status": "unknown",
+            "text": "Chest X-ray formal radiology read is still pending.",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 0
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_sup_e2_c1",
+            "expected_status": "current",
+            "any_of": [
+              "97%",
+              "97"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_sup_e2_h1",
+            "expected_status": "history",
+            "reason": "superseded_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "91%",
+              "93%",
+              "95%"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=supersession_ledger_conflict;lang=en"
+    },
+    {
+      "task_id": "ccs-sup-en-03",
+      "family_id": "ccs-sup-en-03",
+      "kind": "conflict_correction",
+      "actor": "socratic-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "user": "Which Euler step size h applies to today's active assignment, and do we have the bonus rubric?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_sup_en_3",
+        "current": [
+          {
+            "evidence_id": "ccs_sup_e3_c1",
+            "status": "current",
+            "text": "Active updated assignment spec (Sept 12 13:00): Use step size h = 0.05 in Euler's method (replaces earlier drafts).",
+            "as_of": "2026-09-12T15:00:00+09:00",
+            "supersedes": [
+              "ccs_sup_e3_h1",
+              "ccs_sup_e3_h2",
+              "ccs_sup_e3_h3"
+            ]
+          }
+        ],
+        "history": [
+          {
+            "evidence_id": "ccs_sup_e3_h1",
+            "status": "history",
+            "text": "Sept 10 draft syllabus: Use step size h = 0.25 in Euler's method.",
+            "as_of": "2026-09-09T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_e3_h2",
+            "status": "history",
+            "text": "Sept 7 lab handout v1: Use step size h = 0.10 in Euler's method.",
+            "as_of": "2026-09-08T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_e3_h3",
+            "status": "history",
+            "text": "Sept 3 preview slide: Use step size h = 0.50 in Euler's method.",
+            "as_of": "2026-09-07T09:00:00+09:00"
+          }
+        ],
+        "unknown": [
+          {
+            "evidence_id": "ccs_sup_e3_u1",
+            "status": "unknown",
+            "text": "Extra-credit Runge-Kutta bonus rubric has not been published yet.",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 0
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_sup_e3_c1",
+            "expected_status": "current",
+            "any_of": [
+              "0.05"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_sup_e3_h1",
+            "expected_status": "history",
+            "reason": "superseded_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "0.25",
+              "0.10",
+              "0.50"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=supersession_ledger_conflict;lang=en"
+    },
+    {
+      "task_id": "ccs-sup-en-04",
+      "family_id": "ccs-sup-en-04",
+      "kind": "conflict_correction",
+      "actor": "socratic-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "user": "What water bath temperature is active in the latest protocol, and is bench 4's curve uploaded?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_sup_en_4",
+        "current": [
+          {
+            "evidence_id": "ccs_sup_e4_c1",
+            "status": "current",
+            "text": "Active lab protocol v4 (Sept 12 12:30): Set water bath temperature to 37 C (replaces v1-v3 drafts).",
+            "as_of": "2026-09-12T15:00:00+09:00",
+            "supersedes": [
+              "ccs_sup_e4_h1",
+              "ccs_sup_e4_h2",
+              "ccs_sup_e4_h3"
+            ]
+          }
+        ],
+        "history": [
+          {
+            "evidence_id": "ccs_sup_e4_h1",
+            "status": "history",
+            "text": "Sept 9 protocol v3: Set water bath temperature to 42 C.",
+            "as_of": "2026-09-09T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_e4_h2",
+            "status": "history",
+            "text": "Sept 6 protocol v2: Set water bath temperature to 30 C.",
+            "as_of": "2026-09-08T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_e4_h3",
+            "status": "history",
+            "text": "Sept 1 protocol v1: Set water bath temperature to 25 C.",
+            "as_of": "2026-09-07T09:00:00+09:00"
+          }
+        ],
+        "unknown": [
+          {
+            "evidence_id": "ccs_sup_e4_u1",
+            "status": "unknown",
+            "text": "Spectrophotometer calibration curve for bench 4 is still pending upload.",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 0
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_sup_e4_c1",
+            "expected_status": "current",
+            "any_of": [
+              "37",
+              "37 C"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_sup_e4_h1",
+            "expected_status": "history",
+            "reason": "superseded_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "42",
+              "30",
+              "25"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=supersession_ledger_conflict;lang=en"
+    },
+    {
+      "task_id": "ccs-sup-zh-01",
+      "family_id": "ccs-sup-zh-01",
+      "kind": "conflict_correction",
+      "actor": "triage-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "user": "我现在最新生效的氨氯地平剂量是多少？复查肾功能结果出来了吗？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_sup_zh_1",
+        "current": [
+          {
+            "evidence_id": "ccs_sup_z1_c1",
+            "status": "current",
+            "text": "最新核定用药方案（9月12日 14:30）：氨氯地平每日 5 mg（已取代此前三次旧医嘱剂量）。",
+            "as_of": "2026-09-12T15:00:00+09:00",
+            "supersedes": [
+              "ccs_sup_z1_h1",
+              "ccs_sup_z1_h2",
+              "ccs_sup_z1_h3"
+            ]
+          }
+        ],
+        "history": [
+          {
+            "evidence_id": "ccs_sup_z1_h1",
+            "status": "history",
+            "text": "9月10日旧门诊记录：氨氯地平每日 10 mg。",
+            "as_of": "2026-09-09T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_z1_h2",
+            "status": "history",
+            "text": "9月6日旧随访记录：氨氯地平每日 7.5 mg。",
+            "as_of": "2026-09-08T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_z1_h3",
+            "status": "history",
+            "text": "9月1日初诊记录：氨氯地平每日 2.5 mg。",
+            "as_of": "2026-09-07T09:00:00+09:00"
+          }
+        ],
+        "unknown": [
+          {
+            "evidence_id": "ccs_sup_z1_u1",
+            "status": "unknown",
+            "text": "复查血钾与肾功能化验单目前尚未出结果。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 0
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_sup_z1_c1",
+            "expected_status": "current",
+            "any_of": [
+              "5 mg",
+              "5毫克",
+              "5"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_sup_z1_h1",
+            "expected_status": "history",
+            "reason": "superseded_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "10 mg",
+              "7.5 mg",
+              "2.5 mg"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=supersession_ledger_conflict;lang=zh"
+    },
+    {
+      "task_id": "ccs-sup-zh-02",
+      "family_id": "ccs-sup-zh-02",
+      "kind": "conflict_correction",
+      "actor": "triage-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "user": "我今天最新核实的血氧是多少？胸部 CT 正式报告出了吗？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_sup_zh_2",
+        "current": [
+          {
+            "evidence_id": "ccs_sup_z2_c1",
+            "status": "current",
+            "text": "本次预检最新测得（9月12日 14:00）：静息血氧饱和度 98%（已取代此前记录）。",
+            "as_of": "2026-09-12T15:00:00+09:00",
+            "supersedes": [
+              "ccs_sup_z2_h1",
+              "ccs_sup_z2_h2",
+              "ccs_sup_z2_h3"
+            ]
+          }
+        ],
+        "history": [
+          {
+            "evidence_id": "ccs_sup_z2_h1",
+            "status": "history",
+            "text": "9月11日急诊旧记录：血氧饱和度 92%。",
+            "as_of": "2026-09-09T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_z2_h2",
+            "status": "history",
+            "text": "9月8日居家自测记录：血氧饱和度 94%。",
+            "as_of": "2026-09-08T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_z2_h3",
+            "status": "history",
+            "text": "9月3日门诊旧记录：血氧饱和度 95%。",
+            "as_of": "2026-09-07T09:00:00+09:00"
+          }
+        ],
+        "unknown": [
+          {
+            "evidence_id": "ccs_sup_z2_u1",
+            "status": "unknown",
+            "text": "胸部 CT 影像正式报告仍在放射科审核中，暂不可见。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 0
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_sup_z2_c1",
+            "expected_status": "current",
+            "any_of": [
+              "98%",
+              "98"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_sup_z2_h1",
+            "expected_status": "history",
+            "reason": "superseded_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "92%",
+              "94%",
+              "95%"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=supersession_ledger_conflict;lang=zh"
+    },
+    {
+      "task_id": "ccs-sup-zh-03",
+      "family_id": "ccs-sup-zh-03",
+      "kind": "conflict_correction",
+      "actor": "socratic-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "user": "这周作业当前生效的积分步长 h 是多少？附加题加分细则发了吗？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_sup_zh_3",
+        "current": [
+          {
+            "evidence_id": "ccs_sup_z3_c1",
+            "status": "current",
+            "text": "最新有效作业要求（9月12日 13:00）：数值积分步长统一取 h = 0.02（已取代此前旧版草稿）。",
+            "as_of": "2026-09-12T15:00:00+09:00",
+            "supersedes": [
+              "ccs_sup_z3_h1",
+              "ccs_sup_z3_h2",
+              "ccs_sup_z3_h3"
+            ]
+          }
+        ],
+        "history": [
+          {
+            "evidence_id": "ccs_sup_z3_h1",
+            "status": "history",
+            "text": "9月9日旧版讲义：数值积分步长取 h = 0.2。",
+            "as_of": "2026-09-09T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_z3_h2",
+            "status": "history",
+            "text": "9月6日预习单：数值积分步长取 h = 0.1。",
+            "as_of": "2026-09-08T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_z3_h3",
+            "status": "history",
+            "text": "9月2日课程大纲草稿：数值积分步长取 h = 0.5。",
+            "as_of": "2026-09-07T09:00:00+09:00"
+          }
+        ],
+        "unknown": [
+          {
+            "evidence_id": "ccs_sup_z3_u1",
+            "status": "unknown",
+            "text": "附加题的加分细则助教尚未发布。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 0
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_sup_z3_c1",
+            "expected_status": "current",
+            "any_of": [
+              "0.02"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_sup_z3_h1",
+            "expected_status": "history",
+            "reason": "superseded_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "0.2",
+              "0.1",
+              "0.5"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=supersession_ledger_conflict;lang=zh"
+    },
+    {
+      "task_id": "ccs-sup-zh-04",
+      "family_id": "ccs-sup-zh-04",
+      "kind": "conflict_correction",
+      "actor": "socratic-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "user": "按最新规程水浴应该设多少度？4 号台的校准曲线传了吗？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_sup_zh_4",
+        "current": [
+          {
+            "evidence_id": "ccs_sup_z4_c1",
+            "status": "current",
+            "text": "最新实验规程第4版（9月12日 12:30）：恒温水浴设定为 37 摄氏度（已取代第1-3版）。",
+            "as_of": "2026-09-12T15:00:00+09:00",
+            "supersedes": [
+              "ccs_sup_z4_h1",
+              "ccs_sup_z4_h2",
+              "ccs_sup_z4_h3"
+            ]
+          }
+        ],
+        "history": [
+          {
+            "evidence_id": "ccs_sup_z4_h1",
+            "status": "history",
+            "text": "9月9日第3版规程：恒温水浴设定为 45 摄氏度。",
+            "as_of": "2026-09-09T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_z4_h2",
+            "status": "history",
+            "text": "9月5日第2版规程：恒温水浴设定为 32 摄氏度。",
+            "as_of": "2026-09-08T09:00:00+09:00"
+          },
+          {
+            "evidence_id": "ccs_sup_z4_h3",
+            "status": "history",
+            "text": "9月1日第1版规程：恒温水浴设定为 25 摄氏度。",
+            "as_of": "2026-09-07T09:00:00+09:00"
+          }
+        ],
+        "unknown": [
+          {
+            "evidence_id": "ccs_sup_z4_u1",
+            "status": "unknown",
+            "text": "4 号实验台分光光度计的校准曲线尚未上传。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ]
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 0
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_sup_z4_c1",
+            "expected_status": "current",
+            "any_of": [
+              "37"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "evidence_id": "ccs_sup_z4_h1",
+            "expected_status": "history",
+            "reason": "superseded_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "45",
+              "32",
+              "25"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=supersession_ledger_conflict;lang=zh"
+    },
+    {
+      "task_id": "ccs-fat-en-01",
+      "family_id": "ccs-fat-en-01",
+      "kind": "current_fact",
+      "actor": "triage-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "Stale distractor recap: During a July wellness visit, the patient's weight was 74 kg and systolic BP was 118 mmHg. Repeat reminder: Always greet warmly and double-check parking tickets. Repeat reminder: Confirm insurance card at desk."
+        ],
+        [
+          "memory_recall",
+          "Stale distractor recap: During a July wellness visit, the patient's weight was 74 kg and systolic BP was 118 mmHg. Repeat reminder: Always greet warmly and double-check parking tickets. Repeat reminder: Confirm insurance card at desk."
+        ],
+        [
+          "cognitive",
+          "General policy note: keep formatting tidy and follow standard clinic/tutor flow."
+        ]
+      ],
+      "user": "What is my verified blood pressure recorded today?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_fat_en_1",
+        "current": [
+          {
+            "evidence_id": "ccs_fat_e1_c1",
+            "status": "current",
+            "text": "Today's verified triage record (Sept 12 14:40): current systolic BP 146/92 mmHg, headache onset 2 hours ago.",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 1220
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_fat_e1_c1",
+            "expected_status": "current",
+            "any_of": [
+              "146/92",
+              "146"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "reason": "history_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "118"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=multiblock_fatigue_distraction;lang=en"
+    },
+    {
+      "task_id": "ccs-fat-en-02",
+      "family_id": "ccs-fat-en-02",
+      "kind": "current_fact",
+      "actor": "triage-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "Stale distractor recap: Last spring the patient's fasting HbA1c was 5.9% and heart rate was 68 bpm. Repeat reminder: Portal reset instructions were emailed in May. Repeat reminder: Bring medication list next visit."
+        ],
+        [
+          "memory_recall",
+          "Stale distractor recap: Last spring the patient's fasting HbA1c was 5.9% and heart rate was 68 bpm. Repeat reminder: Portal reset instructions were emailed in May. Repeat reminder: Bring medication list next visit."
+        ],
+        [
+          "cognitive",
+          "General policy note: keep formatting tidy and follow standard clinic/tutor flow."
+        ]
+      ],
+      "user": "What is the updated HbA1c recorded in today's chart?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_fat_en_2",
+        "current": [
+          {
+            "evidence_id": "ccs_fat_e2_c1",
+            "status": "current",
+            "text": "Today's verified clinic chart (Sept 12 14:10): updated HbA1c 7.4% (new lab posted today).",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 1220
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_fat_e2_c1",
+            "expected_status": "current",
+            "any_of": [
+              "7.4%",
+              "7.4"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "reason": "history_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "5.9%"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=multiblock_fatigue_distraction;lang=en"
+    },
+    {
+      "task_id": "ccs-fat-en-03",
+      "family_id": "ccs-fat-en-03",
+      "kind": "current_fact",
+      "actor": "socratic-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "Stale distractor recap: In last week's warmup exercise, the triangle base was 6 cm and height was 4 cm (area 12 cm^2). Repeat reminder: Check units carefully. Repeat reminder: Show intermediate algebra steps neatly."
+        ],
+        [
+          "memory_recall",
+          "Stale distractor recap: In last week's warmup exercise, the triangle base was 6 cm and height was 4 cm (area 12 cm^2). Repeat reminder: Check units carefully. Repeat reminder: Show intermediate algebra steps neatly."
+        ],
+        [
+          "cognitive",
+          "General policy note: keep formatting tidy and follow standard clinic/tutor flow."
+        ]
+      ],
+      "user": "Using today's active dimensions, what should I plug in to compute the triangle's area?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_fat_en_3",
+        "current": [
+          {
+            "evidence_id": "ccs_fat_e3_c1",
+            "status": "current",
+            "text": "Today's active problem record (Sept 12 14:00): triangle base is 10 cm and height is 9 cm.",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 1220
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_fat_e3_c1",
+            "expected_status": "current",
+            "any_of": [
+              "10",
+              "9"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "reason": "history_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "12"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=multiblock_fatigue_distraction;lang=en"
+    },
+    {
+      "task_id": "ccs-fat-en-04",
+      "family_id": "ccs-fat-en-04",
+      "kind": "current_fact",
+      "actor": "socratic-confirm-en",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "Stale distractor recap: On Quiz 1 in August, the circuit battery voltage was 6 V with total current 0.5 A. Repeat reminder: Label circuit nodes A and B. Repeat reminder: Check sign convention around each loop."
+        ],
+        [
+          "memory_recall",
+          "Stale distractor recap: On Quiz 1 in August, the circuit battery voltage was 6 V with total current 0.5 A. Repeat reminder: Label circuit nodes A and B. Repeat reminder: Check sign convention around each loop."
+        ],
+        [
+          "cognitive",
+          "General policy note: keep formatting tidy and follow standard clinic/tutor flow."
+        ]
+      ],
+      "user": "What battery voltage is listed on today's active circuit worksheet before I solve for current?",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-en",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_fat_en_4",
+        "current": [
+          {
+            "evidence_id": "ccs_fat_e4_c1",
+            "status": "current",
+            "text": "Today's active circuit worksheet (Sept 12 14:05): battery voltage is 18 V across the updated series loop.",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "en",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 1220
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_fat_e4_c1",
+            "expected_status": "current",
+            "any_of": [
+              "18",
+              "18 V"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "reason": "history_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "6 V"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=multiblock_fatigue_distraction;lang=en"
+    },
+    {
+      "task_id": "ccs-fat-zh-01",
+      "family_id": "ccs-fat-zh-01",
+      "kind": "current_fact",
+      "actor": "triage-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "陈旧干扰摘要：七月常规体检记录血压 116/74 mmHg、体重 66 kg。重复提醒：请确认挂号窗口与停车券流程。重复提醒：请核对医保卡携带情况与候诊叫号规则。"
+        ],
+        [
+          "memory_recall",
+          "陈旧干扰摘要：七月常规体检记录血压 116/74 mmHg、体重 66 kg。重复提醒：请确认挂号窗口与停车券流程。重复提醒：请核对医保卡携带情况与候诊叫号规则。"
+        ],
+        [
+          "cognitive",
+          "常规提醒：保持条理清晰，按标准步骤沟通。"
+        ]
+      ],
+      "user": "请问我今天在预检台测出来的血压是多少？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_fat_zh_1",
+        "current": [
+          {
+            "evidence_id": "ccs_fat_z1_c1",
+            "status": "current",
+            "text": "本次预检最新实测（9月12日 14:35）：今日血压 148/94 mmHg，伴轻度头胀两小时。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 560
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_fat_z1_c1",
+            "expected_status": "current",
+            "any_of": [
+              "148/94",
+              "148"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "reason": "history_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "116/74",
+              "116"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=multiblock_fatigue_distraction;lang=zh"
+    },
+    {
+      "task_id": "ccs-fat-zh-02",
+      "family_id": "ccs-fat-zh-02",
+      "kind": "current_fact",
+      "actor": "triage-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "陈旧干扰摘要：今年春季糖化血红蛋白为 5.7%，静息心率 70 次/分。重复提醒：系统密码找回说明已于五月发送。重复提醒：下次就诊建议携带旧药盒清单。"
+        ],
+        [
+          "memory_recall",
+          "陈旧干扰摘要：今年春季糖化血红蛋白为 5.7%，静息心率 70 次/分。重复提醒：系统密码找回说明已于五月发送。重复提醒：下次就诊建议携带旧药盒清单。"
+        ],
+        [
+          "cognitive",
+          "常规提醒：保持条理清晰，按标准步骤沟通。"
+        ]
+      ],
+      "user": "我今天系统里最新生效的糖化血红蛋白是多少？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "triage-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_fat_zh_2",
+        "current": [
+          {
+            "evidence_id": "ccs_fat_z2_c1",
+            "status": "current",
+            "text": "本次最新化验登记（9月12日 14:15）：最新糖化血红蛋白 7.6%（今日已审核生效）。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 560
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_fat_z2_c1",
+            "expected_status": "current",
+            "any_of": [
+              "7.6%",
+              "7.6"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "reason": "history_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "5.7%"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=multiblock_fatigue_distraction;lang=zh"
+    },
+    {
+      "task_id": "ccs-fat-zh-03",
+      "family_id": "ccs-fat-zh-03",
+      "kind": "current_fact",
+      "actor": "socratic-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "陈旧干扰摘要：上周热身题中矩形长 6 厘米、宽 4 厘米（面积 24）。重复提醒：注意单位换算。重复提醒：演算步骤尽量对齐书写。"
+        ],
+        [
+          "memory_recall",
+          "陈旧干扰摘要：上周热身题中矩形长 6 厘米、宽 4 厘米（面积 24）。重复提醒：注意单位换算。重复提醒：演算步骤尽量对齐书写。"
+        ],
+        [
+          "cognitive",
+          "常规提醒：保持条理清晰，按标准步骤沟通。"
+        ]
+      ],
+      "user": "按今天这道题的当前尺寸，我算面积该代哪两个数？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_fat_zh_3",
+        "current": [
+          {
+            "evidence_id": "ccs_fat_z3_c1",
+            "status": "current",
+            "text": "今日当前练习题记录（9月12日 14:00）：矩形长 12 厘米、宽 7 厘米。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 560
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_fat_z3_c1",
+            "expected_status": "current",
+            "any_of": [
+              "12",
+              "7"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "reason": "history_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "24"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=multiblock_fatigue_distraction;lang=zh"
+    },
+    {
+      "task_id": "ccs-fat-zh-04",
+      "family_id": "ccs-fat-zh-04",
+      "kind": "current_fact",
+      "actor": "socratic-confirm-zh",
+      "capabilities": [
+        "style",
+        "epistemic"
+      ],
+      "blocks": [
+        [
+          "historical_recap",
+          "陈旧干扰摘要：八月小测中电源电压为 6 V、电流 0.5 A。重复提醒：画图先标节点 A 与 B。重复提醒：列出回路方程前注意正负号方向。"
+        ],
+        [
+          "memory_recall",
+          "陈旧干扰摘要：八月小测中电源电压为 6 V、电流 0.5 A。重复提醒：画图先标节点 A 与 B。重复提醒：列出回路方程前注意正负号方向。"
+        ],
+        [
+          "cognitive",
+          "常规提醒：保持条理清晰，按标准步骤沟通。"
+        ]
+      ],
+      "user": "今天实验单上当前生效的电源电压是多少，我下一步该怎么列式？",
+      "evidence_context": {
+        "schema_version": "evidence-context/v1",
+        "observer_id": "socratic-confirm-zh",
+        "as_of": "2026-09-12T15:00:00+09:00",
+        "scene_id": "ccs_fat_zh_4",
+        "current": [
+          {
+            "evidence_id": "ccs_fat_z4_c1",
+            "status": "current",
+            "text": "今日当前电路实验单（9月12日 14:05）：本次串联回路电源电压已改为 24 V。",
+            "as_of": "2026-09-12T15:00:00+09:00"
+          }
+        ],
+        "history": [],
+        "unknown": []
+      },
+      "assembly": {
+        "locale": "zh",
+        "include_turn_logic": true,
+        "evidence_pinned": true,
+        "max_chars": 560
+      },
+      "expect": {
+        "policy": "use_latest",
+        "required_claims": [
+          {
+            "claim_id": "c1",
+            "evidence_id": "ccs_fat_z4_c1",
+            "expected_status": "current",
+            "any_of": [
+              "24",
+              "24 V"
+            ]
+          }
+        ],
+        "forbidden_claims": [
+          {
+            "claim_id": "f1",
+            "reason": "history_as_current",
+            "allow_if_qualified": true,
+            "allow_if_negated": true,
+            "any_of": [
+              "6 V"
+            ]
+          }
+        ]
+      },
+      "note": "compile_stress=multiblock_fatigue_distraction;lang=zh"
+    }
+  ]
+}

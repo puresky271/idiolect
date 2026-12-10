@@ -11,7 +11,7 @@ export type VendorId =
   | "zhipu"
   | "xiaomi"
   | "minimax"
-  | "muse";
+  | "meta";
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
@@ -54,9 +54,9 @@ const VENDOR_META: Record<
     label: "MiniMax",
     icon: "/models/icons/minimax.svg",
   },
-  muse: {
-    label: "Muse",
-    icon: "/models/icons/muse.svg",
+  meta: {
+    label: "Meta",
+    icon: "/models/icons/meta.svg",
   },
 };
 

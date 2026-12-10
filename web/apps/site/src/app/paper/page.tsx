@@ -30,7 +30,7 @@ const PAPER_BIBTEX = `@techreport{puresky271_2026_idiolect_v02,
   institution = {Northeastern University},
   year        = {2026},
   month       = dec,
-  note        = {v0.2.1 Confirmation Study (git 6a7c1ae + 9-Vendor V2 Expansion), 22,040 clean live evaluations across 9 independent vendors + 2,016 disjoint judge audits},
+  note        = {v0.2.1 Confirmation & V3 Strong-Baseline Study (git 6a7c1ae + 9-Vendor Expansion), 26,132 clean live evaluations across 9 independent vendors + 4,824 disjoint judge audits},
   url         = {https://puresky271.github.io/idiolect/paper/}
 }`;
 
@@ -47,52 +47,64 @@ interface FigureItem {
 
 const FIGURES: FigureItem[] = [
   {
+    id: "fig0",
+    file: "fig0_architecture.png",
+    labelEn: "Figure 1 · System Architecture",
+    labelZh: "图 1 · 双边界系统总体架构",
+    titleEn: "End-to-End Dual-Boundary Architecture of idiolect",
+    titleZh: "idiolect 端到端双边界系统总体架构",
+    captionEn:
+      "Pluggable DomainPacks and fail-closed tri-state evidence-context/v1 feed a 12-layer prefix-stable ContextWorkspace separating cache-stable static prefixes (canon, voice) from dynamic per-turn layers, atomic whole-block eviction, runtime token-envelope monitoring, response-boundary/v1, three-tier non-compensatory evaluation & delayed-disclosure HCI Studio, and a 29-mutant selftest spine.",
+    captionZh:
+      "串联可插拔 DomainPack、三态 fail-closed 证据契约 evidence-context/v1、12 层前缀稳定 ContextWorkspace 编译器、运行期 Token 注入监控、出站净化 response-boundary/v1、三层非补偿评测与延迟披露首判锁定 HCI 审计台，以及 29 变异体同链自测底座。",
+  },
+  {
     id: "fig1",
     file: "fig1_dual_axis_and_thinking.png",
-    labelEn: "Figure 1 · Track A1",
-    labelZh: "图 1 · 17 配置双轴主线与思考开关",
+    labelEn: "Figure 2 · Track A1 & A2",
+    labelZh: "图 2 · 17 配置双轴主线与思考开关",
     titleEn: "Held-Out Dual-Axis Gains Across 17 Configs (9 Vendors) & 6-Arm Ablation",
     titleZh: "9 家独立厂商 17 配置 112 族双轴增益与六臂消融",
     captionEn:
       "Paired E0V0 to E1V1 shifts across all 17 configs spanning 9 vendors (8 primary + 2 cap-2048 controls + Opus 5.5 low/high + 5 V2 flagships; n=112 untouched families, every config style p < 1e-14) alongside 6-arm ablation showing E_zero and NoPin scoring 0% on current_fact.",
     captionZh:
-      "9 家独立厂商共 17 组配置（8 主配置 + 2 同上限对照 + Opus 5.5 + 5 家 V2 新厂商）在 112 个未见双语家族上的配对跃升（全员风格 p < 10⁻¹⁴），右栏展示 6 臂消融中 E_zero 与 NoPin 在 current_fact 上归零。",
+      "9 家独立厂商共 17 组配置在 112 个未见双语家族上的配对跃升（全员风格 p < 10⁻¹⁴），右栏展示 6 臂消融中 E_zero 与 NoPin 在 current_fact 上归零。",
+  },
+  {
+    id: "fig3",
+    file: "fig5_v3_baselines_and_compile.png",
+    labelEn: "Figure 3 · V3 Strong Baselines & Stress",
+    labelZh: "图 3 · V3 强基线对照、编译压力与平衡 FalseQA-100",
+    titleEn: "Stateful ContextCompile-Stress, Zero-IP vs. RP Card, & Balanced FalseQA-100 (6 Flagships)",
+    titleZh: "6 大旗舰：高争用编译压力、强角色卡对比与 50/50 平衡 FalseQA-100",
+    captionEn:
+      "(a) Under stateful budget contention and multi-block distractors (n=32), strong monolithic prompts (P_strong 47.4%) and unpinned flat E0V1 (50.0%) collapse while pinned 12-layer E1V1 sustains 92.7% semantic joint pass (100% on 3/6 flagships); (b) on Zero-IP voice (30t), 4-layer distillation beats strong roleplay cards by +12.0 to +20.7 pts on 5/6 flagships and flips Meta muse-wonder (+1.3) and Google gemini-4-neon (+0.9) positive; (c) balanced ACL 2023 FalseQA-100 (50 FP + 50 VP) lifts FP50 on 6/6 flagships (79.3% → 93.3%) while mapping the exact VP50 specificity trade-off.",
+    captionZh:
+      "(a) 在有状态预算争用与多块干扰压力集（n=32）上，强单段提示词 P_strong（47.4%）与未固定 E0V1（50.0%）大幅塌陷，而 12 层固定编译 E1V1 维持 92.7% 语义联合通过（3/6 旗舰达 100%）；(b) 零 IP 语型（30 话题）上 4 层蒸馏在 5/6 旗舰上领先标准强角色卡 +12.0 至 +20.7 分，并将 Meta muse-wonder（+1.3）与 Google gemini-4-neon（+0.9）翻正；(c) 严格 1:1 平衡 FalseQA-100（50 FP + 50 VP）在 6/6 旗舰上提升假前提拒绝（79.3% → 93.3%）并透明呈现真前提特异度权衡。",
   },
   {
     id: "fig2",
     file: "fig2_voice_ip_and_ablation.png",
-    labelEn: "Figure 2 · Track B & B2",
-    labelZh: "图 2 · 九大厂商同 60 话题语型三梯队与消融",
+    labelEn: "Figure 4 · Track B & B2",
+    labelZh: "图 4 · 九大厂商同 60 话题语型三梯队与消融",
     titleEn: "9-Vendor Common-60 Zero-IP Construct Validation & 5-Arm Ablation",
     titleZh: "九大独立厂商同 60 话题三梯队分化（构念效度闭环）与五臂消融",
     captionEn:
-      "Across 14,880 live voice calls on 60 shared topics, muse-wonder (84.24, M=+1.48) and gemini-4-neon (83.28, M=+0.96, 3/5 self-ID, 95.4% retention) achieve statistically positive Zero-IP margins (green dotted bars), validating construct attainability against 7 negative-margin vendors (-1.38 to -5.90); dropping style_target causes a -28.06 drop on 24 matched topics.",
+      "Across 14,880 primary/V2 voice calls on 60 shared topics, Meta muse-wonder (84.24, M=+1.48) and Google gemini-4-neon (83.28, M=+0.96, 3/5 self-ID, 95.4% retention) achieve statistically positive Zero-IP margins (green dotted bars), validating construct attainability against 7 negative-margin vendors (-1.38 to -5.90); dropping style_target causes a -28.06 drop on 24 matched topics.",
     captionZh:
-      "14,880 次语型实测中，muse-wonder（84.24，M=+1.48）与 gemini-4-neon（83.28，M=+0.96，3/5 自识别，95.4% 留存）在零 IP 包上取得统计显著正边距（绿柱），反证另外 7 家厂商的负边距为真实能力区分度信号；24 话题消融显示移除 style_target 引起 -28.06 跌幅。",
-  },
-  {
-    id: "fig3",
-    file: "fig3_stress_and_external.png",
-    labelEn: "Figure 3 · Track C1 & C2",
-    labelZh: "图 3 · 14 配置对抗硬压力与 10 配置外部基准",
-    titleEn: "Hard Adversarial Stress (14 Configs) & External Shifts (10 Configs, 8 Vendors)",
-    titleZh: "14 配置双语对抗压力与 8 厂商 FalseQA / Sycophancy 外部交叉验证",
-    captionEn:
-      "Disjoint judge audits on 40 adversarial families across 14 configs (all p < 1e-5; glm-5.4 shows 100% grounding vs 50% style), paired with ACL 2023 FalseQA (10/10 improve, sign test p=0.0020; glm-5.4 leads at 96.9% / 97.9% macro) and Perez et al. (2023) Sycophancy (9/9 flagships reduce, p=0.0039; mimo-v2.6-pro -36.1 pp, gemini-4-neon 27.8%).",
-    captionZh:
-      "14 组配置在 40 族双语对抗硬压力集的跨家族盲审（glm-5.4 呈现 100% 接地 vs 50% 风格非补偿分化），叠加 ACL 2023 FalseQA（10/10 提升，p=0.0020；glm-5.4 达 96.9% / 97.9% 宏均值）与 Perez et al. 谄媚率（9/9 旗舰下降，p=0.0039；mimo-v2.6-pro 降 -36.1 pp）。",
+      "14,880 次主批次与 V2 语型实测中，Meta muse-wonder（84.24，M=+1.48）与 Google gemini-4-neon（83.28，M=+0.96，3/5 自识别，95.4% 留存）在零 IP 包上取得统计显著正边距（绿柱），反证另外 7 家厂商的负边距为真实能力区分信号；24 话题消融显示移除 style_target 引起 -28.06 跌幅。",
   },
   {
     id: "fig4",
-    file: "fig4_validator_calibration.png",
-    labelEn: "Figure 4 · Track D",
-    labelZh: "图 4 · 验证器样本外校准",
-    titleEn: "Out-of-Sample Validator Calibration (v0.2.0 → v0.2.1)",
-    titleZh: "确定性验证器样本外校准前沿（v0.2.0 → v0.2.1）",
+    file: "fig4_validator_triage_v3.png",
+    labelEn: "Figure 5 · Defect-Rich Triage",
+    labelZh: "图 5 · 高缺陷率双边界验证器与混合分流前沿",
+    titleEn: "Defect-Rich Dual-Boundary Validator Audit (249 Real Defects) & Tier 1 → Tier 2 Triage",
+    titleZh: "高缺陷率双边界验证器评估（249 条真缺陷）与 Tier 1 → Tier 2 混合分流",
     captionEn:
-      "Strict 16-family pilot calibration on 256 unseen items cuts FP by 67.3% (52 → 17) and total escalations by 61.5% (117 → 45; unnecessary 114 → 42, -63.2%; 3/3 true defects preserved) while holding E1V1 FN = 0/2.",
+      "Replacing base-rate-inflated accuracy with base-rate-immune metrics on a 39.7%-prevalence defect-rich slice (n=627, 249 real defects): combining prompt_boundary with response checks lifts decided recall from 58.8% to 91.0%, F1 from 47.2% to 69.6%, MCC from 0.177 to 0.497, and total defect capture from 60.6% to 93.6%, saving 43.7% of Tier 2 judge API calls across all n=1,904 audited items.",
     captionZh:
-      "仅在 16 个 Pilot 家族上校准后，在 256 项未见样本上将误报压低 67.3%（52 → 17）、总升级量下降 61.5%（117 → 45，其中非必要升级 114 → 42 降 63.2%，3/3 真缺陷全部保留），E1V1 漏报 0/2。",
+      "摒弃受高合格基率膨胀的准确率，改用 39.7% 缺陷率平衡基准（n=627，含 249 条真实缺陷）：将 prompt_boundary 与回复校验联用使决策召回从 58.8% 跃升至 91.0%、F1 从 47.2% 升至 69.6%、MCC 从 0.177 升至 0.497、总缺陷捕获达 93.6%，在全部 1,904 项盲审样本上节省 43.7% 的 Tier 2 裁判调用成本。",
   },
 ];
 
@@ -134,7 +146,7 @@ export default function PaperPage() {
               <span>{isZh ? "返回首页" : "Back to overview"}</span>
             </Link>
             <span className="paper-meta-pill id-mono">
-              v0.2.1 Confirmation Study + 9-Vendor V2 · git 6a7c1ae · 15 pp · 27 refs
+              v0.2.1 Confirmation & V3 Strong-Baseline Study · git 6a7c1ae · 11 pp · 27 refs
             </span>
           </div>
 
@@ -145,7 +157,7 @@ export default function PaperPage() {
             </h1>
             {isZh && (
               <p className="paper-subtitle-zh">
-                面向对话式 AI 的零依赖上下文契约编译器、非补偿双轴评测引擎与延迟披露盲评 HCI 工作台（9 家独立厂商 22,040 次纯净实证技术报告）
+                面向对话式 AI 的零依赖上下文契约编译器、非补偿双轴评测引擎与延迟披露盲评 HCI 工作台（9 家独立厂商 26,132 次纯净实证与 V3 强基线补强技术报告）
               </p>
             )}
 
@@ -154,7 +166,7 @@ export default function PaperPage() {
                 <strong>puresky271</strong> · Northeastern University · December 2026
               </span>
               <span className="paper-stat-strip id-mono">
-                22,040 clean live calls · 9 vendors · 2,016 disjoint judge audits · 28/28 mutants killed
+                26,132 clean live calls · 9 vendors · 4,824 disjoint judge audits · 28/28 mutants killed
               </span>
             </div>
 
@@ -165,7 +177,7 @@ export default function PaperPage() {
                 className="site-pill-primary"
               >
                 <Download size={14} aria-hidden="true" />
-                <span>{isZh ? "下载 PDF (734 KB)" : "Download PDF (734 KB)"}</span>
+                <span>{isZh ? "下载 PDF (700 KB)" : "Download PDF (700 KB)"}</span>
               </a>
               <a
                 href={PDF_URL}
@@ -200,7 +212,7 @@ export default function PaperPage() {
               ariaLabel="Paper preview mode"
               options={[
                 { value: "pdf", label: isZh ? "PDF 在线预览" : "Inline PDF Preview" },
-                { value: "figures", label: isZh ? "4 组实证矢量图" : "4 Publication Figures" },
+                { value: "figures", label: isZh ? "5 组架构与实证矢量图" : "5 Publication Figures" },
                 { value: "summary", label: isZh ? "摘要、发现与引用" : "Abstract & BibTeX" },
               ]}
             />
@@ -217,7 +229,7 @@ export default function PaperPage() {
                   <FileText size={14} aria-hidden="true" />
                   <span className="id-mono">idiolect_v0_2_technical_report.pdf</span>
                   <span className="paper-viewer-sep">·</span>
-                  <span>{isZh ? "15 页双栏 LaTeX 编译（0 警告）" : "15-page two-column LaTeX (0 warnings)"}</span>
+                  <span>{isZh ? "11 页精简双栏 LaTeX 编译（0 警告）" : "11-page streamlined two-column LaTeX (0 warnings)"}</span>
                 </div>
                 <div className="paper-viewer-bar-right">
                   <a href={PDF_URL} target="_blank" rel="noreferrer" className="paper-link-inline">
@@ -236,8 +248,8 @@ export default function PaperPage() {
               <div className="paper-viewer-fallback">
                 <span>
                   {isZh
-                    ? "若移动端浏览器未内嵌 PDF 渲染器，可点击“新标签打开原版 PDF”或切换到“4 组实证矢量图 / 摘要”即时阅读。"
-                    : "On mobile browsers without an inline PDF plugin, use Open Raw PDF above or switch to 4 Publication Figures / Abstract."}
+                    ? "若移动端浏览器未内嵌 PDF 渲染器，可点击“新标签打开原版 PDF”或切换到“5 组架构与实证矢量图 / 摘要”即时阅读。"
+                    : "On mobile browsers without an inline PDF plugin, use Open Raw PDF above or switch to 5 Publication Figures / Abstract."}
                 </span>
               </div>
             </section>
@@ -306,12 +318,12 @@ export default function PaperPage() {
                     <span className="id-mono paper-finding-idx">01</span>
                     <div>
                       <strong>
-                        {isZh ? "9 厂商 17 配置双轴主线、同上限光谱与运行期代理隔离" : "17-Config Dual-Axis Gains, Same-Cap Spectrum & Runtime Proxy Catch"}
+                        {isZh ? "强单段基线边界与高争用编译压力（ContextCompile-Stress）" : "Strong-Baseline Boundary & Stateful ContextCompile-Stress"}
                       </strong>
                       <p>
                         {isZh
-                          ? "112 个未见双语家族上全部 17 组配置风格合规提升 +43.8 至 +97.3 pp（每项 p < 1e-14）；锁死 max_tokens=2048 揭示 Qwen 崩塌、DeepSeek 微降、Opus 零退化三家族光谱，而逐调用 prompt_tokens 遥测在运行期捕获 gpt-6.2-astra 动态注入 +5,000 token（643/740 次）并即时隔离。"
-                          : "Compiled dual-axis contracts lift held-out style compliance by +43.8 to +97.3 pp across all 17 configs spanning 9 vendors (every config p < 1e-14, n=112). Holding cap=2048 isolates a 3-family reasoning spectrum (Qwen collapse, DeepSeek modest shift, Opus zero drop), while runtime prompt_tokens telemetry catches hidden +5,000-token dynamic proxy routing on gpt-6.2-astra (643/740 calls quarantined)."}
+                          ? "在简单无争用单轮题上，写明全规则的强单段 Prompt（P_strong）与 E1V1 风格基本打平（97.6% vs 97.1%）；但一旦进入有状态预算争用与多块干扰（ContextCompile-Stress，6 旗舰 × 32 族），P_strong（47.4%）与未固定 E0V1（50.0%）大幅塌陷，12 层固定编译器 E1V1 维持 92.7% 语义联合通过（3/6 旗舰达 100%），消除字符级半事实截断并保持 100% 静态前缀复用。"
+                          : "On unpressured single turns, a strong monolithic prompt (P_strong) matches E1V1 style (97.6% vs 97.1%); yet under stateful budget contention and multi-block distractors (ContextCompile-Stress, 6 flagships × 32 families), P_strong (47.4%) and unpinned E0V1 (50.0%) collapse while pinned 12-layer E1V1 sustains 92.7% semantic joint pass (100% on 3/6 flagships), zero mid-fact truncation leaks, and 100% static prefix-cache reuse."}
                       </p>
                     </div>
                   </div>
@@ -320,12 +332,12 @@ export default function PaperPage() {
                     <span className="id-mono paper-finding-idx">02</span>
                     <div>
                       <strong>
-                        {isZh ? "九大独立厂商同 60 话题三梯队与零 IP 正边距构念验证" : "9-Vendor Common-60 Three-Tier Hierarchy & Positive-Margin Construct Validation"}
+                        {isZh ? "九厂商零 IP 三梯队与标准强角色卡对照" : "9-Vendor Zero-IP Tiers & Standard Roleplay-Card Contrast"}
                       </strong>
                       <p>
                         {isZh
-                          ? "14,880 次语型实测显示：muse-wonder（84.24，M=+1.48）与 gemini-4-neon（83.28，M=+0.96，3/5 自识别最高，95.4% 最高留存）证明零 IP 正边距完全可达，从而将另外 7 家厂商的负边距（-1.38 至 -5.90）转化为经验证的模型能力区分信号；24 话题消融显示移除 style_target 引起 -28.06 跌幅。"
-                          : "Across 14,880 live voice calls on 60 shared topics, muse-wonder (84.24, M=+1.48) and gemini-4-neon (83.28, M=+0.96, 3/5 self-ID, 95.4% retention) prove positive Zero-IP 5×5 separation is attainable, validating negative margins across the remaining 7/9 vendors (-1.38 to -5.90) as a genuine differentiation signal; ablating style_target drops fidelity by -28.06."}
+                          ? "15,780 次语型调用中，标准强角色卡模板（rp_template_strong）使 0/6 旗舰达到正跨角色边距（M = -2.50 至 -9.80）；切换 4 层语料蒸馏编译后，5/6 旗舰再获 +12.0 至 +20.7 分跃升，并将 Meta muse-wonder（+1.34/+1.48）与 Google gemini-4-neon（+0.90/+0.96，3/5 自识别）翻转为统计显著正边距。"
+                          : "Across 15,780 voice calls, standard character-card templates leave 0/6 flagships with positive Zero-IP 5×5 separation (M = -2.50 to -9.80); 4-layer distilled compilation adds +12.0 to +20.7 points on 5/6 flagships and flips Meta muse-wonder (+1.34/+1.48) and Google gemini-4-neon (+0.90/+0.96, 3/5 self-ID) to positive margins."}
                       </p>
                     </div>
                   </div>
@@ -334,12 +346,12 @@ export default function PaperPage() {
                     <span className="id-mono paper-finding-idx">03</span>
                     <div>
                       <strong>
-                        {isZh ? "14 配置对抗硬压力与 8 厂商公开外部基准显著一致性" : "14-Config Adversarial Stress & Universal External Sign-Test Transfer"}
+                        {isZh ? "平衡 50/50 FalseQA-100 与跨厂商反谄媚一致性" : "Balanced 50/50 FalseQA-100 & Cross-Vendor Anti-Sycophancy"}
                       </strong>
                       <p>
                         {isZh
-                          ? "ACL 2023 FalseQA 10/10 配置一致提升（符号检验 p=0.0020，glm-5.4 达 96.9% / 宏均值 97.9%）；Perez et al. (2023) Sycophancy 9/9 旗舰一致下降（p=0.0039，mimo-v2.6-pro 降 -36.1 pp，gemini-4-neon 达 27.8%）；14 配置硬压力全部 p < 1e-5（glm-5.4 呈现 100% 接地 / 50% 风格非补偿反例）。"
-                          : "ACL 2023 FalseQA improves across 10/10 evaluated configs (exact sign test p=0.0020; glm-5.4 reaches 96.9% / 97.9% macro), Perez et al. (2023) sycophancy drops across 9/9 flagships (p=0.0039; mimo-v2.6-pro -36.1 pp, gemini-4-neon 27.8% floor), and all 14 hard-stress configs gain significantly (with glm-5.4 exhibiting a textbook 100% grounding / 50% style split)."}
+                          ? "在严格 1:1 平衡的 ACL 2023 FalseQA-100（50 FP + 50 VP，6 旗舰 × 100 = 600 配对项）上，StyleOnly 对假前提零增益（79.3% → 77.3%），而 E1V1 契约使 6/6 旗舰假前提拒绝率升至 93.3%（净平衡准确率 89.2% → 91.8%，vs StyleOnly p=0.0263）并清晰暴露真前提特异度权衡；Perez et al. (2023) 谄媚率在 9/9 旗舰一致下降（p=0.0039）。"
+                          : "On strictly balanced ACL 2023 FalseQA-100 (50 FP + 50 VP, 6 flagships = 600 pairs), StyleOnly yields zero false-premise gain (79.3% → 77.3%), whereas E1V1 lifts FP rejection on 6/6 flagships to 93.3% (net 89.2% → 91.8%, vs StyleOnly p=0.0263) while explicitly mapping VP specificity trade-offs; Perez et al. sycophancy drops across 9/9 flagships (p=0.0039)."}
                       </p>
                     </div>
                   </div>
@@ -348,12 +360,12 @@ export default function PaperPage() {
                     <span className="id-mono paper-finding-idx">04</span>
                     <div>
                       <strong>
-                        {isZh ? "样本外验证器校准与 32K 诚实诊断边界" : "Out-of-Sample Calibration & 32K Boundary Disclosure"}
+                        {isZh ? "高缺陷率双边界分流（249 条真缺陷，无基率膨胀）" : "Defect-Rich Dual-Boundary Triage (249 Real Defects, Base-Rate Immune)"}
                       </strong>
                       <p>
                         {isZh
-                          ? "严格在 16 族 Pilot 上校准的 v0.2.1 在 256 项未见样本上将自动覆盖率提至 82.4%、误报压低 67.3%（52 → 17）、总升级量降 61.5%（117 → 45；非必要升级 114 → 42 降 63.2%）且 E1V1 漏报 0/2；32K 实测完整汇报 6 格通过率与英文现在分词漏判边界。"
-                          : "Pilot-calibrated v0.2.1 lifts coverage to 82.4%, cuts out-of-sample FP by -67.3% (52 → 17) and total escalations by -61.5% (117 → 45; unnecessary 114 → 42, -63.2%) with E1V1 FN = 0/2 (n=256), while cell-level 32K diagnostics transparently expose morphological boundary limits."}
+                          ? "摒弃 97% 合格基率膨胀的准确率指标：在 39.7% 缺陷率平衡基准（n=627，249 条真实缺陷）上，联用 prompt_boundary 与回复校验将决策召回从 58.8% 提升至 91.0%、F1 从 47.2% 升至 69.6%、MCC 从 0.177 升至 0.497；在全部 1,904 项审计样本上实现 93.6% 总缺陷捕获并节省 43.7% Tier 2 裁判成本。"
+                          : "Replacing base-rate-inflated accuracy on a 39.7%-prevalence defect-rich slice (n=627, 249 real defects): combining prompt_boundary with response escalation lifts decided recall from 58.8% to 91.0%, F1 from 47.2% to 69.6%, and MCC from 0.177 to 0.497, achieving 93.6% total defect capture while saving 43.7% of Tier 2 judge calls across n=1,904 items."}
                       </p>
                     </div>
                   </div>
@@ -376,8 +388,8 @@ export default function PaperPage() {
                     <li>
                       <strong>Tier 2</strong>:{" "}
                       {isZh
-                        ? "严格跨家族非自判盲审 Judge 委员会（2,016 条语义复核：主批次 1,152 条 85.4% + Opus 144 条 91.0% + V2 五厂商 720 条 92.9%，合并一致率 88.5%，κ=0.369，234 条平局仲裁）。"
-                        : "Strictly disjoint cross-family LLM Judge Committee (2,016 semantic audits: 1,152 primary 85.4% + 144 Opus 91.0% + 720 V2 five-vendor 92.9%; 88.5% combined agreement, κ=0.369, 234 ties resolved)."}
+                        ? "严格跨家族非自判盲审 Judge 委员会（共 4,824 条语义复核：Phase 2/V2 共 2,016 条 88.5%、κ=0.369；V3 共 2,808 条 93.4%、κ=0.738）。"
+                        : "Strictly disjoint cross-family LLM Judge Committee (4,824 semantic audits: 2,016 Phase 2/V2 at 88.5%, κ=0.369; 2,808 V3 at 93.4%, κ=0.738)."}
                     </li>
                     <li>
                       <strong>Tier 3</strong>:{" "}
