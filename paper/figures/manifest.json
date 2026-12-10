@@ -1,7 +1,7 @@
 {
   "schema_version": "idiolect-figures-manifest/v1",
-  "git_head": "62ef642",
-  "generated_at": "2026-12-10T15:12:44Z",
+  "git_head": "49e00e4",
+  "generated_at": "2026-12-10T16:26:53Z",
   "source_data": {
     "phase2_summary.json": "e4ea9148b0cfa7afd5c7b050761744a2028e9637d8a56d356b3003e05dbc564a",
     "phase3_judge_summary.json": "10ef792ef2da72f1fc1cc4d7c2fa22dd14c05d167924267ef4600cb00dfe55bf",
@@ -10,7 +10,7 @@
     "v2_opus55_summary.json": "836cb588478f69598a75e287bbba11d1473a991fd6b18259c73581fcf7476cc3",
     "v2_opendesign_summary.json": "095335cc8963d081b2fe543fac00cb55d5cd08f90f0b575238cf15302336f7ae",
     "v3_rebuttal_summary.json": "23589f27445da45b880c41085924601b2e8b75db11e0f012f07a5e5723c05758",
-    "tier3_analysis_report.json": "2f623e4901540ffb03762776a6fc9d3dc5bb99804b5fbf766b3a6599fd96dee4"
+    "tier3_analysis_report.json": "3289c86a34e819a4133c3130d372b2e4be5f1b58b26c626d41e1faca854d3ee9"
   },
   "figures": {
     "fig0_architecture": {
@@ -28,8 +28,8 @@
     "fig5_v3_baselines_and_compile": {
       "pdf": "paper/figures/fig5_v3_baselines_and_compile.pdf",
       "png": "paper/figures/fig5_v3_baselines_and_compile.png",
-      "pdf_sha256": "01840d2ac4951ca4c355c6362e48acba924d1b787df8e976ef99acbc86adcb7c",
-      "png_sha256": "67a8235e680c3c6ba8b2e5ce9d10875f43326d20d274224b22a84e88536ba5be"
+      "pdf_sha256": "92a3fa458f8dfb52b6c2296911353130486685aac42d46e2b1bc6c5b8913cee5",
+      "png_sha256": "7a9df8da80726379f1eede8a889c99b00fefb76aab49bbcfc9143f74ee7c07e0"
     },
     "fig2_voice_ip_and_ablation": {
       "pdf": "paper/figures/fig2_voice_ip_and_ablation.pdf",
@@ -40,14 +40,14 @@
     "fig4_validator_triage_v3": {
       "pdf": "paper/figures/fig4_validator_triage_v3.pdf",
       "png": "paper/figures/fig4_validator_triage_v3.png",
-      "pdf_sha256": "cb76f896881ed68db2afeed0dad98009d69be7121c795d90bf12213f1e07695d",
-      "png_sha256": "f8df6c6461c6dd313617459c4e0edb6a68e10ef6c3c1e27dda28518d8f5ed5a5"
+      "pdf_sha256": "fdf55a6a9d7bb1ffc127e9982b9d1f83e4c5ece8cf4a5faa9cf475fcaf0ed30f",
+      "png_sha256": "67b95d9b6993d728dcb9008c1d3a8e024dd659a1ed3ea6f04c949f7c701e879b"
     },
     "fig6_tier3_human_pilot": {
       "pdf": "paper/figures/fig6_tier3_human_pilot.pdf",
       "png": "paper/figures/fig6_tier3_human_pilot.png",
-      "pdf_sha256": "ed1abd15f4da75aa4517a8f18d58bd878e6aec86b6fb01baa904e5b68f27762e",
-      "png_sha256": "220406c9d01b7db191327c5cf38636a59c9e66102eadbd6b6da76136d039fd43"
+      "pdf_sha256": "572f76fab02020606100996c783ff2bd4ff6146f1c53d07f4f79777cc63e2370",
+      "png_sha256": "cb53bd9c7767376684cca32ea25530ccda561e136f396b7516cfb69896c0bcee"
     }
   }
 }
