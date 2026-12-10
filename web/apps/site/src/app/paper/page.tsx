@@ -24,14 +24,14 @@ type PaperTab = "pdf" | "figures" | "summary";
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const PDF_URL = `${BASE_PATH}/paper/idiolect_v0_2_technical_report.pdf`;
 
-const PAPER_BIBTEX = `@misc{puresky271_2026_idiolect_v02,
+const PAPER_BIBTEX = `@misc{huang2026idiolect,
   title         = {idiolect: Dual-Boundary Context Compilation, Non-Compensatory Evaluation, and Delayed-Disclosure Blind Auditing for Conversational AI},
-  author        = {puresky271},
+  author        = {Huang, HanTao},
   year          = {2026},
   month         = dec,
   archivePrefix = {arXiv},
   primaryClass  = {cs.HC},
-  note          = {Preprint (v0.2.1 Confirmation, V3 Strong-Baseline Study, \& Complete N=4 2x2 Tier 3 Human Study), 26,132 clean live calls across 9 vendors + 4,824 disjoint judge audits + 176 external locked votes},
+  note          = {Preprint (Future Technology College, Northeastern University, Shenyang, 110819, China), 26,132 clean live calls across 9 vendors + 4,824 disjoint judge audits + 176 external locked votes (N=4)},
   url           = {https://puresky271.github.io/idiolect/paper/}
 }`;
 
@@ -67,15 +67,15 @@ const FIGURES: FigureItem[] = [
     titleEn: "Held-Out Dual-Axis Gains Across 17 Configs (9 Vendors) & 6-Arm Ablation",
     titleZh: "9 家独立厂商 17 配置 112 族双轴增益与六臂消融",
     captionEn:
-      "Paired E0V0 to E1V1 shifts across all 17 configs spanning 9 vendors (8 primary confirmatory + 2 cap-2048 controls + Opus 5.5 low/high + 5 V2 flagships; n=112 untouched families, every config style p <= 4.62e-14) alongside 6-arm ablation showing E_zero and NoPin scoring 0% (0/16) on current_fact.",
+      "Paired E0V0 to E1V1 shifts across all 17 configs spanning 9 vendors (8 primary confirmatory + 2 cap-2048 controls + Opus 5.5 low/high + 5 additional vendor flagships; n=112 untouched families, every config style p <= 4.62e-14) alongside 6-arm ablation showing E_zero and NoPin scoring 0% (0/16) on current_fact.",
     captionZh:
       "9 家独立厂商共 17 组配置在 112 个未见双语家族上的配对跃升（全员风格 p <= 4.62×10⁻¹⁴），右栏展示 6 臂消融中 E_zero 与 NoPin 在 current_fact 上归零（0/16）。",
   },
   {
     id: "fig3",
     file: "fig5_v3_baselines_and_compile.png",
-    labelEn: "Figure 3 · V3 Strong Baselines & Stress",
-    labelZh: "图 3 · V3 强基线对照、编译压力与平衡 FalseQA-100",
+    labelEn: "Figure 3 · Strong Baselines & Stress",
+    labelZh: "图 3 · 强基线对照、编译压力与平衡 FalseQA-100",
     titleEn: "Stateful ContextCompile-Stress, Zero-IP vs. RP Card, & Balanced FalseQA-100 (6 Flagships)",
     titleZh: "6 大旗舰：高争用编译压力、强角色卡对比与 50/50 平衡 FalseQA-100",
     captionEn:
@@ -91,9 +91,9 @@ const FIGURES: FigureItem[] = [
     titleEn: "9-Vendor Common-60 Zero-IP Separation Attainability & 5-Arm Ablation",
     titleZh: "九大独立厂商同 60 话题语型分离可达性（含 5! 置换检验）与五臂消融",
     captionEn:
-      "Across 14,880 primary/V2 voice calls on 60 shared topics, 8/9 vendors beat the exact 5! actor-label permutation null (p_perm <= 0.0417), while Tier 1—Meta muse-wonder (84.24, M=+1.48 [+1.22, +1.72]) and Google gemini-4-neon (83.28, M=+0.96 [+0.66, +1.20], 3/5 self-ID, rank 1/120)—clears strict M > 0 in the 16-feature metric space; dropping style_target drops Zero-IP fidelity by -28.06 pts on 24 matched topics.",
+      "Across 14,880 multi-vendor voice calls on 60 shared topics, 8/9 vendors beat the exact 5! actor-label permutation null (p_perm <= 0.0417), while Tier 1—Meta muse-wonder (84.24, M=+1.48 [+1.22, +1.72]) and Google gemini-4-neon (83.28, M=+0.96 [+0.66, +1.20], 3/5 self-ID, rank 1/120)—clears strict M > 0 in the 16-feature metric space; dropping style_target drops Zero-IP fidelity by -28.06 pts on 24 matched topics.",
     captionZh:
-      "14,880 次主批次与 V2 语型实测中，8/9 厂商显著优于精确 5!=120 角色标签置换零分布（p_perm <= 0.0417），其中第一梯队 Meta muse-wonder（84.24，M=+1.48 [+1.22, +1.72]）与 Google gemini-4-neon（83.28，M=+0.96 [+0.66, +1.20]，3/5 自识别，第 1/120 位）在 16 维特征空间内突破 M > 0；24 话题消融显示移除 style_target 引起 -28.06 跌幅。",
+      "14,880 次跨厂商语型实测中，8/9 厂商显著优于精确 5!=120 角色标签置换零分布（p_perm <= 0.0417），其中第一梯队 Meta muse-wonder（84.24，M=+1.48 [+1.22, +1.72]）与 Google gemini-4-neon（83.28，M=+0.96 [+0.66, +1.20]，3/5 自识别，第 1/120 位）在 16 维特征空间内突破 M > 0；24 话题消融显示移除 style_target 引起 -28.06 跌幅。",
   },
   {
     id: "fig4",
@@ -159,7 +159,7 @@ export default function PaperPage() {
               <span>{isZh ? "返回首页" : "Back to overview"}</span>
             </Link>
             <span className="paper-meta-pill id-mono">
-              arXiv cs.HC Preprint · v0.2.1 + V3 + Tier 3 (N=4) · 14 pp · 30 refs
+              arXiv cs.HC Preprint · 9 Vendors · N=4 Human Study · 14 pp · 30 refs
             </span>
           </div>
 
@@ -176,7 +176,7 @@ export default function PaperPage() {
 
             <div className="paper-authors-row">
               <span>
-                <strong>puresky271</strong> · Northeastern University · December 2026
+                <strong>HanTao Huang</strong> · Future Technology College, Northeastern University, Shenyang, 110819, China · December 2026
               </span>
               <span className="paper-stat-strip id-mono">
                 26,132 clean calls · 9 vendors · 4,824 judge audits · 176 human votes (N=4) · 28/28 mutants
@@ -190,7 +190,7 @@ export default function PaperPage() {
                 className="site-pill-primary"
               >
                 <Download size={14} aria-hidden="true" />
-                <span>{isZh ? "下载 PDF (582 KB)" : "Download PDF (582 KB)"}</span>
+                <span>{isZh ? "下载 PDF (583 KB)" : "Download PDF (583 KB)"}</span>
               </a>
               <a
                 href={PDF_URL}
@@ -412,8 +412,8 @@ export default function PaperPage() {
                     <li>
                       <strong>Tier 2</strong>:{" "}
                       {isZh
-                        ? "严格跨家族非自判盲审 Judge 委员会（共 4,824 条语义复核：Phase 2/V2 共 2,016 条 88.5%、κ=0.369、PABAK=0.765；V3 共 2,808 条 93.4%、κ=0.738、PABAK=0.869）。"
-                        : "Strictly vendor-disjoint LLM Judge Committee (4,824 semantic audits: 2,016 Phase 2/V2 at 88.5%, κ=0.369, PABAK=0.765; 2,808 V3 at 93.4%, κ=0.738, PABAK=0.869)."}
+                        ? "严格跨家族非自判盲审 Judge 委员会（共 4,824 条语义复核：核心跨厂商层 2,016 条 88.5%、κ=0.369、PABAK=0.765；强基线与压力层 2,808 条 93.4%、κ=0.738、PABAK=0.869）。"
+                        : "Strictly vendor-disjoint LLM Judge Committee (4,824 semantic audits: 2,016 core multi-vendor stratum at 88.5%, κ=0.369, PABAK=0.765; 2,808 strong-baseline/stress stratum at 93.4%, κ=0.738, PABAK=0.869)."}
                     </li>
                     <li>
                       <strong>Tier 3</strong>:{" "}
