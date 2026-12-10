@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowUpRight, FileText, ShieldCheck, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Download, FileText, ShieldCheck, Sparkles } from "lucide-react";
 import { SegmentedControl, type Lang } from "@idiolect/workbench";
 import { ModelVendorIcon, type VendorId } from "./ModelVendorIcon";
 
@@ -129,16 +130,21 @@ export function LiveLeaderboard({ lang }: { lang: Lang }) {
                 : "Strictly separated from the offline synthetic harness replays below: every metric comes from interleaved live API runs across 8 verified clean configs from 4 vendors plus 1,152 disjoint cross-family judge audits, with Holm-Bonferroni corrections and 10,000-resample topic-clustered 95% CIs."}
             </p>
           </div>
-          <a
-            href={`${BASE_PATH}/paper/idiolect_v0_2_technical_report.pdf`}
-            target="_blank"
-            rel="noreferrer"
-            className="site-pill-ghost"
-          >
-            <FileText size={14} aria-hidden="true" />
-            <span>{isZh ? "阅读技术报告 (PDF)" : "Technical Report (PDF)"}</span>
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
+          <div className="lb-head-actions">
+            <Link href="/paper" className="site-pill-primary">
+              <FileText size={14} aria-hidden="true" />
+              <span>{isZh ? "在线预览论文" : "Preview Paper"}</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+            <a
+              href={`${BASE_PATH}/paper/idiolect_v0_2_technical_report.pdf`}
+              download="idiolect_v0_2_technical_report.pdf"
+              className="site-pill-ghost"
+            >
+              <Download size={14} aria-hidden="true" />
+              <span>PDF</span>
+            </a>
+          </div>
         </div>
 
         <div className="lb-shell">

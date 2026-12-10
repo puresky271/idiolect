@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BookOpen, Check, Copy, FileCode2, Github, Layers, ShieldCheck, Terminal } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Check, Copy, FileCode2, FileText, Github, Layers, ShieldCheck, Terminal } from "lucide-react";
 import { DataBridge, PragmaticsSandbox, SegmentedControl, StatusCell, StudioShell } from "@idiolect/workbench";
 import { HeroOpticalEmblem } from "./HeroOpticalEmblem";
 import { LiveLeaderboard } from "./LiveLeaderboard";
@@ -167,6 +167,10 @@ export function LandingContent() {
 
               {/* BiGym 2.0 Frosted Quick-Access Tiles */}
               <div className="brand-action-tiles">
+                <Link href="/paper" className="brand-action-tile">
+                  <FileText size={15} aria-hidden="true" />
+                  <span>{isZh ? "技术报告预览" : "Paper Preview"}</span>
+                </Link>
                 <a
                   href="https://github.com/puresky271/idiolect"
                   target="_blank"
@@ -180,14 +184,14 @@ export function LandingContent() {
                   <ShieldCheck size={15} aria-hidden="true" />
                   <span>{isZh ? "Artifact 复现附录" : "Artifact Appendix"}</span>
                 </Link>
-                <Link href="/docs" className="brand-action-tile">
-                  <BookOpen size={15} aria-hidden="true" />
-                  <span>{isZh ? "概念模型与文档" : "Conceptual Model"}</span>
-                </Link>
                 <a href="#benchmarks" className="brand-action-tile">
                   <Layers size={15} aria-hidden="true" />
                   <span>{isZh ? "5×5 角色语型矩阵" : "5×5 Voice Matrix"}</span>
                 </a>
+                <Link href="/docs" className="brand-action-tile">
+                  <BookOpen size={15} aria-hidden="true" />
+                  <span>{isZh ? "概念模型与文档" : "Conceptual Model"}</span>
+                </Link>
               </div>
             </div>
 
@@ -200,6 +204,10 @@ export function LandingContent() {
                 <span>{isZh ? "8 模型实测榜单 (11,456 次)" : "Live 8-model leaderboard"}</span>
                 <ArrowRight size={13} aria-hidden="true" />
               </a>
+              <Link href="/paper" className="brand-hero-anchor-link">
+                <span>{isZh ? "技术报告在线预览 (10 页 PDF)" : "Paper preview (10-page PDF)"}</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </Link>
               <a href="#benchmarks" className="brand-hero-anchor-link">
                 <span>{isZh ? "离线 5×5 语型与 28 变异矩阵" : "Offline 5×5 & 28 mutants"}</span>
                 <ArrowRight size={13} aria-hidden="true" />
@@ -747,10 +755,10 @@ export function LandingContent() {
             <div>
               <h4 className="site-footer-col-title">{isZh ? "产品与工具" : "Product"}</h4>
               <ul className="site-footer-links">
+                <li><Link href="/paper">{isZh ? "技术报告在线预览" : "Paper Preview (PDF)"}</Link></li>
+                <li><a href="#leaderboard">{isZh ? "8 模型实测榜单" : "Live Leaderboard"}</a></li>
                 <li><Link href="/playground">{isZh ? "交互式工作台" : "Interactive Studio"}</Link></li>
                 <li><a href="#benchmarks">{isZh ? "5×5 角色语型矩阵" : "5×5 Voice Matrix"}</a></li>
-                <li><a href="#architecture">{isZh ? "上下文编译器" : "Context Compiler"}</a></li>
-                <li><a href="#pragmatics">{isZh ? "出站边界与语用" : "Pragmatics & Boundary"}</a></li>
               </ul>
             </div>
 
@@ -778,7 +786,7 @@ export function LandingContent() {
           <div className="site-footer-bottom">
             <div style={{ display: "flex", alignItems: "center", gap: "0.55rem" }}>
               <span className="id-mode-dot" aria-hidden="true" />
-              <span className="id-mono">v0.2.0 · 499 tests passing · 0 runtime deps · MIT</span>
+              <span className="id-mono">v0.2.1 · 526+ tests passing · 11,456 live calls · 0 runtime deps · MIT</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
               <button type="button" className="site-icon-pill" onClick={() => setLang(isZh ? "en" : "zh")}>

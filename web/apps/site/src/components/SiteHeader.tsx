@@ -63,6 +63,7 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
 
   const isPlayground = pathname.includes("/playground");
   const isDocs = pathname.includes("/docs");
+  const isPaper = pathname.includes("/paper");
   const isZh = lang === "zh";
 
   return (
@@ -77,6 +78,9 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
           <nav className="site-nav" aria-label="Primary navigation">
             <Link href="/#leaderboard" className="site-nav-link site-nav-hide-mobile">
               {isZh ? "实测榜单" : "Leaderboard"}
+            </Link>
+            <Link href="/paper" className="site-nav-link" data-active={isPaper ? "true" : "false"}>
+              {isZh ? "技术报告" : "Paper"}
             </Link>
             <Link href="/#benchmarks" className="site-nav-link site-nav-hide-mobile">
               {isZh ? "离线套件" : "Harness"}

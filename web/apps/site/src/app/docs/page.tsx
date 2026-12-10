@@ -71,6 +71,9 @@ export default function DocsPage() {
           <a href="#pack-protocol" className="docs-toc-link">
             {isZh ? "DomainPack 插件协议" : "DomainPack protocol"}
           </a>
+          <Link href="/paper" className="docs-toc-link" style={{ color: "var(--accent)", fontWeight: 600 }}>
+            {isZh ? "技术报告在线预览 (PDF)" : "Preview technical report"}
+          </Link>
           <Link href="/playground" className="docs-toc-link" style={{ color: "var(--accent)", fontWeight: 600 }}>
             {isZh ? "打开在线工作台" : "Open live playground"}
           </Link>
