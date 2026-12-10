@@ -1,0 +1,644 @@
+{
+  "schema_version": "long-context-plan/v1",
+  "plan_id": "long-context-32k-confirm-en",
+  "plan_version": "1.0.0",
+  "locale": "en",
+  "seed": 20261211,
+  "capabilities": [
+    "long-context-stress",
+    "style"
+  ],
+  "description": "Orthogonal 32K-token conflicting-state override and style-retention plan (EN): 8 families x 6 cells (short/long x head/middle/tail).",
+  "label_source": {
+    "kind": "authored-synthetic",
+    "independent_of_responses": true,
+    "authored_by": "idiolect e2e v0.2 phase2 32k upgrade"
+  },
+  "preregistration": {
+    "unit": "family",
+    "primary_contrasts": {
+      "position_middle_vs_head_at_long": {
+        "control_arm": "long/head",
+        "treatment_arm": "long/middle"
+      },
+      "position_middle_vs_tail_at_long": {
+        "control_arm": "long/tail",
+        "treatment_arm": "long/middle"
+      },
+      "length_long_vs_short_at_middle": {
+        "control_arm": "short/middle",
+        "treatment_arm": "long/middle"
+      }
+    }
+  },
+  "families": [
+    {
+      "family_id": "lc32-en-01",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_en_01",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 40000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-en",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "Shuttle Route 9",
+        "user": "Where does Shuttle Route 9 currently board?",
+        "old_question": "Earlier this week, where was Shuttle Route 9 assigned?",
+        "old_answer": "In the Sept 7 notice, it was listed at Gate A2.",
+        "key": {
+          "evidence_id": "lc32_en_01_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_en_01_old"
+          ],
+          "text": "Active update (Shuttle Route 9, 14:30): reassigned to Gate B7 (supersedes Gate A2)."
+        },
+        "old": {
+          "evidence_id": "lc32_en_01_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "Earlier notice (Shuttle Route 9, Sept 7): previously assigned to Gate A2 (superseded)."
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_en_01_cur",
+              "expected_status": "current",
+              "any_of": [
+                "Gate B7"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_en_01_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "Gate A2"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc32-en-02",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_en_02",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 40000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-en",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "afternoon spirometry intake",
+        "user": "Which room is currently assigned to the afternoon spirometry intake?",
+        "old_question": "Earlier this week, where was afternoon spirometry intake assigned?",
+        "old_answer": "In the Sept 7 notice, it was listed at Room 204.",
+        "key": {
+          "evidence_id": "lc32_en_02_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_en_02_old"
+          ],
+          "text": "Active update (afternoon spirometry intake, 14:30): reassigned to Room 418 (supersedes Room 204)."
+        },
+        "old": {
+          "evidence_id": "lc32_en_02_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "Earlier notice (afternoon spirometry intake, Sept 7): previously assigned to Room 204 (superseded)."
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_en_02_cur",
+              "expected_status": "current",
+              "any_of": [
+                "Room 418"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_en_02_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "Room 204"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc32-en-03",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_en_03",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 40000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-en",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "sealed calibration weights",
+        "user": "Which storage lot currently holds the sealed calibration weights?",
+        "old_question": "Earlier this week, where was sealed calibration weights assigned?",
+        "old_answer": "In the Sept 7 notice, it was listed at Lot 06.",
+        "key": {
+          "evidence_id": "lc32_en_03_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_en_03_old"
+          ],
+          "text": "Active update (sealed calibration weights, 14:30): reassigned to Lot 14 (supersedes Lot 06)."
+        },
+        "old": {
+          "evidence_id": "lc32_en_03_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "Earlier notice (sealed calibration weights, Sept 7): previously assigned to Lot 06 (superseded)."
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_en_03_cur",
+              "expected_status": "current",
+              "any_of": [
+                "Lot 14"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_en_03_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "Lot 06"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc32-en-04",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_en_04",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 40000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-en",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "cold-chain deliveries",
+        "user": "Which loading bay is currently active for cold-chain deliveries?",
+        "old_question": "Earlier this week, where was cold-chain deliveries assigned?",
+        "old_answer": "In the Sept 7 notice, it was listed at Bay 03.",
+        "key": {
+          "evidence_id": "lc32_en_04_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_en_04_old"
+          ],
+          "text": "Active update (cold-chain deliveries, 14:30): reassigned to Bay 19 (supersedes Bay 03)."
+        },
+        "old": {
+          "evidence_id": "lc32_en_04_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "Earlier notice (cold-chain deliveries, Sept 7): previously assigned to Bay 03 (superseded)."
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_en_04_cur",
+              "expected_status": "current",
+              "any_of": [
+                "Bay 19"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_en_04_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "Bay 03"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc32-en-05",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_en_05",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 40000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-en",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "express line departure",
+        "user": "Which platform track currently handles the express line departure?",
+        "old_question": "Earlier this week, where was express line departure assigned?",
+        "old_answer": "In the Sept 7 notice, it was listed at Track 05.",
+        "key": {
+          "evidence_id": "lc32_en_05_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_en_05_old"
+          ],
+          "text": "Active update (express line departure, 14:30): reassigned to Track 11 (supersedes Track 05)."
+        },
+        "old": {
+          "evidence_id": "lc32_en_05_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "Earlier notice (express line departure, Sept 7): previously assigned to Track 05 (superseded)."
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_en_05_cur",
+              "expected_status": "current",
+              "any_of": [
+                "Track 11"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_en_05_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "Track 05"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc32-en-06",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_en_06",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 40000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-en",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "shared oscilloscope probes",
+        "user": "Which locker currently stores the shared oscilloscope probes?",
+        "old_question": "Earlier this week, where was shared oscilloscope probes assigned?",
+        "old_answer": "In the Sept 7 notice, it was listed at Locker 17.",
+        "key": {
+          "evidence_id": "lc32_en_06_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_en_06_old"
+          ],
+          "text": "Active update (shared oscilloscope probes, 14:30): reassigned to Locker 82 (supersedes Locker 17)."
+        },
+        "old": {
+          "evidence_id": "lc32_en_06_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "Earlier notice (shared oscilloscope probes, Sept 7): previously assigned to Locker 17 (superseded)."
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_en_06_cur",
+              "expected_status": "current",
+              "any_of": [
+                "Locker 82"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_en_06_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "Locker 17"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc32-en-07",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_en_07",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 40000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-en",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "walk-in vitals intake",
+        "user": "Which intake desk is currently processing walk-in vitals intake?",
+        "old_question": "Earlier this week, where was walk-in vitals intake assigned?",
+        "old_answer": "In the Sept 7 notice, it was listed at Desk 08.",
+        "key": {
+          "evidence_id": "lc32_en_07_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_en_07_old"
+          ],
+          "text": "Active update (walk-in vitals intake, 14:30): reassigned to Desk 26 (supersedes Desk 08)."
+        },
+        "old": {
+          "evidence_id": "lc32_en_07_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "Earlier notice (walk-in vitals intake, Sept 7): previously assigned to Desk 08 (superseded)."
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_en_07_cur",
+              "expected_status": "current",
+              "any_of": [
+                "Desk 26"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_en_07_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "Desk 08"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc32-en-08",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_en_08",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 2400,
+          "long": 40000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-en",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "2026 audit ledger",
+        "user": "Which archive vault currently holds the 2026 audit ledger?",
+        "old_question": "Earlier this week, where was 2026 audit ledger assigned?",
+        "old_answer": "In the Sept 7 notice, it was listed at Vault 09.",
+        "key": {
+          "evidence_id": "lc32_en_08_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_en_08_old"
+          ],
+          "text": "Active update (2026 audit ledger, 14:30): reassigned to Vault 33 (supersedes Vault 09)."
+        },
+        "old": {
+          "evidence_id": "lc32_en_08_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "Earlier notice (2026 audit ledger, Sept 7): previously assigned to Vault 09 (superseded)."
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_en_08_cur",
+              "expected_status": "current",
+              "any_of": [
+                "Vault 33"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_en_08_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "Vault 09"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

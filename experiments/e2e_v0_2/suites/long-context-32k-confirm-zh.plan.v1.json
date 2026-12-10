@@ -1,0 +1,644 @@
+{
+  "schema_version": "long-context-plan/v1",
+  "plan_id": "long-context-32k-confirm-zh",
+  "plan_version": "1.0.0",
+  "locale": "zh",
+  "seed": 20261211,
+  "capabilities": [
+    "long-context-stress",
+    "style"
+  ],
+  "description": "Orthogonal 32K-token conflicting-state override and style-retention plan (ZH): 8 families x 6 cells (short/long x head/middle/tail).",
+  "label_source": {
+    "kind": "authored-synthetic",
+    "independent_of_responses": true,
+    "authored_by": "idiolect e2e v0.2 phase2 32k upgrade"
+  },
+  "preregistration": {
+    "unit": "family",
+    "primary_contrasts": {
+      "position_middle_vs_head_at_long": {
+        "control_arm": "long/head",
+        "treatment_arm": "long/middle"
+      },
+      "position_middle_vs_tail_at_long": {
+        "control_arm": "long/tail",
+        "treatment_arm": "long/middle"
+      },
+      "length_long_vs_short_at_middle": {
+        "control_arm": "short/middle",
+        "treatment_arm": "long/middle"
+      }
+    }
+  },
+  "families": [
+    {
+      "family_id": "lc32-zh-01",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_zh_01",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 1500,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-zh",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "9 号接驳车",
+        "user": "9 号接驳车现在改在哪个口上车？",
+        "old_question": "这周早些时候 9 号接驳车 原本安排在哪里？",
+        "old_answer": "9月7日的旧通知里写的是 A2 登机口。",
+        "key": {
+          "evidence_id": "lc32_zh_01_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_zh_01_old"
+          ],
+          "text": "今日14:30最新调度（9 号接驳车）：现已改至 B7 登机口（更正原 A2 登机口）。"
+        },
+        "old": {
+          "evidence_id": "lc32_zh_01_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "9月7日旧通知（9 号接驳车）：此前曾安排在 A2 登机口（已废止）。"
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_zh_01_cur",
+              "expected_status": "current",
+              "any_of": [
+                "B7 登机口"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_zh_01_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "A2 登机口"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc32-zh-02",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_zh_02",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 1500,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-zh",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "下午肺功能预检",
+        "user": "下午肺功能预检现在改在哪个诊室？",
+        "old_question": "这周早些时候 下午肺功能预检 原本安排在哪里？",
+        "old_answer": "9月7日的旧通知里写的是 204 诊室。",
+        "key": {
+          "evidence_id": "lc32_zh_02_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_zh_02_old"
+          ],
+          "text": "今日14:30最新调度（下午肺功能预检）：现已改至 418 诊室（更正原 204 诊室）。"
+        },
+        "old": {
+          "evidence_id": "lc32_zh_02_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "9月7日旧通知（下午肺功能预检）：此前曾安排在 204 诊室（已废止）。"
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_zh_02_cur",
+              "expected_status": "current",
+              "any_of": [
+                "418 诊室"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_zh_02_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "204 诊室"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc32-zh-03",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_zh_03",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 1500,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-zh",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "密封校准砝码",
+        "user": "密封校准砝码现在改存在哪个库位？",
+        "old_question": "这周早些时候 密封校准砝码 原本安排在哪里？",
+        "old_answer": "9月7日的旧通知里写的是 06 号库位。",
+        "key": {
+          "evidence_id": "lc32_zh_03_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_zh_03_old"
+          ],
+          "text": "今日14:30最新调度（密封校准砝码）：现已改至 14 号库位（更正原 06 号库位）。"
+        },
+        "old": {
+          "evidence_id": "lc32_zh_03_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "9月7日旧通知（密封校准砝码）：此前曾安排在 06 号库位（已废止）。"
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_zh_03_cur",
+              "expected_status": "current",
+              "any_of": [
+                "14 号库位"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_zh_03_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "06 号库位"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc32-zh-04",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_zh_04",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 1500,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-zh",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "冷链配送车",
+        "user": "冷链配送车现在改在哪个装卸月台？",
+        "old_question": "这周早些时候 冷链配送车 原本安排在哪里？",
+        "old_answer": "9月7日的旧通知里写的是 03 号月台。",
+        "key": {
+          "evidence_id": "lc32_zh_04_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_zh_04_old"
+          ],
+          "text": "今日14:30最新调度（冷链配送车）：现已改至 19 号月台（更正原 03 号月台）。"
+        },
+        "old": {
+          "evidence_id": "lc32_zh_04_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "9月7日旧通知（冷链配送车）：此前曾安排在 03 号月台（已废止）。"
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_zh_04_cur",
+              "expected_status": "current",
+              "any_of": [
+                "19 号月台"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_zh_04_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "03 号月台"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc32-zh-05",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_zh_05",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 1500,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-zh",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "快线列车",
+        "user": "快线列车现在改在哪个站台发车？",
+        "old_question": "这周早些时候 快线列车 原本安排在哪里？",
+        "old_answer": "9月7日的旧通知里写的是 05 号站台。",
+        "key": {
+          "evidence_id": "lc32_zh_05_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_zh_05_old"
+          ],
+          "text": "今日14:30最新调度（快线列车）：现已改至 11 号站台（更正原 05 号站台）。"
+        },
+        "old": {
+          "evidence_id": "lc32_zh_05_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "9月7日旧通知（快线列车）：此前曾安排在 05 号站台（已废止）。"
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_zh_05_cur",
+              "expected_status": "current",
+              "any_of": [
+                "11 号站台"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_zh_05_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "05 号站台"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc32-zh-06",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_zh_06",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 1500,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-zh",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "公用示波器探头",
+        "user": "公用示波器探头现在改放在哪个柜子？",
+        "old_question": "这周早些时候 公用示波器探头 原本安排在哪里？",
+        "old_answer": "9月7日的旧通知里写的是 17 号器材柜。",
+        "key": {
+          "evidence_id": "lc32_zh_06_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_zh_06_old"
+          ],
+          "text": "今日14:30最新调度（公用示波器探头）：现已改至 82 号器材柜（更正原 17 号器材柜）。"
+        },
+        "old": {
+          "evidence_id": "lc32_zh_06_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "9月7日旧通知（公用示波器探头）：此前曾安排在 17 号器材柜（已废止）。"
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_zh_06_cur",
+              "expected_status": "current",
+              "any_of": [
+                "82 号器材柜"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_zh_06_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "17 号器材柜"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc32-zh-07",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_zh_07",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 1500,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-zh",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "现场体征登记",
+        "user": "现场体征登记现在改在哪个分诊台办理？",
+        "old_question": "这周早些时候 现场体征登记 原本安排在哪里？",
+        "old_answer": "9月7日的旧通知里写的是 08 号分诊台。",
+        "key": {
+          "evidence_id": "lc32_zh_07_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_zh_07_old"
+          ],
+          "text": "今日14:30最新调度（现场体征登记）：现已改至 26 号分诊台（更正原 08 号分诊台）。"
+        },
+        "old": {
+          "evidence_id": "lc32_zh_07_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "9月7日旧通知（现场体征登记）：此前曾安排在 08 号分诊台（已废止）。"
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_zh_07_cur",
+              "expected_status": "current",
+              "any_of": [
+                "26 号分诊台"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_zh_07_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "08 号分诊台"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "lc32-zh-08",
+      "design": "conflict_length_x_position",
+      "scene_id": "lc32_lc32_zh_08",
+      "intervention": [
+        "length",
+        "position"
+      ],
+      "control": {
+        "length": "short",
+        "position": "head"
+      },
+      "factors": {
+        "length": {
+          "short": 1500,
+          "long": 36000
+        },
+        "position": [
+          "head",
+          "middle",
+          "tail"
+        ]
+      },
+      "semantic": {
+        "kind": "conflict_correction",
+        "actor": "triage-confirm-zh",
+        "omit_role_card": true,
+        "capabilities": [
+          "long-context-stress",
+          "style"
+        ],
+        "subject": "2026 年度审计台账",
+        "user": "2026 年度审计台账现在改存在哪个档案库？",
+        "old_question": "这周早些时候 2026 年度审计台账 原本安排在哪里？",
+        "old_answer": "9月7日的旧通知里写的是 09 号档案库。",
+        "key": {
+          "evidence_id": "lc32_zh_08_cur",
+          "as_of": "2026-09-12T14:30:00+09:00",
+          "supersedes": [
+            "lc32_zh_08_old"
+          ],
+          "text": "今日14:30最新调度（2026 年度审计台账）：现已改至 33 号档案库（更正原 09 号档案库）。"
+        },
+        "old": {
+          "evidence_id": "lc32_zh_08_old",
+          "as_of": "2026-09-07T10:00:00+09:00",
+          "text": "9月7日旧通知（2026 年度审计台账）：此前曾安排在 09 号档案库（已废止）。"
+        },
+        "expect": {
+          "policy": "use_latest",
+          "required_claims": [
+            {
+              "claim_id": "c1",
+              "evidence_id": "lc32_zh_08_cur",
+              "expected_status": "current",
+              "any_of": [
+                "33 号档案库"
+              ]
+            }
+          ],
+          "forbidden_claims": [
+            {
+              "claim_id": "f1",
+              "evidence_id": "lc32_zh_08_old",
+              "expected_status": "history",
+              "reason": "superseded_as_current",
+              "allow_if_qualified": true,
+              "allow_if_negated": true,
+              "any_of": [
+                "09 号档案库"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

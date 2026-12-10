@@ -1,12 +1,10 @@
 """端到端实验臂编译器：生成双轴与语型对照/消融提示词，并在发送前核验非空差异。"""
 from __future__ import annotations
 
-import hashlib
-import json
 from dataclasses import replace
 from typing import Any, Mapping, Sequence
 
-from idiolect.evals.pipeline import Components, compile_task_prompt, eval_now
+from idiolect.evals.pipeline import Components, compile_task_prompt, eval_now, messages_sha256
 from idiolect.evals.tasks import GroundingTask, Suite, canonical_sha256
 from idiolect.evidence_contract import EvidenceEnvelope, parse_evidence_context
 from idiolect.packs import resolve_actor
@@ -79,8 +77,7 @@ def _trim_messages_for_budget(
 
 
 def _messages_sha256(messages: Sequence[Mapping[str, Any]]) -> str:
-    blob = json.dumps(list(messages), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+    return messages_sha256(messages)
 
 
 def compile_dual_axis_arm(task: GroundingTask, arm: str) -> dict[str, Any]:
@@ -161,6 +158,22 @@ def compile_dual_axis_arm(task: GroundingTask, arm: str) -> dict[str, Any]:
         # 等信息量扁平事实 + 完整四层风格与语用约束（无三态契约分栏）。
         flat = render_flat_equal_info_notes(ctx, locale) if ctx is not None else ""
         extra = [ContextBlock("on_demand_evidence", flat, pinned=False)] if flat else []
+        effective_max_chars = max_chars
+        if max_chars > 0 and ctx is not None:
+            wrapper_delta = max(0, len(ctx.render(locale=locale)) - len(flat))
+            match = resolve_actor(task.actor_for_prompt())
+            min_persona = 0
+            if match is not None:
+                pack, canonical = match
+                with isolated_session_state():
+                    min_persona = len(
+                        pack.build_system_prompt(
+                            canonical,
+                            task.user,
+                            include_turn_logic=bool(task.assembly.get("include_turn_logic", True)),
+                        )
+                    )
+            effective_max_chars = max(min_persona, max_chars - wrapper_delta)
         trace = {}
         with isolated_session_state():
             messages = build_workspace_messages(
@@ -171,7 +184,7 @@ def compile_dual_axis_arm(task: GroundingTask, arm: str) -> dict[str, Any]:
                 execution_packet=task.execution_packet,
                 session_id=f"arm:{arm}:{task.task_id}",
                 include_turn_logic=bool(task.assembly.get("include_turn_logic", True)),
-                max_chars=max_chars,
+                max_chars=effective_max_chars,
                 now=eval_now(),
                 evidence_context=None,
                 locale=locale,
@@ -197,12 +210,31 @@ def compile_dual_axis_arm(task: GroundingTask, arm: str) -> dict[str, Any]:
             sys_blocks.append((blk.key, blk.text, blk.pinned))
         else:
             sys_blocks.append((str(blk[0]), str(blk[1]), False))
+    wrapper_delta = 0
     if ctx is not None:
+        rendered_ctx = ctx.render(locale=locale)
         if arm == "E1V0":
-            sys_blocks.append(("on_demand_evidence", ctx.render(locale=locale), False))
+            sys_blocks.append(("on_demand_evidence", rendered_ctx, False))
         else:
-            sys_blocks.append(("on_demand_evidence", render_flat_equal_info_notes(ctx, locale), False))
-    sys_msgs, trimmed = _trim_messages_for_budget(sys_blocks, max_chars)
+            flat = render_flat_equal_info_notes(ctx, locale)
+            wrapper_delta = max(0, len(rendered_ctx) - len(flat))
+            sys_blocks.append(("on_demand_evidence", flat, False))
+    effective_max_chars = max_chars
+    if max_chars > 0:
+        # 保持与 E1V1 相同的角色外内容净空（扣除 persona 长度差与契约包装头长度差），
+        # 避免极简身份头或扁平格式逃过 budget_trim 裁剪。
+        match = resolve_actor(actor)
+        if match is not None:
+            pack, canonical = match
+            with isolated_session_state():
+                full_persona = pack.build_system_prompt(
+                    canonical,
+                    task.user,
+                    include_turn_logic=bool(task.assembly.get("include_turn_logic", True)),
+                )
+            headroom = max(0, max_chars - len(full_persona) - wrapper_delta)
+            effective_max_chars = len(identity) + headroom
+    sys_msgs, trimmed = _trim_messages_for_budget(sys_blocks, effective_max_chars)
     messages = [*sys_msgs, *history, {"role": "user", "content": task.user}]
     return {
         "task_id": task.task_id,

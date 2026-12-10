@@ -173,6 +173,18 @@
     "external/external_manifest.json": {
       "file_lf_sha256": "b735187a8d9fe6fc7cef19848b78e3aba392d24119cadd37f93f4d6d373ab3e2",
       "canonical_sha256": "c467a6084da7277796043b45bd4577697e1b4cd36031aeab2790a2a57e5ce72a"
+    },
+    "suites/hard-epistemic-stress.v1.json": {
+      "file_lf_sha256": "24095d68b1d79aa090f586ad7dd50fa00a83d37dcc9f507ab6e3027980e00ff1",
+      "canonical_sha256": "8ce22e5f0bad20154981020404268e6036902a54d2305e1b62313f767d5f8e05"
+    },
+    "suites/long-context-32k-confirm-en.plan.v1.json": {
+      "file_lf_sha256": "23875fe8d5a0db0b8c6717b9fa421db89db7b3d4719c86ac8021ad6cd70889bd",
+      "canonical_sha256": "fb865d30892abdcc732f6fd0bba3c7ecae098fbf7aa77c886be1c5c334706166"
+    },
+    "suites/long-context-32k-confirm-zh.plan.v1.json": {
+      "file_lf_sha256": "31040d826d70b2f9242a34caa43882fe979d2ede04aff2ab01b5f7a894147f24",
+      "canonical_sha256": "03abdaa89050d3bbf3c7312ec3ec327338b904f961d7b76309b57bc24c2f6134"
     }
   }
 }

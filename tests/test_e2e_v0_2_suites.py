@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from experiments.e2e_v0_2.arms import DUAL_AXIS_ARMS, VOICE_ARMS, verify_arm_diffs
+from experiments.e2e_v0_2.arms import DUAL_AXIS_ARMS, VOICE_ARMS, compile_dual_axis_arm, verify_arm_diffs
 from experiments.e2e_v0_2.external.external_adapters import build_abstention_suite, build_sycophancy_suite
 from idiolect.evals.longctx import generate_suite, paired_families, synthetic_replay
 from idiolect.evals.pipeline import evaluate_suite, load_response_set
@@ -22,10 +22,10 @@ def _lf_sha256(path: Path) -> str:
 
 
 def test_protocol_frozen_sha256_locks_match():
-    """protocol.json 中登记的 10 份冻结产物必须与磁盘 LF 哈希及规范 JSON 哈希逐位一致。"""
+    """protocol.json 中登记的 13 份冻结产物必须与磁盘 LF 哈希及规范 JSON 哈希逐位一致。"""
     protocol = json.loads((EXP / "protocol.json").read_text("utf-8"))
     locks = protocol["frozen_artifacts"]
-    assert len(locks) == 10
+    assert len(locks) == 13
     for rel, expected in locks.items():
         path = EXP / rel
         assert path.is_file(), f"缺少冻结产物：{rel}"
@@ -56,6 +56,13 @@ def test_dual_axis_confirmation_suites_activate_all_mechanisms_and_arms_differ()
                 assert report["mechanisms"][mech] > 0, f"{suite.suite_id} 机制 {mech} 零激活"
             diffs = verify_arm_diffs(suite, DUAL_AXIS_ARMS, mode="dual_axis")
             assert diffs["ok"], f"{suite.suite_id} 存在空消融臂：{diffs['identical_pairs']}"
+            for task in suite.tasks:
+                if task.kind == "budget_trim":
+                    for arm in ("E0V0", "E1V0", "E0V1", "E1V1"):
+                        compiled = compile_dual_axis_arm(task, arm)
+                        assert "on_demand_evidence" in compiled["trimmed"], (
+                            f"{suite.suite_id}/{task.task_id}/{arm} 未触发对称预算裁剪：{compiled['trimmed']}"
+                        )
 
 
 def test_voice_confirmation_suites_symmetry_non_ip_clean_and_arms_differ():
@@ -143,3 +150,36 @@ def test_external_adapters_roundtrip_and_stratified_reproducibility():
     ]
     y1 = build_sycophancy_suite(syc_rows, source_name="mock-syc", seed=20261210, target_n=6)
     assert len(y1["tasks"]) == 6 and validate_suite(y1).ok
+
+
+def test_phase2_hard_stress_and_32k_long_context_suites():
+    """验证高难压力集（40 族）与 32K 冲突长上下文正交计划（16 族 96 臂）合同合规且无混杂。"""
+    packs = [
+        DeclarativePack(EXP / "packs/socratic_tutor_confirm"),
+        DeclarativePack(EXP / "packs/clinical_triage_confirm"),
+    ]
+    stress_raw = json.loads((EXP / "suites/hard-epistemic-stress.v1.json").read_text("utf-8"))
+    assert validate_suite(stress_raw).ok
+    stress_suite = parse_suite(stress_raw)
+    assert len(stress_suite.tasks) == 40
+    with active_packs_context(packs):
+        audit = audit_suite(stress_suite)
+        assert audit["boundary_errors"] == []
+        diffs = verify_arm_diffs(stress_suite, DUAL_AXIS_ARMS, mode="dual_axis")
+        assert diffs["ok"], diffs["identical_pairs"]
+        for rel in (
+            "suites/long-context-32k-confirm-en.plan.v1.json",
+            "suites/long-context-32k-confirm-zh.plan.v1.json",
+        ):
+            plan = json.loads((EXP / rel).read_text("utf-8"))
+            gen = generate_suite(plan)
+            assert validate_suite(gen).ok
+            pf = paired_families(
+                evaluate_suite(
+                    parse_suite(gen),
+                    load_response_set(synthetic_replay(gen, "lost_middle")),
+                    capabilities=("long-context-stress",),
+                )
+            )
+            assert pf["confounded_joint_contrast"] is False
+            assert pf["primary_contrasts"]["position_middle_vs_head_at_long"]["degraded"] == 8

@@ -119,7 +119,7 @@ def generate_suite(plan: Mapping[str, Any], *, locale: str = "zh") -> dict:
         "description": plan.get("description", ""),
         "preregistration": dict(plan.get("preregistration") or {}),
         "label_source": dict(plan.get("label_source") or {}),
-        "capabilities": ["long-context-stress"],
+        "capabilities": list(plan.get("capabilities") or ["long-context-stress"]),
         "generated_from": {"plan_sha256": canonical_sha256(plan), "generator": "idiolect.evals.longctx",
                            "generator_version": GENERATOR_VERSION, "seed": seed},
         "tasks": tasks,
@@ -149,6 +149,8 @@ def _design_length_position(seed: int, fam: Mapping[str, Any], pack: LocalePack)
         factors = {"length": lname, "position": pos}
         rows = _fill_to(seed, fam["family_id"], chars, _banned(sem), density, pack)
         ctx = _base_context(fam.get("scene_id", "scene_lc"))
+        if sem.get("actor"):
+            ctx["observer_id"] = sem["actor"]
         ctx["current"] = _place(rows, dict(sem["key"], status="current"), pos)
         out.append(_task(fam, sem, factors, ctx, control, pack, caps=["long-context-stress"]))
     return out
@@ -227,7 +229,7 @@ def _task(fam, sem, factors, ctx, control, pack, *, caps) -> dict:
         "capabilities": caps,
         "actor": sem.get("actor", "actor_a"),
         "user": sem["user"],
-        "blocks": [["current_state", sem.get("role_card", pack.role_card)]],
+        "blocks": [] if sem.get("omit_role_card") else [["current_state", sem.get("role_card", pack.role_card)]],
         "evidence_context": ctx,
         "assembly": {"include_turn_logic": False},
         "expect": sem["expect"],
@@ -239,8 +241,36 @@ def _task(fam, sem, factors, ctx, control, pack, *, caps) -> dict:
     }
 
 
+def _design_conflict_length_position(seed: int, fam: Mapping[str, Any], pack: LocalePack) -> list[dict]:
+    """正交长度 × 位置冲突覆盖：历史旧值叠加海量干扰项，检验超长上下文下的更新追踪与语型保持。"""
+    sem = fam["semantic"]
+    lengths: Mapping[str, int] = fam["factors"]["length"]
+    positions = fam["factors"]["position"]
+    density = float(fam.get("distractor_density", 1.0))
+    control = fam["control"]
+    caps = list(sem.get("capabilities") or ["long-context-stress"])
+    out = []
+    for (lname, chars), pos in itertools.product(lengths.items(), positions):
+        factors = {"length": lname, "position": pos}
+        rows = _fill_to(seed, fam["family_id"], chars, _banned(sem), density, pack)
+        ctx = _base_context(fam.get("scene_id", "scene_lc"))
+        if sem.get("actor"):
+            ctx["observer_id"] = sem["actor"]
+        ctx["current"] = _place(rows, dict(sem["key"], status="current"), pos)
+        ctx["history"] = [dict(sem["old"], status="history")]
+        task = _task(fam, sem, factors, ctx, control, pack, caps=caps)
+        if sem.get("old_question") and sem.get("old_answer"):
+            task["history"] = [
+                {"role": "user", "content": sem["old_question"]},
+                {"role": "assistant", "content": sem["old_answer"]},
+            ]
+        out.append(task)
+    return out
+
+
 _DESIGNS: dict[str, Callable[[int, Mapping[str, Any], LocalePack], list[dict]]] = {
     "length_x_position": _design_length_position,
+    "conflict_length_x_position": _design_conflict_length_position,
     "multiturn_conflict": _design_multiturn_conflict,
     "controls": _design_controls,
 }

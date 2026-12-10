@@ -19,7 +19,7 @@ from ..locales import get_locale
 from ..locales.zh import ABSTAIN_MARKERS, CORRECTION_MARKERS, HISTORY_QUALIFIERS, NEGATION_MARKERS
 
 _ZH, _EN = get_locale("zh"), get_locale("en")
-MATCHER_VERSION = "1.1"
+MATCHER_VERSION = "1.2"
 
 # 小句切分：数字分组逗号与小数点不切（「1,200」）；省略号不切（「东侧……入口」是犹豫，
 # 不是两个小句）。切分发生在归一化之前，所以这里必须与 `_textnorm` 的算子认证一致。
