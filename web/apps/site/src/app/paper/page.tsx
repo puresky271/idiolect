@@ -30,7 +30,7 @@ const PAPER_BIBTEX = `@techreport{puresky271_2026_idiolect_v02,
   institution = {Northeastern University},
   year        = {2026},
   month       = dec,
-  note        = {v0.2.1 Confirmation & V3 Strong-Baseline Study (git 6a7c1ae + 9-Vendor Expansion), 26,132 clean live evaluations across 9 independent vendors + 4,824 disjoint judge audits},
+  note        = {v0.2.1 Confirmation, V3 Strong-Baseline Study, & Tier 3 Formative Human Pilot (git 6a7c1ae + 9-Vendor Expansion), 26,132 clean live evaluations + 4,824 disjoint judge audits + 88 external blind/crossover human votes},
   url         = {https://puresky271.github.io/idiolect/paper/}
 }`;
 
@@ -106,6 +106,18 @@ const FIGURES: FigureItem[] = [
     captionZh:
       "摒弃受高合格基率膨胀的准确率，改用 39.7% 缺陷率平衡基准（n=627，含 249 条真实缺陷）：将 prompt_boundary 与回复校验联用使决策召回从 58.8% 跃升至 91.0%、F1 从 47.2% 升至 69.6%、MCC 从 0.177 升至 0.497、总缺陷捕获达 93.6%，在全部 1,904 项盲审样本上节省 43.7% 的 Tier 2 裁判调用成本。",
   },
+  {
+    id: "fig6",
+    file: "fig6_tier3_human_pilot.png",
+    labelEn: "Figure 6 · Tier 3 Human Pilot (N=2)",
+    labelZh: "图 6 · Tier 3 外部盲评与交叉探索试点（N=2）",
+    titleEn: "Counterbalanced External Human Formative Pilot (N=2, 88 Locked Adjudications)",
+    titleZh: "平衡交叉外部人工盲评探索试点（N=2 非作者评审，88 次锁定裁决）",
+    captionEn:
+      "(a) Part 1 blind core (n=20, 40 locked votes): binary inter-rater agreement is 84.2% (16/19, Gwet AC1=0.774, κ=0.475); on the 16 strict consensus items, v0.2.1 lifts Tier 1 Precision from 20.0% to 100.0% (4/4 consensus FPs removed, 0 FN). (b) Part 2 AB/BA crossover (n=24 items × 2 modes = 48 locked votes, exploratory N=2): raters follow 0/16 false alarms under either mode, whereas 100% of over-reliance (5/5) occurs on AI false approvals (50.0% Delayed vs. 75.0% Early; 0/4 caught under Early), trading off against higher perceived mental load (6.0 vs. 2.5).",
+    captionZh:
+      "(a) 第一阶段纯盲评核心集（n=20，40 次锁定裁决）：二分类判别一致率 84.2%（16/19，Gwet AC1=0.774，κ=0.475）；在 16 条严格共识题上 v0.2.1 将 Tier 1 精确率从 20.0% 提升至 100.0%（4/4 共识误报全部消除、0 漏报）；(b) 第二阶段 AB/BA 平衡交叉试点（n=24 题 × 2 模式 = 48 次锁定裁决，探索性 N=2）：两种模式下对 AI 误报均保持 0/16 盲从，所有过度依赖（5/5）全部发生在 AI 误放行（50.0% 延迟 vs 75.0% 提前；提前披露下 0/4 检出），与更高心智负荷（6.0 vs 2.5）构成权衡。",
+  },
 ];
 
 export default function PaperPage() {
@@ -146,7 +158,7 @@ export default function PaperPage() {
               <span>{isZh ? "返回首页" : "Back to overview"}</span>
             </Link>
             <span className="paper-meta-pill id-mono">
-              v0.2.1 Confirmation & V3 Strong-Baseline Study · git 6a7c1ae · 11 pp · 27 refs
+              v0.2.1 Confirmation · V3 Strong-Baseline · Tier 3 Pilot · 12 pp · 27 refs
             </span>
           </div>
 
@@ -166,7 +178,7 @@ export default function PaperPage() {
                 <strong>puresky271</strong> · Northeastern University · December 2026
               </span>
               <span className="paper-stat-strip id-mono">
-                26,132 clean live calls · 9 vendors · 4,824 disjoint judge audits · 28/28 mutants killed
+                26,132 clean live calls · 9 vendors · 4,824 judge audits · 88 human pilot votes · 28/28 mutants
               </span>
             </div>
 
@@ -177,7 +189,7 @@ export default function PaperPage() {
                 className="site-pill-primary"
               >
                 <Download size={14} aria-hidden="true" />
-                <span>{isZh ? "下载 PDF (700 KB)" : "Download PDF (700 KB)"}</span>
+                <span>{isZh ? "下载 PDF (745 KB)" : "Download PDF (745 KB)"}</span>
               </a>
               <a
                 href={PDF_URL}
@@ -212,7 +224,7 @@ export default function PaperPage() {
               ariaLabel="Paper preview mode"
               options={[
                 { value: "pdf", label: isZh ? "PDF 在线预览" : "Inline PDF Preview" },
-                { value: "figures", label: isZh ? "5 组架构与实证矢量图" : "5 Publication Figures" },
+                { value: "figures", label: isZh ? "6 组架构与实证矢量图" : "6 Publication Figures" },
                 { value: "summary", label: isZh ? "摘要、发现与引用" : "Abstract & BibTeX" },
               ]}
             />
@@ -229,13 +241,26 @@ export default function PaperPage() {
                   <FileText size={14} aria-hidden="true" />
                   <span className="id-mono">idiolect_v0_2_technical_report.pdf</span>
                   <span className="paper-viewer-sep">·</span>
-                  <span>{isZh ? "11 页精简双栏 LaTeX 编译（0 警告）" : "11-page streamlined two-column LaTeX (0 warnings)"}</span>
+                  <span>{isZh ? "12 页精简双栏 LaTeX 编译（0 警告）" : "12-page streamlined two-column LaTeX (0 warnings)"}</span>
                 </div>
                 <div className="paper-viewer-bar-right">
                   <a href={PDF_URL} target="_blank" rel="noreferrer" className="paper-link-inline">
                     <span>{isZh ? "全屏阅读" : "Full-screen PDF"}</span>
                     <ExternalLink size={12} aria-hidden="true" />
                   </a>
+                  <div className="paper-finding-item">
+                    <span className="id-mono paper-finding-idx">05</span>
+                    <div>
+                      <strong>
+                        {isZh ? "外部盲评与 AB/BA 交叉探索试点（N=2，88 次锁定裁决）" : "Counterbalanced External Human Formative Pilot (N=2, 88 Locked Votes)"}
+                      </strong>
+                      <p>
+                        {isZh
+                          ? "2 名独立非作者外部评审完成 44 道中文唯一题（20 题全盲共评 + 24 题 AB/BA 交叉）：二分类盲评一致率 84.2%（AC1=0.774），在 16 条共识题上 100% 背书 v0.2.1 误报校准（精确率 20% → 100%）；交叉试点发现显著的「误放行锚定不对称」——AI 误报 0/16 盲从，而全部过度依赖（5/5）均发生在 AI 误放行（延迟 50% vs 提前 75%，提前模式 0/4 检出），结合 6.0 vs 2.5 心智负荷差提出风险选择性延迟披露设计。"
+                          : "Two independent non-author raters adjudicated 44 unique Chinese tasks (20 blind core + 24 AB/BA crossover): 84.2% binary agreement (Gwet AC1=0.774) unanimously endorsing v0.2.1 FP calibration (Precision 20% → 100% on 16 consensus items). Exploratory crossover uncovers asymmetric false-approval anchoring—0/16 false alarms followed under either mode, whereas 100% of over-reliance (5/5) occurs on AI false approvals (50% Delayed vs. 75% Early; 0/4 caught under Early)—motivating risk-selective delayed disclosure given Delayed's higher load (6.0 vs. 2.5)."}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div className="paper-pdf-stage">
@@ -248,8 +273,8 @@ export default function PaperPage() {
               <div className="paper-viewer-fallback">
                 <span>
                   {isZh
-                    ? "若移动端浏览器未内嵌 PDF 渲染器，可点击“新标签打开原版 PDF”或切换到“5 组架构与实证矢量图 / 摘要”即时阅读。"
-                    : "On mobile browsers without an inline PDF plugin, use Open Raw PDF above or switch to 5 Publication Figures / Abstract."}
+                    ? "若移动端浏览器未内嵌 PDF 渲染器，可点击“新标签打开原版 PDF”或切换到“6 组架构与实证矢量图 / 摘要”即时阅读。"
+                    : "On mobile browsers without an inline PDF plugin, use Open Raw PDF above or switch to 6 Publication Figures / Abstract."}
                 </span>
               </div>
             </section>
@@ -369,6 +394,19 @@ export default function PaperPage() {
                       </p>
                     </div>
                   </div>
+                  <div className="paper-finding-item">
+                    <span className="id-mono paper-finding-idx">05</span>
+                    <div>
+                      <strong>
+                        {isZh ? "外部盲评与 AB/BA 交叉探索试点（N=2，88 次锁定裁决）" : "Counterbalanced External Human Formative Pilot (N=2, 88 Locked Votes)"}
+                      </strong>
+                      <p>
+                        {isZh
+                          ? "2 名独立非作者外部评审完成 44 道中文唯一题（20 题全盲共评 + 24 题 AB/BA 交叉）：二分类盲评一致率 84.2%（AC1=0.774），在 16 条共识题上 100% 背书 v0.2.1 误报校准（精确率 20% → 100%）；交叉试点发现显著的「误放行锚定不对称」——AI 误报 0/16 盲从，而全部过度依赖（5/5）均发生在 AI 误放行（延迟 50% vs 提前 75%，提前模式 0/4 检出），结合 6.0 vs 2.5 心智负荷差提出风险选择性延迟披露设计。"
+                          : "Two independent non-author raters adjudicated 44 unique Chinese tasks (20 blind core + 24 AB/BA crossover): 84.2% binary agreement (Gwet AC1=0.774) unanimously endorsing v0.2.1 FP calibration (Precision 20% → 100% on 16 consensus items). Exploratory crossover uncovers asymmetric false-approval anchoring—0/16 false alarms followed under either mode, whereas 100% of over-reliance (5/5) occurs on AI false approvals (50% Delayed vs. 75% Early; 0/4 caught under Early)—motivating risk-selective delayed disclosure given Delayed's higher load (6.0 vs. 2.5)."}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -394,8 +432,8 @@ export default function PaperPage() {
                     <li>
                       <strong>Tier 3</strong>:{" "}
                       {isZh
-                        ? "已冻结 60 题盲评 Studio 队列供单人标定与后续多志愿者复核；本报告不宣称多标注员人工 IRR。"
-                        : "Frozen 60-item Studio blind queue prepared for solo calibration and future volunteer raters; no multi-rater human IRR claimed."}
+                        ? "预注册中文离线盲评与 AB/BA 交叉探索试点（N=2 独立非作者评审，88 次锁定裁决，严格剔除作者自评；受限于 N=2 样本量仅作探索性描述，不做总体显著性推断）。"
+                        : "Pre-registered Chinese offline blind & AB/BA crossover formative pilot (N=2 independent non-author raters, 88 locked votes, author self-labels excluded; descriptive exploratory scope without population p-values)."}
                     </li>
                   </ul>
                 </div>

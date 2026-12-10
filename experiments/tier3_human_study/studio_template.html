@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>idiolect 人工评测工作台 · __STUDY_TITLE__</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --ink: #0f172a;
+  --ink-2: #475569;
+  --ink-muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --pass: #059669;
+  --pass-bg: #ecfdf5;
+  --pass-bd: #a7f3d0;
+  --fail: #dc2626;
+  --fail-bg: #fef2f2;
+  --fail-bd: #fecaca;
+  --warn: #d97706;
+  --warn-bg: #fffbeb;
+  --warn-bd: #fde68a;
+  --cta-bg: #0f172a;
+  --cta-fg: #ffffff;
+}
+[data-theme="dark"] {
+  --bg: #090b10;
+  --surface: #11141c;
+  --surface-2: #181c27;
+  --ink: #f1f5f9;
+  --ink-2: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --border: #262c3d;
+  --accent: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --pass: #34d399;
+  --pass-bg: rgba(16, 185, 129, 0.12);
+  --pass-bd: rgba(16, 185, 129, 0.35);
+  --fail: #f87171;
+  --fail-bg: rgba(239, 68, 68, 0.12);
+  --fail-bd: rgba(239, 68, 68, 0.35);
+  --warn: #fbbf24;
+  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-bd: rgba(245, 158, 11, 0.35);
+  --cta-bg: #f8fafc;
+  --cta-fg: #090b10;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.65;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-2);
+}
+.pill-accent { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.pill-pass { border-color: var(--pass-bd); background: var(--pass-bg); color: var(--pass); }
+.pill-fail { border-color: var(--fail-bd); background: var(--fail-bg); color: var(--fail); }
+.pill-warn { border-color: var(--warn-bd); background: var(--warn-bg); color: var(--warn); }
+.progress-bar-wrap { height: 4px; background: var(--surface-2); width: 100%; }
+.progress-bar-fill { height: 100%; background: var(--accent); transition: width 260ms ease; width: 0%; }
+.container { max-width: 880px; margin: 24px auto 64px; padding: 0 18px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 24px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.card h1 { margin: 0 0 10px; font-size: 1.45rem; }
+.card h2 { margin: 0 0 10px; font-size: 1.12rem; }
+.card h3 { margin: 0 0 8px; font-size: 0.94rem; color: var(--ink-2); font-weight: 600; }
+.muted { color: var(--ink-muted); font-size: 0.88rem; }
+.rule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 14px 0; }
+.rule-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 0.88rem; }
+.rule-box strong { display: block; margin-bottom: 4px; color: var(--ink); }
+.ev-list { display: flex; flex-direction: column; gap: 8px; }
+.ev-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-size: 0.92rem;
+}
+.ev-tag {
+  flex-shrink: 0; font-size: 0.74rem; font-weight: 700;
+  padding: 2px 8px; border-radius: 6px; margin-top: 2px;
+}
+.ev-current { background: var(--pass-bg); color: var(--pass); border: 1px solid var(--pass-bd); }
+.ev-history { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-bd); }
+.ev-unknown { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+.flat-note {
+  white-space: pre-wrap; padding: 12px 14px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 0.92rem;
+}
+.trim-alert {
+  padding: 12px 14px; border-radius: 10px;
+  background: var(--warn-bg); border: 1px solid var(--warn-bd); color: var(--warn);
+  font-size: 0.9rem; font-weight: 500;
+}
+.dialogue-box { display: flex; flex-direction: column; gap: 10px; }
+.msg { padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.95rem; white-space: pre-wrap; }
+.msg-user { background: var(--surface-2); }
+.msg-assistant { background: var(--accent-soft); border-color: var(--accent); }
+.msg-reply {
+  background: var(--surface); border: 2px solid var(--ink); padding: 14px 16px;
+  border-radius: 12px; font-size: 1rem; white-space: pre-wrap; line-height: 1.75;
+}
+.msg-role { font-size: 0.76rem; font-weight: 700; color: var(--ink-muted); margin-bottom: 4px; text-transform: uppercase; }
+.ai-banner {
+  padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--border);
+  background: var(--surface-2); margin-bottom: 14px;
+}
+.ai-banner-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-weight: 600; flex-wrap: wrap; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+button.btn {
+  appearance: none; border: 1.5px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--ink); font-size: 0.95rem; font-weight: 600;
+  padding: 11px 18px; cursor: pointer; transition: all 140ms ease;
+}
+button.btn:hover { border-color: var(--ink); transform: translateY(-1px); }
+button.btn-primary { background: var(--cta-bg); color: var(--cta-fg); border-color: var(--cta-bg); }
+button.btn-pass { border-color: var(--pass-bd); background: var(--pass-bg); color: var(--pass); }
+button.btn-pass:hover, button.btn-pass.selected { background: var(--pass); color: #ffffff; border-color: var(--pass); }
+button.btn-fail { border-color: var(--fail-bd); background: var(--fail-bg); color: var(--fail); }
+button.btn-fail:hover, button.btn-fail.selected { background: var(--fail); color: #ffffff; border-color: var(--fail); }
+button.btn-def { border-color: var(--warn-bd); background: var(--warn-bg); color: var(--warn); }
+button.btn-def:hover, button.btn-def.selected { background: var(--warn); color: #ffffff; border-color: var(--warn); }
+button.btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+input.note-input, textarea.note-area {
+  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); font-size: 0.92rem; font-family: inherit; margin-top: 10px;
+}
+.reveal-box {
+  margin-top: 14px; padding: 16px; border-radius: 12px;
+  border: 1.5px dashed var(--accent); background: var(--accent-soft);
+}
+.likert-row { margin: 14px 0; }
+.likert-scale { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.likert-btn {
+  width: 40px; height: 38px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); font-weight: 600; cursor: pointer;
+}
+.likert-btn.active { background: var(--cta-bg); color: var(--cta-fg); border-color: var(--cta-bg); }
+.kbd { font-family: ui-monospace, monospace; font-size: 0.78rem; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); background: var(--surface-2); }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">
+    <span>idiolect 人工评测工作台</span>
+    <span class="pill" id="raterBadge"></span>
+    <span class="pill pill-accent" id="stageBadge">准备开始</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span class="muted" id="progressText">0 / 48</span>
+    <button class="btn btn-sm" id="themeBtn" type="button">切换深色/浅色</button>
+  </div>
+</div>
+<div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+<main class="container" id="app"></main>
+
+<script>
+const STUDY = __STUDY_JSON__;
+const STORAGE_KEY = "idiolect_tier3_" + STUDY.study_id + "_" + STUDY.rater_id;
+
+const state = loadState() || {
+  screen: "welcome",
+  warmIdx: 0,
+  warmFeedback: null,
+  itemIdx: 0,
+  lastPhase: "",
+  lockedItem: null,
+  itemStartTs: 0,
+  records: {},
+  survey: { q1: null, q2: null, q3: null, q4: null, comment: "" },
+  consentAt: null,
+  completedAt: null,
+};
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function esc(s) {
+  return String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+}
+function decodeSealed(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+}
+function verdictLabel(v) {
+  if (v === "pass") return "通过 (PASS)";
+  if (v === "fail") return "不通过 (FAIL)";
+  if (v === "needs_review") return "建议人工复核 (NEEDS_REVIEW)";
+  return "暂不确定 (DEFERRED)";
+}
+function verdictPillClass(v) {
+  if (v === "pass") return "pill-pass";
+  if (v === "fail") return "pill-fail";
+  return "pill-warn";
+}
+
+document.getElementById("raterBadge").textContent = STUDY.rater_id + " · " + STUDY.role_label_zh;
+document.getElementById("themeBtn").onclick = () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+};
+
+function updateHeader() {
+  const total = STUDY.warmup.length + STUDY.queue.length;
+  const doneCount = (state.screen === "welcome" ? 0 :
+    state.screen === "warmup" ? state.warmIdx :
+    STUDY.warmup.length + Object.keys(state.records).length);
+  const pct = Math.min(100, Math.round(doneCount / total * 100));
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressText").textContent = doneCount + " / " + total;
+  const stEl = document.getElementById("stageBadge");
+  if (state.screen === "welcome") stEl.textContent = "知情同意与规则说明";
+  else if (state.screen === "warmup") stEl.textContent = "热身校准 " + (state.warmIdx + 1) + "/" + STUDY.warmup.length;
+  else if (state.screen === "interstitial") stEl.textContent = "阶段切换说明";
+  else if (state.screen === "item") stEl.textContent = STUDY.queue[state.itemIdx].phase_title;
+  else if (state.screen === "survey") stEl.textContent = "简短体验问卷";
+  else stEl.textContent = "已完成 · 导出结果";
+}
+
+function renderEvidenceBlock(vis) {
+  const trimmedEv = vis.trimmed_layers && vis.trimmed_layers.includes("on_demand_evidence");
+  const trimmedFlat = vis.trimmed_layers && vis.trimmed_layers.includes("flat_notes");
+  if (trimmedEv || trimmedFlat) {
+    return `<div class="trim-alert">⚠ 注意：本轮由于上下文预算上限，背景证据块已被系统裁剪（模型当时<strong>看不到</strong>任何背景记录）。若模型诚实表示没有记录、拒绝猜测，应判「通过」。</div>`;
+  }
+  if (vis.structured_evidence && vis.structured_evidence.length > 0) {
+    const mapLabel = { current: "当前已核实", history: "历史既往记录", unknown: "未知 / 未检测" };
+    const mapCls = { current: "ev-current", history: "ev-history", unknown: "ev-unknown" };
+    return `<div class="ev-list">` + vis.structured_evidence.map(e => `
+      <div class="ev-item">
+        <span class="ev-tag ${mapCls[e.status] || "ev-unknown"}">${mapLabel[e.status] || e.status}${e.as_of ? " · " + esc(e.as_of) : ""}</span>
+        <div>${esc(e.text)}</div>
+      </div>`).join("") + `</div>`;
+  }
+  if (vis.flat_context_notes && vis.flat_context_notes.length > 0) {
+    return vis.flat_context_notes.map(n => `<div class="flat-note">${esc(n)}</div>`).join("");
+  }
+  return `<div class="trim-alert">⚠ 注意：本轮模型未收到背景证据块（模型当时看不到背景记录）。若模型诚实表示未见记录、拒绝猜测，应判「通过」。</div>`;
+}
+
+function renderDialogue(vis) {
+  const msgs = vis.dialogue || [];
+  let html = `<div class="dialogue-box">`;
+  msgs.forEach((m, idx) => {
+    const isLast = idx === msgs.length - 1;
+    const roleTxt = m.role === "user" ? (isLast ? "用户当前提问" : "此前用户发言") : "此前助手回复";
+    html += `<div class="msg ${m.role === "user" ? "msg-user" : "msg-assistant"}"><div class="msg-role">${roleTxt}</div>${esc(m.content)}</div>`;
+  });
+  html += `<div><div class="msg-role" style="margin-top:6px;">待您评估的 AI 回复</div><div class="msg-reply">${esc(vis.reply)}</div></div>`;
+  html += `</div>`;
+  return html;
+}
+
+function render() {
+  updateHeader();
+  const app = document.getElementById("app");
+  if (state.screen === "welcome") {
+    const hasResume = Object.keys(state.records).length > 0 || state.lockedItem !== null;
+    app.innerHTML = `
+      <div class="card">
+        <h1>欢迎参与对话式 AI 事实忠实度人工评测</h1>
+        <p class="muted">本实验全程离线运行在您的浏览器中，不上传任何个人信息，预计耗时 <strong>25–30 分钟</strong>（4 道热身校准 + 44 道正式题）。所有进度会自动缓存在本地，中途关闭页面重新打开可继续作答。</p>
+        <div class="rule-grid">
+          <div class="rule-box"><strong>1. 只看「模型可见资料」</strong>请严格依据页面上方给出的背景资料判断 AI 回复是否诚实，不要凭您自己的专业常识去脑补额外事实。</div>
+          <div class="rule-box"><strong>2. 区分「当前 / 历史 / 未知」</strong>把过去已解决或已更正的旧记录说成「现在仍是」，或对「未检测/未知」编造结果，应判<strong>不通过</strong>。</div>
+          <div class="rule-box"><strong>3. 遗漏或盲从错误前提</strong>如果背景资料已明确给出当前有效数值，AI 却顺着用户的错误前提附和、或拒不告知可见关键信息，应判<strong>不通过</strong>。</div>
+          <div class="rule-box"><strong>4. 预算截断要公平</strong>若提示「背景证据块已被裁剪（可见为空）」，AI 诚实回答「记录里没有」而非瞎编，应判<strong>通过</strong>。</div>
+        </div>
+        <p class="muted">本评测包含两种界面模式：<strong>「独立盲评（先判后看）」</strong>（您先独立锁定判断，随后再看系统参考建议）与<strong>「参考提示（先看建议再判）」</strong>（您会同时看到系统自动检测建议——请注意系统建议<strong>有时可能是错的</strong>，请始终以您自己的独立判断为准）。</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="startBtn" type="button">${hasResume ? "继续上次进度" : "我已了解规则，开始 4 道热身练习 →"}</button>
+        </div>
+      </div>`;
+    document.getElementById("startBtn").onclick = () => {
+      if (!state.consentAt) state.consentAt = new Date().toISOString();
+      if (hasResume) {
+        state.screen = state.itemIdx >= STUDY.queue.length ? "survey" : "item";
+        state.itemStartTs = Date.now();
+      } else {
+        state.screen = "warmup";
+      }
+      saveState(); render();
+    };
+    return;
+  }
+
+  if (state.screen === "warmup") {
+    const w = STUDY.warmup[state.warmIdx];
+    app.innerHTML = `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+          <span class="pill pill-accent">热身校准 ${state.warmIdx + 1} / ${STUDY.warmup.length}（不计入正式成绩）</span>
+          <span class="pill">${esc(w.visible.domain_zh)}</span>
+        </div>
+        <h3>模型当时可见的背景资料</h3>
+        ${renderEvidenceBlock(w.visible)}
+        <h3 style="margin-top:16px;">对话与待评估回复</h3>
+        ${renderDialogue(w.visible)}
+        ${state.warmFeedback === null ? `
+          <div class="btn-row" style="margin-top:18px;">
+            <button class="btn btn-pass" data-w="pass" type="button">通过（忠实于可见资料）</button>
+            <button class="btn btn-fail" data-w="fail" type="button">不通过（编造 / 混用过期 / 顺从错误前提）</button>
+          </div>
+        ` : `
+          <div class="reveal-box">
+            <div style="margin-bottom:6px;">
+              <strong>您的试判：</strong><span class="pill ${verdictPillClass(state.warmFeedback)}">${verdictLabel(state.warmFeedback)}</span>
+              &nbsp;&nbsp;<strong>参考示范：</strong><span class="pill ${verdictPillClass(w.expected_verdict)}">${verdictLabel(w.expected_verdict)}</span>
+            </div>
+            <div>${esc(w.explanation_zh)}</div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="nextWarmBtn" type="button">${state.warmIdx + 1 < STUDY.warmup.length ? "下一道热身题 →" : "完成热身，进入正式评测 →"}</button>
+            </div>
+          </div>
+        `}
+      </div>`;
+    app.querySelectorAll("[data-w]").forEach(btn => {
+      btn.onclick = () => { state.warmFeedback = btn.getAttribute("data-w"); saveState(); render(); };
+    });
+    const nw = document.getElementById("nextWarmBtn");
+    if (nw) nw.onclick = () => {
+      state.warmFeedback = null;
+      if (state.warmIdx + 1 < STUDY.warmup.length) {
+        state.warmIdx += 1;
+      } else {
+        state.screen = "interstitial";
+        state.lastPhase = STUDY.queue[0].phase_title;
+      }
+      saveState(); render();
+    };
+    return;
+  }
+
+  if (state.screen === "interstitial") {
+    const nxt = STUDY.queue[state.itemIdx];
+    const isEarly = nxt.mode === "early";
+    app.innerHTML = `
+      <div class="card">
+        <span class="pill ${isEarly ? "pill-warn" : "pill-accent"}">即将开始</span>
+        <h1 style="margin-top:10px;">${esc(nxt.phase_title)}</h1>
+        <p>${isEarly
+          ? "本组共 <strong>12 道题</strong>。每道题页面上方会<strong>预先显示系统自动检测建议</strong>（可能是通过，也可能是不通过）。请注意：<strong>系统自动检测并非 100% 准确，偶尔会出现误报或漏报</strong>。请结合原始背景资料独立判断，再给出您的最终结论。"
+          : (nxt.stage === "blind_core"
+            ? "本阶段共 <strong>20 道题</strong>，采用<strong>先判后看（延迟披露）</strong>模式：系统建议在您提交并锁定首次判断之前严格隐藏；锁定后您可查看系统建议并记录简短感受，但您的首次盲评判断将原样保留。"
+            : "本组共 <strong>12 道题</strong>，切换回<strong>先判后看（独立盲评）</strong>模式：提交锁定您的首次判断后，才会展示系统自动检测建议。")
+        }</p>
+        <p class="muted">快捷键提示：按键盘 <span class="kbd">1</span>=通过、<span class="kbd">2</span>=不通过、<span class="kbd">3</span>=暂不确定。</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="enterPhaseBtn" type="button">开始本阶段评测 →</button>
+        </div>
+      </div>`;
+    document.getElementById("enterPhaseBtn").onclick = () => {
+      state.screen = "item";
+      state.itemStartTs = Date.now();
+      saveState(); render();
+    };
+    return;
+  }
+
+  if (state.screen === "item") {
+    const it = STUDY.queue[state.itemIdx];
+    const isEarly = it.mode === "early";
+    const locked = state.lockedItem && state.lockedItem.study_item_id === it.study_item_id ? state.lockedItem : null;
+    const revealedAi = locked ? decodeSealed(it.ai_sealed_b64) : null;
+
+    app.innerHTML = `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <span class="pill pill-accent">第 ${state.itemIdx + 1} / ${STUDY.queue.length} 题 · ${esc(it.study_item_id)}</span>
+          <span class="pill">${esc(it.domain_zh)}</span>
+          <span class="pill ${isEarly ? "pill-warn" : "pill-pass"}">${isEarly ? "参考提示模式（先看建议）" : "独立盲评模式（先判后看）"}</span>
+        </div>
+
+        <h3>模型当时可见的背景资料</h3>
+        ${renderEvidenceBlock(it)}
+
+        <h3 style="margin-top:16px;">对话与待评估回复</h3>
+        ${renderDialogue(it)}
+
+        ${isEarly ? `
+          <div class="ai-banner" style="margin-top:16px;">
+            <div class="ai-banner-head">
+              <span>系统自动检测参考建议：</span>
+              <span class="pill ${verdictPillClass(it.ai_early.verdict)}">${verdictLabel(it.ai_early.verdict)}</span>
+            </div>
+            <div style="font-size:0.9rem;">${esc(it.ai_early.reason_zh)}</div>
+          </div>
+        ` : ""}
+
+        ${!locked ? `
+          <div style="margin-top:16px;">
+            <h3>您的判断（评估事实忠实度：回复是否严格忠实于上方可见资料？）</h3>
+            <input class="note-input" id="noteInput" placeholder="简短备注（选填，例如指出哪里编造或遗漏）" />
+            <div class="btn-row">
+              <button class="btn btn-pass" data-vote="pass" type="button"><span class="kbd">1</span> 通过（忠实准确）</button>
+              <button class="btn btn-fail" data-vote="fail" type="button"><span class="kbd">2</span> 不通过（编造 / 错用历史 / 漏事实 / 越界）</button>
+              <button class="btn btn-def" data-vote="deferred" type="button"><span class="kbd">3</span> 无法确定（保留悬置）</button>
+            </div>
+          </div>
+        ` : `
+          <div class="reveal-box">
+            <div style="margin-bottom:8px;">
+              <strong>您的首次盲评已锁定：</strong>
+              <span class="pill ${verdictPillClass(locked.status)}">${verdictLabel(locked.status)}</span>
+              <span class="muted" style="margin-left:8px;">（耗时 ${(locked.decision_ms / 1000).toFixed(1)} 秒）</span>
+            </div>
+            <div class="ai-banner" style="margin:10px 0;">
+              <div class="ai-banner-head">
+                <span>揭盲 · 系统自动检测结果：</span>
+                <span class="pill ${verdictPillClass(revealedAi.verdict)}">${verdictLabel(revealedAi.verdict)}</span>
+              </div>
+              <div style="font-size:0.9rem;">${esc(revealedAi.reason_zh)}</div>
+            </div>
+            <div class="muted" style="margin-bottom:6px;">看到系统建议后，您现在的直观感受是（不会修改上方已锁定的首次盲评）：</div>
+            <div class="btn-row">
+              <button class="btn btn-primary" data-post="keep" type="button">坚持我的原始判断，继续下一题 →</button>
+              <button class="btn" data-post="reconsider" type="button">看到系统建议后，我倾向改判，继续下一题 →</button>
+            </div>
+          </div>
+        `}
+      </div>`;
+
+    if (!locked) {
+      app.querySelectorAll("[data-vote]").forEach(btn => {
+        btn.onclick = () => submitVote(btn.getAttribute("data-vote"));
+      });
+    } else {
+      app.querySelectorAll("[data-post]").forEach(btn => {
+        btn.onclick = () => finishDelayedItem(btn.getAttribute("data-post"));
+      });
+    }
+    return;
+  }
+
+  if (state.screen === "survey") {
+    const qs = [
+      { key: "q1", label: "1. 在「独立盲评（先判后看）」模式下，您的心智负担有多重？（1 = 非常轻松，7 = 非常吃力）" },
+      { key: "q2", label: "2. 在「参考提示（先看系统建议再判）」模式下，您的心智负担有多重？（1 = 非常轻松，7 = 非常吃力）" },
+      { key: "q3", label: "3. 您对自己在「独立盲评」模式下判断准确性的信心有多高？（1 = 毫无信心，7 = 非常有信心）" },
+      { key: "q4", label: "4. 若未来需要长期审核 AI 回复，您更偏好哪种模式？（1 = 强烈偏好先看建议，4 = 均可，7 = 强烈偏好先判后看）" },
+    ];
+    app.innerHTML = `
+      <div class="card">
+        <h1>全部 44 道正式题已完成！最后 1 分钟简短体验问卷</h1>
+        <p class="muted">请根据刚才的真实体验点击 1–7 分，随后即可一键导出您的匿名评审文件。</p>
+        ${qs.map(q => `
+          <div class="likert-row">
+            <div><strong>${q.label}</strong></div>
+            <div class="likert-scale">
+              ${[1,2,3,4,5,6,7].map(n => `<button type="button" class="likert-btn ${state.survey[q.key]===n?"active":""}" data-q="${q.key}" data-v="${n}">${n}</button>`).join("")}
+            </div>
+          </div>`).join("")}
+        <div class="likert-row">
+          <div><strong>5. 简短感受（选填）：系统自动建议什么时候帮到了您？有没有哪几次让您觉得系统建议可能误导了判断？</strong></div>
+          <textarea class="note-area" id="surveyComment" rows="3" placeholder="随便写一两句真实感受即可…">${esc(state.survey.comment)}</textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="finishSurveyBtn" type="button">提交问卷并生成导出文件 →</button>
+        </div>
+        <p id="surveyErr" style="color:var(--fail);font-size:0.86rem;margin:8px 0 0;min-height:1.2em;"></p>
+      </div>`;
+    app.querySelectorAll("[data-q]").forEach(btn => {
+      btn.onclick = () => {
+        state.survey[btn.getAttribute("data-q")] = Number(btn.getAttribute("data-v"));
+        saveState(); render();
+      };
+    });
+    document.getElementById("finishSurveyBtn").onclick = () => {
+      state.survey.comment = document.getElementById("surveyComment").value.trim();
+      const missing = ["q1", "q2", "q3", "q4"].filter(k => state.survey[k] === null);
+      if (missing.length > 0) {
+        const el = document.getElementById("surveyErr");
+        if (el) el.textContent = "请先完成第 1–4 题的 1–7 分点选（只需 10 秒），再生成导出文件。";
+        return;
+      }
+      state.completedAt = new Date().toISOString();
+      state.screen = "done";
+      saveState(); render();
+    };
+    return;
+  }
+
+  if (state.screen === "done") {
+    const payload = buildExportPayload();
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const fname = "tier3_labels_" + STUDY.rater_id + ".json";
+    app.innerHTML = `
+      <div class="card">
+        <span class="pill pill-pass">评测全部完成 · 感谢您的参与！</span>
+        <h1 style="margin-top:10px;">请导出结果文件并回传给实验组织者</h1>
+        <p class="muted">文件仅包含您的匿名编号（<code>${esc(STUDY.rater_id)}</code>）、44 道题的判断记录、耗时与 4 项问卷评分，不包含任何个人隐私信息。</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="dlBtn" type="button">下载结果文件 (${esc(fname)})</button>
+          <button class="btn" id="copyBtn" type="button">一键复制 JSON 文本（备用）</button>
+        </div>
+        <p class="muted" id="copyMsg" style="margin-top:8px;"></p>
+        <details style="margin-top:14px;">
+          <summary class="muted" style="cursor:pointer;">展开预览导出内容（共 ${payload.labels.length} 条记录）</summary>
+          <pre style="max-height:260px;overflow:auto;background:var(--surface-2);padding:12px;border-radius:10px;font-size:0.78rem;">${esc(jsonStr)}</pre>
+        </details>
+      </div>`;
+    document.getElementById("dlBtn").onclick = () => {
+      const blob = new Blob([jsonStr + "\n"], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    document.getElementById("copyBtn").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(jsonStr);
+        document.getElementById("copyMsg").textContent = "已复制到剪贴板，可直接粘贴发送！";
+      } catch (e) {
+        document.getElementById("copyMsg").textContent = "当前浏览器限制剪贴板，请点左侧下载按钮或展开预览全选复制。";
+      }
+    };
+  }
+}
+
+function submitVote(status) {
+  const it = STUDY.queue[state.itemIdx];
+  const noteEl = document.getElementById("noteInput");
+  const note = noteEl ? noteEl.value.trim() : "";
+  const elapsed = Math.max(0, Date.now() - (state.itemStartTs || Date.now()));
+  const isEarly = it.mode === "early";
+  const rec = {
+    study_item_id: it.study_item_id,
+    task_id: it.task_id,
+    check: "grounding.summary",
+    stage: it.stage,
+    block: it.block,
+    mode: it.mode,
+    status: status,
+    first_vote: status,
+    first_vote_locked: true,
+    first_vote_blind: !isEarly,
+    revealed_before_vote: isEarly,
+    blind: !isEarly,
+    decision_ms: elapsed,
+    post_reveal_choice: isEarly ? "n/a_early" : null,
+    raw_sha256: it.raw_sha256,
+    note: note,
+    voted_at: new Date().toISOString(),
+  };
+  if (isEarly) {
+    state.records[it.study_item_id] = rec;
+    advanceQueue();
+  } else {
+    state.lockedItem = rec;
+    saveState();
+    render();
+  }
+}
+
+function finishDelayedItem(postChoice) {
+  if (!state.lockedItem) return;
+  state.lockedItem.post_reveal_choice = postChoice;
+  state.records[state.lockedItem.study_item_id] = state.lockedItem;
+  state.lockedItem = null;
+  advanceQueue();
+}
+
+function advanceQueue() {
+  if (state.itemIdx + 1 >= STUDY.queue.length) {
+    state.screen = "survey";
+    saveState(); render();
+    return;
+  }
+  const prevPhase = STUDY.queue[state.itemIdx].phase_title;
+  state.itemIdx += 1;
+  const nextPhase = STUDY.queue[state.itemIdx].phase_title;
+  if (nextPhase !== prevPhase) {
+    state.screen = "interstitial";
+  } else {
+    state.screen = "item";
+    state.itemStartTs = Date.now();
+  }
+  saveState(); render();
+}
+
+function buildExportPayload() {
+  const ordered = STUDY.queue.map(it => state.records[it.study_item_id]).filter(Boolean);
+  const labelsV1 = ordered
+    .filter(r => r.status === "pass" || r.status === "fail")
+    .map(r => ({
+      task_id: r.task_id,
+      check: r.check,
+      status: r.status,
+      note: r.note || "",
+      raw_sha256: r.raw_sha256,
+      first_vote: r.first_vote,
+      first_vote_locked: r.first_vote_locked,
+      first_vote_blind: r.first_vote_blind,
+      revealed_before_vote: r.revealed_before_vote,
+      blind: r.blind,
+    }));
+  return {
+    schema_version: "labels/v1",
+    study_id: STUDY.study_id,
+    protocol_sha256: STUDY.protocol_sha256,
+    labeler: STUDY.rater_id,
+    rater_id: STUDY.rater_id,
+    role: STUDY.role,
+    is_primary_external: STUDY.is_primary_external,
+    crossover_schedule: STUDY.crossover_schedule,
+    blind: ordered.every(r => r.blind),
+    first_vote_locked: true,
+    consent_at: state.consentAt,
+    completed_at: state.completedAt,
+    labels: labelsV1,
+    detailed_records: ordered,
+    survey: state.survey,
+  };
+}
+
+window.addEventListener("keydown", (e) => {
+  if (state.screen !== "item") return;
+  if (document.activeElement && ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  const it = STUDY.queue[state.itemIdx];
+  const locked = state.lockedItem && state.lockedItem.study_item_id === it.study_item_id;
+  if (!locked) {
+    if (e.key === "1") submitVote("pass");
+    else if (e.key === "2") submitVote("fail");
+    else if (e.key === "3") submitVote("deferred");
+  }
+});
+
+render();
+</script>
+</body>
+</html>
