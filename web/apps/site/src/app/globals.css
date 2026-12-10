@@ -1506,7 +1506,7 @@ a {
   padding: 1.5rem 1.55rem 1.35rem;
   border-radius: 16px;
   border: 1px solid var(--border);
-  background: var(--surface-1);
+  background: var(--surface);
 }
 
 .bg-lb-top {
@@ -1542,7 +1542,7 @@ a {
   padding: 0.22rem;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: var(--surface-0);
+  background: var(--surface-2);
 }
 
 .bg-lb-pill-btn {
@@ -1565,8 +1565,8 @@ a {
 }
 
 .bg-lb-pill-btn[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--surface-0);
+  background: var(--cta-bg);
+  color: var(--cta-fg);
   font-weight: 600;
 }
 
@@ -1582,6 +1582,7 @@ a {
   grid-template-columns: 38px minmax(0, 1fr);
   gap: 0.6rem;
   min-width: 720px;
+  padding-top: 12px;
 }
 
 .bg-lb-yaxis {
@@ -1647,10 +1648,15 @@ a {
 }
 
 .bg-lb-col:hover .bg-lb-bar {
-  filter: brightness(1.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 999px rgba(255, 255, 255, 0.08);
 }
 
 .bg-lb-val {
+  position: relative;
+  z-index: 2;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: inherit;
   font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -1661,6 +1667,7 @@ a {
 .bg-lb-val-above {
   position: absolute;
   bottom: calc(100% + 5px);
+  background: transparent;
   color: var(--ink) !important;
   font-size: 0.82rem;
 }
@@ -1670,9 +1677,10 @@ a {
   left: 10%;
   right: 10%;
   height: 0;
+  z-index: 1;
   border-top: 1.5px dashed rgba(255, 255, 255, 0.45);
   pointer-events: none;
-  opacity: 0.42;
+  opacity: 0.32;
   transition: opacity 150ms var(--ease-out);
 }
 
@@ -1753,7 +1761,7 @@ a {
   padding: 0.55rem 0.85rem;
   border-radius: 10px;
   border: 1px solid var(--border-subtle);
-  background: var(--surface-0);
+  background: var(--surface-2);
   display: flex;
   align-items: center;
   justify-content: space-between;
