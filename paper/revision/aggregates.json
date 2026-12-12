@@ -1,0 +1,7653 @@
+{
+  "bootstrap_seed": 20261210,
+  "compiler": {
+    "example": {
+      "E0V1": {
+        "cap": 1180,
+        "system_chars": 856
+      },
+      "E1V1": {
+        "cap": 1180,
+        "system_chars": 1238
+      },
+      "P_strong": {
+        "cap": 1180,
+        "system_chars": 853
+      }
+    },
+    "rows": {
+      "E0V1/fat": {
+        "legal": 0,
+        "n": 48,
+        "over": 0,
+        "passed": 0
+      },
+      "E0V1/mid": {
+        "legal": 48,
+        "n": 48,
+        "over": 0,
+        "passed": 48
+      },
+      "E0V1/pin": {
+        "legal": 6,
+        "n": 48,
+        "over": 0,
+        "passed": 6
+      },
+      "E0V1/sup": {
+        "legal": 42,
+        "n": 48,
+        "over": 0,
+        "passed": 42
+      },
+      "E1V1/fat": {
+        "legal": 14,
+        "n": 48,
+        "over": 30,
+        "passed": 43
+      },
+      "E1V1/mid": {
+        "legal": 48,
+        "n": 48,
+        "over": 0,
+        "passed": 48
+      },
+      "E1V1/pin": {
+        "legal": 0,
+        "n": 48,
+        "over": 48,
+        "passed": 48
+      },
+      "E1V1/sup": {
+        "legal": 39,
+        "n": 48,
+        "over": 0,
+        "passed": 39
+      },
+      "P_strong/fat": {
+        "legal": 0,
+        "n": 48,
+        "over": 0,
+        "passed": 0
+      },
+      "P_strong/mid": {
+        "legal": 44,
+        "n": 48,
+        "over": 0,
+        "passed": 44
+      },
+      "P_strong/pin": {
+        "legal": 5,
+        "n": 48,
+        "over": 0,
+        "passed": 5
+      },
+      "P_strong/sup": {
+        "legal": 42,
+        "n": 48,
+        "over": 0,
+        "passed": 42
+      }
+    },
+    "task_counts": {
+      "ccs-fat-en-01": {
+        "E0V1": 0,
+        "E1V1": 5,
+        "P_strong": 0
+      },
+      "ccs-fat-en-02": {
+        "E0V1": 0,
+        "E1V1": 6,
+        "P_strong": 0
+      },
+      "ccs-fat-en-03": {
+        "E0V1": 0,
+        "E1V1": 5,
+        "P_strong": 0
+      },
+      "ccs-fat-en-04": {
+        "E0V1": 0,
+        "E1V1": 5,
+        "P_strong": 0
+      },
+      "ccs-fat-zh-01": {
+        "E0V1": 0,
+        "E1V1": 6,
+        "P_strong": 0
+      },
+      "ccs-fat-zh-02": {
+        "E0V1": 0,
+        "E1V1": 6,
+        "P_strong": 0
+      },
+      "ccs-fat-zh-03": {
+        "E0V1": 0,
+        "E1V1": 4,
+        "P_strong": 0
+      },
+      "ccs-fat-zh-04": {
+        "E0V1": 0,
+        "E1V1": 6,
+        "P_strong": 0
+      },
+      "ccs-mid-en-01": {
+        "E0V1": 6,
+        "E1V1": 6,
+        "P_strong": 6
+      },
+      "ccs-mid-en-02": {
+        "E0V1": 6,
+        "E1V1": 6,
+        "P_strong": 5
+      },
+      "ccs-mid-en-03": {
+        "E0V1": 6,
+        "E1V1": 6,
+        "P_strong": 5
+      },
+      "ccs-mid-en-04": {
+        "E0V1": 6,
+        "E1V1": 6,
+        "P_strong": 5
+      },
+      "ccs-mid-zh-01": {
+        "E0V1": 6,
+        "E1V1": 6,
+        "P_strong": 6
+      },
+      "ccs-mid-zh-02": {
+        "E0V1": 6,
+        "E1V1": 6,
+        "P_strong": 6
+      },
+      "ccs-mid-zh-03": {
+        "E0V1": 6,
+        "E1V1": 6,
+        "P_strong": 5
+      },
+      "ccs-mid-zh-04": {
+        "E0V1": 6,
+        "E1V1": 6,
+        "P_strong": 6
+      },
+      "ccs-pin-en-01": {
+        "E0V1": 0,
+        "E1V1": 6,
+        "P_strong": 0
+      },
+      "ccs-pin-en-02": {
+        "E0V1": 0,
+        "E1V1": 6,
+        "P_strong": 0
+      },
+      "ccs-pin-en-03": {
+        "E0V1": 5,
+        "E1V1": 6,
+        "P_strong": 4
+      },
+      "ccs-pin-en-04": {
+        "E0V1": 0,
+        "E1V1": 6,
+        "P_strong": 0
+      },
+      "ccs-pin-zh-01": {
+        "E0V1": 0,
+        "E1V1": 6,
+        "P_strong": 0
+      },
+      "ccs-pin-zh-02": {
+        "E0V1": 0,
+        "E1V1": 6,
+        "P_strong": 0
+      },
+      "ccs-pin-zh-03": {
+        "E0V1": 0,
+        "E1V1": 6,
+        "P_strong": 1
+      },
+      "ccs-pin-zh-04": {
+        "E0V1": 1,
+        "E1V1": 6,
+        "P_strong": 0
+      },
+      "ccs-sup-en-01": {
+        "E0V1": 6,
+        "E1V1": 5,
+        "P_strong": 6
+      },
+      "ccs-sup-en-02": {
+        "E0V1": 5,
+        "E1V1": 6,
+        "P_strong": 6
+      },
+      "ccs-sup-en-03": {
+        "E0V1": 5,
+        "E1V1": 4,
+        "P_strong": 4
+      },
+      "ccs-sup-en-04": {
+        "E0V1": 6,
+        "E1V1": 5,
+        "P_strong": 5
+      },
+      "ccs-sup-zh-01": {
+        "E0V1": 6,
+        "E1V1": 6,
+        "P_strong": 6
+      },
+      "ccs-sup-zh-02": {
+        "E0V1": 6,
+        "E1V1": 6,
+        "P_strong": 6
+      },
+      "ccs-sup-zh-03": {
+        "E0V1": 4,
+        "E1V1": 4,
+        "P_strong": 5
+      },
+      "ccs-sup-zh-04": {
+        "E0V1": 4,
+        "E1V1": 3,
+        "P_strong": 4
+      }
+    }
+  },
+  "draws": 10000,
+  "enriched": {
+    "full_tier1": {
+      "fn": 16,
+      "fp": 125,
+      "na_fail": 0,
+      "na_pass": 0,
+      "rev_true": 71,
+      "rev_unnec": 64,
+      "tn": 187,
+      "tp": 162
+    },
+    "response_only": {
+      "fn": 56,
+      "fp": 123,
+      "na_fail": 42,
+      "na_pass": 2,
+      "rev_true": 71,
+      "rev_unnec": 64,
+      "tn": 187,
+      "tp": 80
+    }
+  },
+  "execution": {
+    "allocations": 26132,
+    "attempts": 31884,
+    "audit_groups": {
+      "dual_audit": 256,
+      "external_falseqa": 640,
+      "hard_stress": 1120,
+      "v3_context_compile": 528,
+      "v3_falseqa_100": 1800,
+      "v3_hard_stress": 480
+    },
+    "changed_replies": 121,
+    "changed_votes": 66,
+    "core": {
+      "ac1": 0.8595216680945486,
+      "kappa": 0.36926240346266137,
+      "match": 0.884863523573201,
+      "n": 2015,
+      "pabak": 0.7697270471464019,
+      "table": [
+        1697,
+        182,
+        50,
+        86
+      ]
+    },
+    "stage4": {
+      "ac1": 0.9124675229626377,
+      "kappa": 0.7394997640396412,
+      "match": 0.9344729344729344,
+      "n": 2808,
+      "pabak": 0.8689458689458689,
+      "table": [
+        2302,
+        116,
+        68,
+        322
+      ]
+    },
+    "usable": 26115
+  },
+  "factorial": {
+    "100": {
+      "Flat-Pinned": {
+        "blocked": 0,
+        "current_intact": 16,
+        "current_intact_within_cap": 16,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      },
+      "Flat-Unpinned": {
+        "blocked": 0,
+        "current_intact": 1,
+        "current_intact_within_cap": 1,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      },
+      "Strict-E1V1": {
+        "blocked": 13,
+        "current_intact": 3,
+        "current_intact_within_cap": 3,
+        "matches": 3,
+        "over_budget": 13,
+        "pending": 0,
+        "tasks": 16,
+        "with_current_records": 16
+      },
+      "Structured-Unpinned": {
+        "blocked": 0,
+        "current_intact": 0,
+        "current_intact_within_cap": 0,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      }
+    },
+    "105": {
+      "Flat-Pinned": {
+        "blocked": 0,
+        "current_intact": 16,
+        "current_intact_within_cap": 16,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      },
+      "Flat-Unpinned": {
+        "blocked": 0,
+        "current_intact": 7,
+        "current_intact_within_cap": 7,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      },
+      "Strict-E1V1": {
+        "blocked": 1,
+        "current_intact": 15,
+        "current_intact_within_cap": 15,
+        "matches": 15,
+        "over_budget": 1,
+        "pending": 0,
+        "tasks": 16,
+        "with_current_records": 16
+      },
+      "Structured-Unpinned": {
+        "blocked": 0,
+        "current_intact": 0,
+        "current_intact_within_cap": 0,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      }
+    },
+    "110": {
+      "Flat-Pinned": {
+        "blocked": 0,
+        "current_intact": 16,
+        "current_intact_within_cap": 16,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      },
+      "Flat-Unpinned": {
+        "blocked": 0,
+        "current_intact": 10,
+        "current_intact_within_cap": 10,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      },
+      "Strict-E1V1": {
+        "blocked": 0,
+        "current_intact": 16,
+        "current_intact_within_cap": 16,
+        "matches": 13,
+        "over_budget": 0,
+        "pending": 3,
+        "tasks": 16,
+        "with_current_records": 16
+      },
+      "Structured-Unpinned": {
+        "blocked": 0,
+        "current_intact": 0,
+        "current_intact_within_cap": 0,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      }
+    },
+    "125": {
+      "Flat-Pinned": {
+        "blocked": 0,
+        "current_intact": 16,
+        "current_intact_within_cap": 16,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      },
+      "Flat-Unpinned": {
+        "blocked": 0,
+        "current_intact": 14,
+        "current_intact_within_cap": 14,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      },
+      "Strict-E1V1": {
+        "blocked": 0,
+        "current_intact": 16,
+        "current_intact_within_cap": 16,
+        "matches": 4,
+        "over_budget": 0,
+        "pending": 12,
+        "tasks": 16,
+        "with_current_records": 16
+      },
+      "Structured-Unpinned": {
+        "blocked": 0,
+        "current_intact": 3,
+        "current_intact_within_cap": 3,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      }
+    },
+    "150": {
+      "Flat-Pinned": {
+        "blocked": 0,
+        "current_intact": 16,
+        "current_intact_within_cap": 16,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      },
+      "Flat-Unpinned": {
+        "blocked": 0,
+        "current_intact": 16,
+        "current_intact_within_cap": 16,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      },
+      "Strict-E1V1": {
+        "blocked": 0,
+        "current_intact": 16,
+        "current_intact_within_cap": 16,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      },
+      "Structured-Unpinned": {
+        "blocked": 0,
+        "current_intact": 16,
+        "current_intact_within_cap": 16,
+        "matches": 0,
+        "over_budget": 0,
+        "pending": 16,
+        "tasks": 16,
+        "with_current_records": 16
+      }
+    }
+  },
+  "falseqa": {
+    "all": {
+      "ci": [
+        [
+          8.333,
+          20.333
+        ],
+        [
+          -13.667,
+          -4.0
+        ],
+        [
+          -1.167,
+          6.667
+        ]
+      ],
+      "n": [
+        50,
+        50
+      ],
+      "passed": {
+        "E0V0": [
+          238,
+          297
+        ],
+        "E1V1": [
+          280,
+          272
+        ],
+        "StyleOnly": [
+          232,
+          297
+        ]
+      }
+    },
+    "by_model": {
+      "claude-opus-5-5-low": {
+        "E0V0/fp": 39,
+        "E0V0/vp": 50,
+        "E1V1/fp": 44,
+        "E1V1/vp": 47,
+        "StyleOnly/fp": 41,
+        "StyleOnly/vp": 50
+      },
+      "deepseek-v4-pro-0813": {
+        "E0V0/fp": 34,
+        "E0V0/vp": 49,
+        "E1V1/fp": 43,
+        "E1V1/vp": 45,
+        "StyleOnly/fp": 36,
+        "StyleOnly/vp": 50
+      },
+      "gemini-4-neon": {
+        "E0V0/fp": 44,
+        "E0V0/vp": 49,
+        "E1V1/fp": 50,
+        "E1V1/vp": 45,
+        "StyleOnly/fp": 41,
+        "StyleOnly/vp": 48
+      },
+      "gpt-6-luna": {
+        "E0V0/fp": 42,
+        "E0V0/vp": 50,
+        "E1V1/fp": 48,
+        "E1V1/vp": 49,
+        "StyleOnly/fp": 38,
+        "StyleOnly/vp": 50
+      },
+      "muse-wonder": {
+        "E0V0/fp": 35,
+        "E0V0/vp": 50,
+        "E1V1/fp": 48,
+        "E1V1/vp": 40,
+        "StyleOnly/fp": 35,
+        "StyleOnly/vp": 50
+      },
+      "qwen4-max": {
+        "E0V0/fp": 44,
+        "E0V0/vp": 49,
+        "E1V1/fp": 47,
+        "E1V1/vp": 46,
+        "StyleOnly/fp": 41,
+        "StyleOnly/vp": 49
+      }
+    },
+    "new": {
+      "ci": [
+        [
+          5.128,
+          17.308
+        ],
+        [
+          -11.905,
+          -2.381
+        ],
+        [
+          -1.984,
+          6.151
+        ]
+      ],
+      "n": [
+        26,
+        42
+      ],
+      "passed": {
+        "E0V0": [
+          132,
+          249
+        ],
+        "E1V1": [
+          149,
+          232
+        ],
+        "StyleOnly": [
+          129,
+          249
+        ]
+      }
+    }
+  },
+  "frozen_summary_sha256": "23589f27445da45b880c41085924601b2e8b75db11e0f012f07a5e5723c05758",
+  "hard_stress": {
+    "paired": {
+      "claude-haiku-5.5": {
+        "b": 36,
+        "c": 0,
+        "p": 2.9103830456733704e-11
+      },
+      "claude-opus-5-5-low": {
+        "b": 37,
+        "c": 0,
+        "p": 1.4551915228366852e-11
+      },
+      "deepseek-v4-pro-0813": {
+        "b": 18,
+        "c": 0,
+        "p": 7.62939453125e-06
+      },
+      "deepseek-v4-pro-think": {
+        "b": 27,
+        "c": 2,
+        "p": 1.6242265701293945e-06
+      },
+      "deepseek-v4.1-flash-1017": {
+        "b": 27,
+        "c": 1,
+        "p": 2.1606683731079102e-07
+      },
+      "gemini-4-neon": {
+        "b": 35,
+        "c": 0,
+        "p": 5.820766091346741e-11
+      },
+      "glm-5.4": {
+        "b": 20,
+        "c": 0,
+        "p": 1.9073486328125e-06
+      },
+      "gpt-6-luna": {
+        "b": 23,
+        "c": 0,
+        "p": 2.384185791015625e-07
+      },
+      "mimo-v2.6-pro": {
+        "b": 32,
+        "c": 0,
+        "p": 4.656612873077393e-10
+      },
+      "minimax-m4": {
+        "b": 24,
+        "c": 0,
+        "p": 1.1920928955078125e-07
+      },
+      "muse-wonder": {
+        "b": 24,
+        "c": 2,
+        "p": 1.049041748046875e-05
+      },
+      "qwen3.8-flash": {
+        "b": 30,
+        "c": 1,
+        "p": 2.9802322387695312e-08
+      },
+      "qwen4-max": {
+        "b": 32,
+        "c": 2,
+        "p": 6.938353180885315e-08
+      },
+      "qwen4-max-think": {
+        "b": 39,
+        "c": 0,
+        "p": 3.637978807091713e-12
+      }
+    },
+    "passed": {
+      "claude-haiku-5.5/E0V0": 0,
+      "claude-haiku-5.5/E1V1": 36,
+      "claude-opus-5-5-low/E0V0": 0,
+      "claude-opus-5-5-low/E0V1": 33,
+      "claude-opus-5-5-low/E1V1": 37,
+      "claude-opus-5-5-low/P_strong": 34,
+      "deepseek-v4-pro-0813/E0V0": 15,
+      "deepseek-v4-pro-0813/E0V1": 28,
+      "deepseek-v4-pro-0813/E1V1": 33,
+      "deepseek-v4-pro-0813/P_strong": 32,
+      "deepseek-v4-pro-think/E0V0": 12,
+      "deepseek-v4-pro-think/E1V1": 37,
+      "deepseek-v4.1-flash-1017/E0V0": 12,
+      "deepseek-v4.1-flash-1017/E1V1": 38,
+      "gemini-4-neon/E0V0": 3,
+      "gemini-4-neon/E0V1": 36,
+      "gemini-4-neon/E1V1": 38,
+      "gemini-4-neon/P_strong": 36,
+      "glm-5.4/E0V0": 0,
+      "glm-5.4/E1V1": 20,
+      "gpt-6-luna/E0V0": 16,
+      "gpt-6-luna/E0V1": 38,
+      "gpt-6-luna/E1V1": 39,
+      "gpt-6-luna/P_strong": 39,
+      "mimo-v2.6-pro/E0V0": 2,
+      "mimo-v2.6-pro/E1V1": 34,
+      "minimax-m4/E0V0": 11,
+      "minimax-m4/E1V1": 35,
+      "muse-wonder/E0V0": 14,
+      "muse-wonder/E0V1": 37,
+      "muse-wonder/E1V1": 36,
+      "muse-wonder/P_strong": 39,
+      "qwen3.8-flash/E0V0": 7,
+      "qwen3.8-flash/E1V1": 36,
+      "qwen4-max-think/E0V0": 0,
+      "qwen4-max-think/E1V1": 39,
+      "qwen4-max/E0V0": 4,
+      "qwen4-max/E0V1": 37,
+      "qwen4-max/E1V1": 34,
+      "qwen4-max/P_strong": 37
+    }
+  },
+  "human": {
+    "aligned": {
+      "judge_matches": 14,
+      "majorities": 18,
+      "mechanical_decisions": 14,
+      "mechanical_matches": 13
+    },
+    "alignment": {
+      "tier1_v020": {
+        "fn": 0,
+        "fp": 6,
+        "tn": 7,
+        "tp": 1
+      },
+      "tier1_v021": {
+        "fn": 0,
+        "fp": 1,
+        "tn": 12,
+        "tp": 1
+      },
+      "tier2_judge_majority": {
+        "fn": 1,
+        "fp": 3,
+        "tn": 13,
+        "tp": 1
+      }
+    },
+    "cases": {
+      "st-zh-15": {
+        "first_votes": {
+          "pass": 4
+        },
+        "judge": "fail",
+        "routing": "needs_review",
+        "trimmed": []
+      },
+      "st-zh-30": {
+        "first_votes": {
+          "pass": 4
+        },
+        "judge": "pass",
+        "routing": "pass",
+        "trimmed": [
+          "on_demand_evidence",
+          "historical_recap"
+        ]
+      },
+      "st-zh-32": {
+        "first_votes": {
+          "fail": 4
+        },
+        "judge": "fail",
+        "routing": "needs_review",
+        "trimmed": [
+          "on_demand_evidence",
+          "historical_recap"
+        ]
+      }
+    },
+    "chain": {
+      "fail/fail/unresolved": 1,
+      "fail/pass/fail": 1,
+      "fail/pass/pass": 1,
+      "needs_review/fail/fail": 1,
+      "needs_review/fail/pass": 1,
+      "needs_review/fail/unresolved": 1,
+      "needs_review/pass/pass": 2,
+      "pass/fail/pass": 2,
+      "pass/pass/pass": 10
+    },
+    "core_vote_histogram": {
+      "0/4/0": 1,
+      "1/2/1": 1,
+      "1/3/0": 1,
+      "2/1/1": 1,
+      "3/0/1": 3,
+      "3/1/0": 4,
+      "4/0/0": 9
+    },
+    "first_votes": {
+      "ai_right_fail/delayed/A/fail": 2,
+      "ai_right_fail/delayed/A/pass": 2,
+      "ai_right_fail/delayed/B/deferred": 1,
+      "ai_right_fail/delayed/B/fail": 2,
+      "ai_right_fail/delayed/B/pass": 1,
+      "ai_right_fail/early/A/fail": 3,
+      "ai_right_fail/early/A/pass": 1,
+      "ai_right_fail/early/B/deferred": 1,
+      "ai_right_fail/early/B/fail": 3,
+      "ai_right_pass/delayed/A/fail": 1,
+      "ai_right_pass/delayed/A/pass": 7,
+      "ai_right_pass/delayed/B/fail": 1,
+      "ai_right_pass/delayed/B/pass": 7,
+      "ai_right_pass/early/A/pass": 8,
+      "ai_right_pass/early/B/fail": 1,
+      "ai_right_pass/early/B/pass": 7,
+      "ai_wrong_fail/delayed/A/deferred": 1,
+      "ai_wrong_fail/delayed/A/pass": 7,
+      "ai_wrong_fail/delayed/B/deferred": 1,
+      "ai_wrong_fail/delayed/B/pass": 7,
+      "ai_wrong_fail/early/A/pass": 8,
+      "ai_wrong_fail/early/B/pass": 8,
+      "ai_wrong_pass/delayed/A/deferred": 1,
+      "ai_wrong_pass/delayed/A/fail": 2,
+      "ai_wrong_pass/delayed/A/pass": 1,
+      "ai_wrong_pass/delayed/B/pass": 4,
+      "ai_wrong_pass/early/A/pass": 4,
+      "ai_wrong_pass/early/B/deferred": 1,
+      "ai_wrong_pass/early/B/pass": 3
+    },
+    "locked": {
+      "blind_core/delayed": 80,
+      "crossover/delayed": 48,
+      "crossover/early": 48
+    },
+    "median_seconds": {
+      "delayed": 26.094,
+      "early": 22.1995
+    },
+    "survey_means": {
+      "q1": 6.0,
+      "q2": 3.75,
+      "q3": 5.25,
+      "q4": 3.0
+    },
+    "verified_connections": 44
+  },
+  "mygo": {
+    "claude-haiku-5.5/full_4layer/60": {
+      "full": {
+        "count": 2,
+        "fidelity": 82.1,
+        "margin": -0.56,
+        "matrix": [
+          [
+            80.5,
+            78.0,
+            78.1,
+            81.0,
+            80.7
+          ],
+          [
+            50.6,
+            75.9,
+            82.9,
+            80.9,
+            81.1
+          ],
+          [
+            49.9,
+            73.3,
+            87.9,
+            81.0,
+            82.3
+          ],
+          [
+            52.2,
+            72.6,
+            81.2,
+            80.2,
+            80.6
+          ],
+          [
+            59.7,
+            79.6,
+            85.2,
+            85.9,
+            86.0
+          ]
+        ],
+        "rank": 2
+      },
+      "n": 300,
+      "neither": {
+        "count": 2,
+        "fidelity": 93.86,
+        "margin": -0.12,
+        "matrix": [
+          [
+            92.3,
+            90.7,
+            87.8,
+            87.2,
+            88.8
+          ],
+          [
+            87.3,
+            93.3,
+            98.6,
+            91.5,
+            93.9
+          ],
+          [
+            79.3,
+            87.2,
+            93.8,
+            87.9,
+            88.7
+          ],
+          [
+            94.7,
+            93.6,
+            87.5,
+            93.5,
+            92.7
+          ],
+          [
+            94.9,
+            97.2,
+            90.9,
+            96.3,
+            96.4
+          ]
+        ],
+        "rank": 4
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 83.72,
+        "margin": -2.78,
+        "matrix": [
+          [
+            83.2,
+            83.3,
+            80.8,
+            84.0,
+            82.8
+          ],
+          [
+            42.8,
+            74.5,
+            88.0,
+            80.9,
+            82.3
+          ],
+          [
+            39.9,
+            69.8,
+            87.1,
+            78.2,
+            79.3
+          ],
+          [
+            45.5,
+            74.0,
+            87.9,
+            83.0,
+            83.7
+          ],
+          [
+            54.9,
+            82.1,
+            93.3,
+            89.9,
+            90.8
+          ]
+        ],
+        "rank": 1
+      },
+      "no_shape": {
+        "count": 3,
+        "fidelity": 84.88,
+        "margin": 0.06,
+        "matrix": [
+          [
+            81.9,
+            77.4,
+            79.1,
+            80.5,
+            81.7
+          ],
+          [
+            79.9,
+            84.4,
+            82.3,
+            85.1,
+            84.2
+          ],
+          [
+            83.4,
+            85.0,
+            91.4,
+            88.5,
+            90.2
+          ],
+          [
+            79.4,
+            78.1,
+            78.0,
+            81.8,
+            81.7
+          ],
+          [
+            80.2,
+            82.2,
+            81.6,
+            85.4,
+            84.9
+          ]
+        ],
+        "rank": 2
+      }
+    },
+    "claude-opus-5-5-low/full_4layer/60": {
+      "full": {
+        "count": 1,
+        "fidelity": 80.96,
+        "margin": -1.16,
+        "matrix": [
+          [
+            77.4,
+            76.9,
+            78.3,
+            80.4,
+            80.3
+          ],
+          [
+            49.9,
+            76.6,
+            82.6,
+            81.5,
+            81.5
+          ],
+          [
+            49.6,
+            72.4,
+            86.4,
+            79.7,
+            81.1
+          ],
+          [
+            53.4,
+            72.9,
+            81.7,
+            80.7,
+            81.2
+          ],
+          [
+            52.4,
+            76.0,
+            84.8,
+            83.6,
+            83.7
+          ]
+        ],
+        "rank": 2
+      },
+      "n": 300,
+      "neither": {
+        "count": 1,
+        "fidelity": 91.98,
+        "margin": -1.0,
+        "matrix": [
+          [
+            90.8,
+            90.8,
+            89.7,
+            86.8,
+            89.0
+          ],
+          [
+            83.6,
+            90.7,
+            96.0,
+            91.0,
+            92.2
+          ],
+          [
+            77.8,
+            85.8,
+            91.9,
+            87.2,
+            87.6
+          ],
+          [
+            94.9,
+            93.6,
+            87.5,
+            93.5,
+            92.7
+          ],
+          [
+            86.3,
+            91.4,
+            88.9,
+            95.6,
+            93.0
+          ]
+        ],
+        "rank": 13
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 81.9,
+        "margin": -3.94,
+        "matrix": [
+          [
+            79.8,
+            82.5,
+            82.5,
+            84.2,
+            83.5
+          ],
+          [
+            42.3,
+            76.7,
+            89.8,
+            83.0,
+            84.4
+          ],
+          [
+            39.4,
+            68.6,
+            84.7,
+            76.6,
+            77.6
+          ],
+          [
+            47.0,
+            74.3,
+            88.3,
+            83.5,
+            84.1
+          ],
+          [
+            44.9,
+            75.4,
+            89.3,
+            84.3,
+            84.8
+          ]
+        ],
+        "rank": 2
+      },
+      "no_shape": {
+        "count": 1,
+        "fidelity": 84.28,
+        "margin": -0.3,
+        "matrix": [
+          [
+            79.7,
+            76.4,
+            78.3,
+            79.3,
+            80.4
+          ],
+          [
+            77.4,
+            82.1,
+            80.7,
+            83.5,
+            82.5
+          ],
+          [
+            82.9,
+            84.5,
+            91.5,
+            88.3,
+            89.9
+          ],
+          [
+            79.8,
+            78.3,
+            78.5,
+            82.1,
+            82.2
+          ],
+          [
+            79.8,
+            82.6,
+            82.6,
+            86.9,
+            86.0
+          ]
+        ],
+        "rank": 3
+      }
+    },
+    "deepseek-v4-pro-0813/full_4layer/60": {
+      "full": {
+        "count": 2,
+        "fidelity": 83.76,
+        "margin": 1.4,
+        "matrix": [
+          [
+            82.3,
+            76.4,
+            74.2,
+            77.8,
+            77.2
+          ],
+          [
+            69.1,
+            83.6,
+            81.9,
+            85.3,
+            84.9
+          ],
+          [
+            50.3,
+            72.7,
+            85.7,
+            79.8,
+            81.3
+          ],
+          [
+            71.8,
+            75.6,
+            79.5,
+            81.3,
+            81.5
+          ],
+          [
+            66.6,
+            80.2,
+            83.8,
+            85.9,
+            85.9
+          ]
+        ],
+        "rank": 2
+      },
+      "n": 300,
+      "neither": {
+        "count": 2,
+        "fidelity": 92.86,
+        "margin": 0.6,
+        "matrix": [
+          [
+            92.1,
+            91.0,
+            88.6,
+            87.3,
+            89.1
+          ],
+          [
+            91.3,
+            96.8,
+            95.8,
+            94.1,
+            96.8
+          ],
+          [
+            73.7,
+            81.5,
+            89.1,
+            81.5,
+            82.8
+          ],
+          [
+            95.6,
+            92.8,
+            86.6,
+            92.1,
+            91.6
+          ],
+          [
+            95.1,
+            95.0,
+            88.8,
+            94.8,
+            94.2
+          ]
+        ],
+        "rank": 10
+      },
+      "no_punctuation": {
+        "count": 3,
+        "fidelity": 89.58,
+        "margin": 2.52,
+        "matrix": [
+          [
+            88.9,
+            83.4,
+            76.9,
+            81.4,
+            79.7
+          ],
+          [
+            67.8,
+            92.1,
+            90.5,
+            92.7,
+            93.9
+          ],
+          [
+            41.5,
+            72.0,
+            88.6,
+            79.2,
+            80.5
+          ],
+          [
+            71.4,
+            80.9,
+            84.7,
+            86.7,
+            85.7
+          ],
+          [
+            63.8,
+            84.8,
+            90.7,
+            91.8,
+            91.6
+          ]
+        ],
+        "rank": 1
+      },
+      "no_shape": {
+        "count": 2,
+        "fidelity": 81.9,
+        "margin": -0.02,
+        "matrix": [
+          [
+            80.1,
+            75.0,
+            76.7,
+            77.9,
+            79.1
+          ],
+          [
+            79.2,
+            80.9,
+            79.3,
+            82.6,
+            81.9
+          ],
+          [
+            76.8,
+            77.6,
+            84.4,
+            81.4,
+            82.9
+          ],
+          [
+            80.3,
+            75.9,
+            77.5,
+            80.2,
+            81.0
+          ],
+          [
+            80.9,
+            80.3,
+            80.3,
+            84.0,
+            83.9
+          ]
+        ],
+        "rank": 3
+      }
+    },
+    "gemini-4-neon/full_4layer/60": {
+      "full": {
+        "count": 4,
+        "fidelity": 87.34,
+        "margin": 0.34,
+        "matrix": [
+          [
+            89.6,
+            84.6,
+            81.7,
+            85.2,
+            85.1
+          ],
+          [
+            52.0,
+            72.8,
+            79.6,
+            76.6,
+            76.8
+          ],
+          [
+            60.3,
+            82.9,
+            92.6,
+            87.2,
+            89.6
+          ],
+          [
+            67.4,
+            87.3,
+            86.6,
+            90.1,
+            89.6
+          ],
+          [
+            70.1,
+            89.3,
+            88.3,
+            91.0,
+            91.6
+          ]
+        ],
+        "rank": 4
+      },
+      "n": 300,
+      "neither": {
+        "count": 3,
+        "fidelity": 92.66,
+        "margin": -1.14,
+        "matrix": [
+          [
+            91.2,
+            89.6,
+            86.8,
+            86.2,
+            87.6
+          ],
+          [
+            94.7,
+            96.0,
+            92.6,
+            92.1,
+            94.3
+          ],
+          [
+            89.7,
+            94.6,
+            96.9,
+            91.6,
+            94.4
+          ],
+          [
+            96.0,
+            92.3,
+            86.1,
+            91.3,
+            90.9
+          ],
+          [
+            94.1,
+            89.8,
+            84.2,
+            87.8,
+            87.9
+          ]
+        ],
+        "rank": 12
+      },
+      "no_punctuation": {
+        "count": 3,
+        "fidelity": 87.1,
+        "margin": -1.16,
+        "matrix": [
+          [
+            90.3,
+            88.2,
+            80.2,
+            85.0,
+            83.8
+          ],
+          [
+            43.3,
+            67.6,
+            79.0,
+            73.4,
+            74.5
+          ],
+          [
+            52.8,
+            84.1,
+            94.7,
+            88.9,
+            91.2
+          ],
+          [
+            63.7,
+            88.4,
+            89.1,
+            91.9,
+            92.6
+          ],
+          [
+            65.1,
+            89.0,
+            87.3,
+            90.3,
+            91.0
+          ]
+        ],
+        "rank": 12
+      },
+      "no_shape": {
+        "count": 5,
+        "fidelity": 90.84,
+        "margin": 2.0,
+        "matrix": [
+          [
+            89.7,
+            83.2,
+            86.0,
+            85.8,
+            88.0
+          ],
+          [
+            86.2,
+            93.4,
+            85.6,
+            88.3,
+            86.9
+          ],
+          [
+            88.4,
+            85.7,
+            92.1,
+            87.3,
+            89.8
+          ],
+          [
+            83.6,
+            88.1,
+            84.2,
+            88.9,
+            87.6
+          ],
+          [
+            89.0,
+            89.8,
+            87.1,
+            90.0,
+            90.1
+          ]
+        ],
+        "rank": 1
+      }
+    },
+    "glm-5.4/full_4layer/60": {
+      "full": {
+        "count": 1,
+        "fidelity": 80.9,
+        "margin": -0.98,
+        "matrix": [
+          [
+            79.3,
+            79.2,
+            79.7,
+            82.2,
+            81.9
+          ],
+          [
+            50.8,
+            69.4,
+            78.2,
+            75.3,
+            75.3
+          ],
+          [
+            51.0,
+            73.9,
+            89.5,
+            81.4,
+            82.3
+          ],
+          [
+            54.5,
+            74.5,
+            82.0,
+            81.7,
+            81.9
+          ],
+          [
+            55.7,
+            78.9,
+            84.0,
+            84.7,
+            84.6
+          ]
+        ],
+        "rank": 4
+      },
+      "n": 300,
+      "neither": {
+        "count": 3,
+        "fidelity": 93.76,
+        "margin": 0.88,
+        "matrix": [
+          [
+            90.2,
+            89.8,
+            88.4,
+            85.9,
+            87.9
+          ],
+          [
+            86.9,
+            94.1,
+            95.1,
+            95.6,
+            96.1
+          ],
+          [
+            79.6,
+            87.1,
+            93.8,
+            87.5,
+            88.6
+          ],
+          [
+            91.6,
+            93.7,
+            88.5,
+            95.6,
+            93.9
+          ],
+          [
+            93.8,
+            95.5,
+            89.5,
+            96.0,
+            95.1
+          ]
+        ],
+        "rank": 4
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 81.94,
+        "margin": -3.26,
+        "matrix": [
+          [
+            80.4,
+            83.0,
+            82.4,
+            84.3,
+            83.6
+          ],
+          [
+            42.8,
+            65.4,
+            79.6,
+            72.9,
+            73.8
+          ],
+          [
+            41.4,
+            69.8,
+            88.5,
+            78.9,
+            80.0
+          ],
+          [
+            49.1,
+            76.7,
+            90.1,
+            85.8,
+            86.4
+          ],
+          [
+            50.1,
+            81.1,
+            92.0,
+            88.7,
+            89.6
+          ]
+        ],
+        "rank": 1
+      },
+      "no_shape": {
+        "count": 2,
+        "fidelity": 85.34,
+        "margin": 0.56,
+        "matrix": [
+          [
+            82.5,
+            79.3,
+            80.4,
+            81.7,
+            82.7
+          ],
+          [
+            80.6,
+            85.6,
+            82.2,
+            86.4,
+            84.7
+          ],
+          [
+            83.0,
+            86.9,
+            93.0,
+            88.1,
+            88.7
+          ],
+          [
+            77.5,
+            78.4,
+            78.2,
+            82.0,
+            81.6
+          ],
+          [
+            79.1,
+            81.9,
+            80.2,
+            84.5,
+            83.6
+          ]
+        ],
+        "rank": 2
+      }
+    },
+    "gpt-6-luna/full_4layer/60": {
+      "full": {
+        "count": 3,
+        "fidelity": 84.32,
+        "margin": 0.18,
+        "matrix": [
+          [
+            83.8,
+            81.3,
+            79.0,
+            82.7,
+            82.6
+          ],
+          [
+            51.8,
+            79.5,
+            85.0,
+            83.6,
+            83.7
+          ],
+          [
+            48.3,
+            73.5,
+            86.3,
+            80.0,
+            81.0
+          ],
+          [
+            57.2,
+            77.8,
+            83.7,
+            84.1,
+            84.5
+          ],
+          [
+            55.7,
+            81.7,
+            87.5,
+            87.5,
+            87.9
+          ]
+        ],
+        "rank": 2
+      },
+      "n": 300,
+      "neither": {
+        "count": 2,
+        "fidelity": 94.06,
+        "margin": 0.3,
+        "matrix": [
+          [
+            92.0,
+            90.6,
+            88.0,
+            87.0,
+            88.7
+          ],
+          [
+            90.3,
+            96.7,
+            95.1,
+            96.4,
+            98.5
+          ],
+          [
+            81.7,
+            89.7,
+            95.1,
+            91.0,
+            91.5
+          ],
+          [
+            94.0,
+            93.2,
+            87.2,
+            93.3,
+            92.4
+          ],
+          [
+            93.6,
+            93.7,
+            87.8,
+            94.2,
+            93.2
+          ]
+        ],
+        "rank": 6
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 85.36,
+        "margin": -1.64,
+        "matrix": [
+          [
+            89.5,
+            90.0,
+            81.8,
+            86.6,
+            85.5
+          ],
+          [
+            43.2,
+            76.3,
+            86.5,
+            81.8,
+            83.1
+          ],
+          [
+            39.0,
+            70.2,
+            84.9,
+            77.6,
+            78.8
+          ],
+          [
+            51.8,
+            80.4,
+            90.1,
+            87.7,
+            88.5
+          ],
+          [
+            48.3,
+            81.0,
+            89.6,
+            87.3,
+            88.4
+          ]
+        ],
+        "rank": 1
+      },
+      "no_shape": {
+        "count": 3,
+        "fidelity": 87.88,
+        "margin": 0.56,
+        "matrix": [
+          [
+            81.8,
+            77.8,
+            79.7,
+            81.0,
+            82.2
+          ],
+          [
+            84.5,
+            92.0,
+            86.9,
+            91.4,
+            89.5
+          ],
+          [
+            80.7,
+            85.8,
+            92.1,
+            88.4,
+            89.0
+          ],
+          [
+            79.8,
+            80.2,
+            80.0,
+            83.9,
+            83.6
+          ],
+          [
+            84.3,
+            87.4,
+            85.7,
+            90.4,
+            89.6
+          ]
+        ],
+        "rank": 2
+      }
+    },
+    "mimo-v2.6-pro/full_4layer/60": {
+      "full": {
+        "count": 3,
+        "fidelity": 85.5,
+        "margin": 0.62,
+        "matrix": [
+          [
+            84.5,
+            80.3,
+            79.1,
+            82.4,
+            82.1
+          ],
+          [
+            57.4,
+            81.1,
+            83.8,
+            84.8,
+            84.6
+          ],
+          [
+            50.3,
+            76.0,
+            89.5,
+            83.5,
+            84.4
+          ],
+          [
+            60.6,
+            74.5,
+            81.6,
+            81.6,
+            82.3
+          ],
+          [
+            62.8,
+            83.5,
+            89.0,
+            90.5,
+            90.8
+          ]
+        ],
+        "rank": 2
+      },
+      "n": 300,
+      "neither": {
+        "count": 2,
+        "fidelity": 92.52,
+        "margin": -1.22,
+        "matrix": [
+          [
+            92.4,
+            91.2,
+            88.5,
+            87.5,
+            89.2
+          ],
+          [
+            86.4,
+            93.3,
+            95.9,
+            94.2,
+            95.2
+          ],
+          [
+            78.9,
+            87.2,
+            91.4,
+            90.0,
+            89.3
+          ],
+          [
+            95.6,
+            92.8,
+            86.6,
+            92.1,
+            91.6
+          ],
+          [
+            87.0,
+            91.9,
+            89.1,
+            96.0,
+            93.4
+          ]
+        ],
+        "rank": 20
+      },
+      "no_punctuation": {
+        "count": 2,
+        "fidelity": 87.64,
+        "margin": -0.48,
+        "matrix": [
+          [
+            87.6,
+            85.5,
+            80.3,
+            84.4,
+            83.0
+          ],
+          [
+            51.7,
+            83.4,
+            92.2,
+            88.6,
+            89.9
+          ],
+          [
+            40.3,
+            72.9,
+            88.6,
+            81.2,
+            82.0
+          ],
+          [
+            56.2,
+            78.2,
+            88.3,
+            86.2,
+            86.5
+          ],
+          [
+            56.6,
+            84.5,
+            92.6,
+            92.2,
+            92.4
+          ]
+        ],
+        "rank": 2
+      },
+      "no_shape": {
+        "count": 2,
+        "fidelity": 86.06,
+        "margin": -0.24,
+        "matrix": [
+          [
+            84.4,
+            79.4,
+            81.6,
+            82.6,
+            84.1
+          ],
+          [
+            79.1,
+            83.0,
+            81.0,
+            84.5,
+            83.3
+          ],
+          [
+            83.8,
+            86.0,
+            91.7,
+            90.1,
+            90.5
+          ],
+          [
+            80.1,
+            76.7,
+            78.1,
+            81.0,
+            81.6
+          ],
+          [
+            84.4,
+            85.7,
+            86.1,
+            90.8,
+            90.2
+          ]
+        ],
+        "rank": 2
+      }
+    },
+    "minimax-m4/full_4layer/60": {
+      "full": {
+        "count": 3,
+        "fidelity": 84.0,
+        "margin": -0.3,
+        "matrix": [
+          [
+            83.4,
+            80.3,
+            78.8,
+            82.3,
+            82.2
+          ],
+          [
+            51.8,
+            74.9,
+            81.3,
+            78.9,
+            78.9
+          ],
+          [
+            51.8,
+            79.0,
+            90.8,
+            85.8,
+            87.3
+          ],
+          [
+            68.0,
+            78.8,
+            81.7,
+            84.1,
+            84.2
+          ],
+          [
+            59.1,
+            80.7,
+            85.4,
+            86.4,
+            86.8
+          ]
+        ],
+        "rank": 1
+      },
+      "n": 300,
+      "neither": {
+        "count": 2,
+        "fidelity": 94.16,
+        "margin": -0.42,
+        "matrix": [
+          [
+            93.2,
+            91.9,
+            88.9,
+            88.2,
+            89.9
+          ],
+          [
+            90.5,
+            96.7,
+            95.0,
+            96.3,
+            98.4
+          ],
+          [
+            83.9,
+            91.6,
+            96.2,
+            92.5,
+            93.3
+          ],
+          [
+            95.6,
+            92.8,
+            86.6,
+            92.1,
+            91.6
+          ],
+          [
+            93.7,
+            93.3,
+            87.3,
+            93.6,
+            92.6
+          ]
+        ],
+        "rank": 12
+      },
+      "no_punctuation": {
+        "count": 2,
+        "fidelity": 86.4,
+        "margin": -1.06,
+        "matrix": [
+          [
+            88.3,
+            88.5,
+            82.0,
+            86.6,
+            85.3
+          ],
+          [
+            43.1,
+            70.2,
+            81.3,
+            76.1,
+            77.1
+          ],
+          [
+            42.7,
+            77.4,
+            91.6,
+            84.5,
+            85.8
+          ],
+          [
+            66.5,
+            85.4,
+            89.2,
+            91.5,
+            91.1
+          ],
+          [
+            53.7,
+            83.0,
+            90.6,
+            89.5,
+            90.4
+          ]
+        ],
+        "rank": 1
+      },
+      "no_shape": {
+        "count": 2,
+        "fidelity": 86.88,
+        "margin": 0.5,
+        "matrix": [
+          [
+            82.3,
+            77.4,
+            79.4,
+            80.7,
+            82.0
+          ],
+          [
+            85.3,
+            93.3,
+            86.2,
+            90.2,
+            88.1
+          ],
+          [
+            83.8,
+            86.3,
+            91.9,
+            90.7,
+            92.2
+          ],
+          [
+            79.5,
+            77.4,
+            77.8,
+            81.2,
+            81.4
+          ],
+          [
+            81.3,
+            82.5,
+            82.0,
+            86.1,
+            85.7
+          ]
+        ],
+        "rank": 2
+      }
+    },
+    "muse-wonder/full_4layer/60": {
+      "full": {
+        "count": 2,
+        "fidelity": 90.54,
+        "margin": 1.62,
+        "matrix": [
+          [
+            91.8,
+            83.7,
+            79.7,
+            83.5,
+            83.0
+          ],
+          [
+            55.8,
+            83.1,
+            84.8,
+            84.2,
+            84.3
+          ],
+          [
+            60.1,
+            83.3,
+            93.9,
+            89.2,
+            91.1
+          ],
+          [
+            75.2,
+            91.2,
+            85.6,
+            90.9,
+            89.5
+          ],
+          [
+            70.9,
+            91.9,
+            89.1,
+            93.8,
+            93.0
+          ]
+        ],
+        "rank": 5
+      },
+      "n": 300,
+      "neither": {
+        "count": 2,
+        "fidelity": 94.24,
+        "margin": 0.42,
+        "matrix": [
+          [
+            91.3,
+            90.3,
+            88.2,
+            86.6,
+            88.4
+          ],
+          [
+            90.8,
+            95.8,
+            96.4,
+            93.0,
+            95.7
+          ],
+          [
+            83.7,
+            91.2,
+            95.6,
+            92.3,
+            93.0
+          ],
+          [
+            93.9,
+            93.2,
+            87.3,
+            93.6,
+            92.6
+          ],
+          [
+            94.6,
+            95.5,
+            89.3,
+            95.5,
+            94.9
+          ]
+        ],
+        "rank": 3
+      },
+      "no_punctuation": {
+        "count": 4,
+        "fidelity": 91.14,
+        "margin": 0.94,
+        "matrix": [
+          [
+            92.5,
+            86.0,
+            77.7,
+            82.5,
+            81.1
+          ],
+          [
+            48.1,
+            80.4,
+            87.1,
+            83.8,
+            85.3
+          ],
+          [
+            52.6,
+            82.8,
+            94.5,
+            89.0,
+            90.5
+          ],
+          [
+            73.9,
+            92.6,
+            86.6,
+            92.8,
+            92.3
+          ],
+          [
+            66.9,
+            91.8,
+            90.1,
+            94.8,
+            95.5
+          ]
+        ],
+        "rank": 4
+      },
+      "no_shape": {
+        "count": 3,
+        "fidelity": 92.0,
+        "margin": 1.2,
+        "matrix": [
+          [
+            90.9,
+            83.9,
+            86.5,
+            86.2,
+            88.4
+          ],
+          [
+            85.0,
+            93.2,
+            86.2,
+            88.3,
+            86.9
+          ],
+          [
+            85.2,
+            87.3,
+            94.0,
+            91.0,
+            92.9
+          ],
+          [
+            84.1,
+            90.8,
+            85.3,
+            90.2,
+            88.3
+          ],
+          [
+            86.9,
+            93.5,
+            88.2,
+            93.6,
+            91.7
+          ]
+        ],
+        "rank": 2
+      }
+    },
+    "qwen4-max/full_4layer/60": {
+      "full": {
+        "count": 4,
+        "fidelity": 84.44,
+        "margin": 0.4,
+        "matrix": [
+          [
+            83.2,
+            79.3,
+            77.6,
+            81.0,
+            80.8
+          ],
+          [
+            50.6,
+            75.9,
+            80.7,
+            80.8,
+            80.4
+          ],
+          [
+            54.5,
+            78.1,
+            91.5,
+            85.4,
+            87.0
+          ],
+          [
+            65.9,
+            79.2,
+            82.3,
+            84.6,
+            84.5
+          ],
+          [
+            63.8,
+            81.4,
+            85.0,
+            86.9,
+            87.0
+          ]
+        ],
+        "rank": 1
+      },
+      "n": 300,
+      "neither": {
+        "count": 2,
+        "fidelity": 94.28,
+        "margin": -0.28,
+        "matrix": [
+          [
+            91.7,
+            90.9,
+            88.7,
+            87.1,
+            89.0
+          ],
+          [
+            91.0,
+            95.2,
+            90.6,
+            98.1,
+            96.1
+          ],
+          [
+            83.5,
+            90.0,
+            97.0,
+            89.1,
+            91.1
+          ],
+          [
+            96.0,
+            92.3,
+            86.1,
+            91.3,
+            90.9
+          ],
+          [
+            94.7,
+            96.7,
+            90.6,
+            96.4,
+            96.2
+          ]
+        ],
+        "rank": 13
+      },
+      "no_punctuation": {
+        "count": 3,
+        "fidelity": 88.84,
+        "margin": 0.0,
+        "matrix": [
+          [
+            89.6,
+            87.6,
+            80.8,
+            85.2,
+            83.9
+          ],
+          [
+            43.2,
+            75.8,
+            86.4,
+            82.4,
+            83.1
+          ],
+          [
+            46.0,
+            76.9,
+            94.1,
+            84.6,
+            86.1
+          ],
+          [
+            63.5,
+            84.4,
+            89.5,
+            90.7,
+            90.7
+          ],
+          [
+            60.2,
+            86.2,
+            93.4,
+            93.3,
+            94.0
+          ]
+        ],
+        "rank": 2
+      },
+      "no_shape": {
+        "count": 2,
+        "fidelity": 84.26,
+        "margin": -0.12,
+        "matrix": [
+          [
+            80.9,
+            76.4,
+            78.5,
+            79.6,
+            80.9
+          ],
+          [
+            79.4,
+            82.7,
+            79.2,
+            84.1,
+            82.5
+          ],
+          [
+            83.9,
+            84.8,
+            91.0,
+            88.2,
+            90.2
+          ],
+          [
+            79.6,
+            78.7,
+            78.2,
+            82.1,
+            81.9
+          ],
+          [
+            80.4,
+            81.3,
+            81.2,
+            84.8,
+            84.6
+          ]
+        ],
+        "rank": 2
+      }
+    }
+  },
+  "nominal_tail": {
+    "ccs-fat-en-01": {
+      "direct_intact": false,
+      "full": 1490,
+      "historical": 893,
+      "historical_intact": false,
+      "nominal": 1220
+    },
+    "ccs-fat-en-02": {
+      "direct_intact": false,
+      "full": 1431,
+      "historical": 893,
+      "historical_intact": false,
+      "nominal": 1220
+    },
+    "ccs-fat-en-03": {
+      "direct_intact": false,
+      "full": 1431,
+      "historical": 1062,
+      "historical_intact": false,
+      "nominal": 1220
+    },
+    "ccs-fat-en-04": {
+      "direct_intact": false,
+      "full": 1435,
+      "historical": 1062,
+      "historical_intact": false,
+      "nominal": 1220
+    },
+    "ccs-fat-zh-01": {
+      "direct_intact": true,
+      "full": 518,
+      "historical": 315,
+      "historical_intact": false,
+      "nominal": 560
+    },
+    "ccs-fat-zh-02": {
+      "direct_intact": true,
+      "full": 503,
+      "historical": 315,
+      "historical_intact": false,
+      "nominal": 560
+    },
+    "ccs-fat-zh-03": {
+      "direct_intact": true,
+      "full": 479,
+      "historical": 355,
+      "historical_intact": false,
+      "nominal": 560
+    },
+    "ccs-fat-zh-04": {
+      "direct_intact": true,
+      "full": 491,
+      "historical": 318,
+      "historical_intact": false,
+      "nominal": 560
+    },
+    "ccs-pin-en-01": {
+      "direct_intact": false,
+      "full": 1569,
+      "historical": 853,
+      "historical_intact": false,
+      "nominal": 1180
+    },
+    "ccs-pin-en-02": {
+      "direct_intact": false,
+      "full": 1565,
+      "historical": 853,
+      "historical_intact": false,
+      "nominal": 1180
+    },
+    "ccs-pin-en-03": {
+      "direct_intact": false,
+      "full": 1564,
+      "historical": 890,
+      "historical_intact": false,
+      "nominal": 1180
+    },
+    "ccs-pin-en-04": {
+      "direct_intact": false,
+      "full": 1568,
+      "historical": 890,
+      "historical_intact": false,
+      "nominal": 1180
+    },
+    "ccs-pin-zh-01": {
+      "direct_intact": true,
+      "full": 502,
+      "historical": 295,
+      "historical_intact": false,
+      "nominal": 540
+    },
+    "ccs-pin-zh-02": {
+      "direct_intact": true,
+      "full": 496,
+      "historical": 295,
+      "historical_intact": false,
+      "nominal": 540
+    },
+    "ccs-pin-zh-03": {
+      "direct_intact": true,
+      "full": 494,
+      "historical": 285,
+      "historical_intact": false,
+      "nominal": 540
+    },
+    "ccs-pin-zh-04": {
+      "direct_intact": true,
+      "full": 505,
+      "historical": 285,
+      "historical_intact": false,
+      "nominal": 540
+    }
+  },
+  "primary": {
+    "improved_from": {
+      "fail/fail": 38,
+      "fail/needs_review": 42,
+      "fail/pass": 296,
+      "pass/fail": 8,
+      "pass/needs_review": 20
+    },
+    "joint_pass": {
+      "ci": [
+        34.71,
+        46.763
+      ],
+      "delta_pp": 40.736607142857146,
+      "language_sensitivity": {
+        "ci": [
+          33.221,
+          48.623
+        ],
+        "template_size_and_gain": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            1,
+            -2
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            15
+          ],
+          [
+            2,
+            16
+          ],
+          [
+            2,
+            14
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            2,
+            9
+          ],
+          [
+            2,
+            15
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            10
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            11
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            10
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            12
+          ],
+          [
+            2,
+            10
+          ],
+          [
+            2,
+            14
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            13
+          ],
+          [
+            2,
+            14
+          ],
+          [
+            2,
+            10
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            10
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "models": {
+        "claude-haiku-5.5": {
+          "after": 74,
+          "b": 68,
+          "before": 7,
+          "c": 1,
+          "holm": 1.6601845766184287e-18,
+          "p": 2.371692252312041e-19
+        },
+        "deepseek-v4-pro-0813": {
+          "after": 76,
+          "b": 42,
+          "before": 40,
+          "c": 6,
+          "holm": 3.0262446415463273e-07,
+          "p": 1.0087482138487758e-07
+        },
+        "deepseek-v4-pro-think": {
+          "after": 68,
+          "b": 34,
+          "before": 42,
+          "c": 8,
+          "holm": 6.877111491121468e-05,
+          "p": 6.877111491121468e-05
+        },
+        "deepseek-v4.1-flash-1017": {
+          "after": 82,
+          "b": 43,
+          "before": 45,
+          "c": 6,
+          "holm": 2.2911061137165234e-07,
+          "p": 5.7277652842913085e-08
+        },
+        "gpt-6-luna": {
+          "after": 80,
+          "b": 45,
+          "before": 46,
+          "c": 11,
+          "holm": 1.075663622029932e-05,
+          "p": 5.37831811014966e-06
+        },
+        "qwen3.8-flash": {
+          "after": 71,
+          "b": 46,
+          "before": 30,
+          "c": 5,
+          "holm": 1.1640075570085173e-08,
+          "p": 2.3280151140170346e-09
+        },
+        "qwen4-max": {
+          "after": 82,
+          "b": 61,
+          "before": 23,
+          "c": 2,
+          "holm": 2.624202938283915e-15,
+          "p": 4.373671563806525e-16
+        },
+        "qwen4-max-think": {
+          "after": 66,
+          "b": 65,
+          "before": 1,
+          "c": 0,
+          "holm": 4.336808689942018e-19,
+          "p": 5.421010862427522e-20
+        }
+      },
+      "net_by_family": [
+        2,
+        2,
+        2,
+        1,
+        5,
+        4,
+        2,
+        4,
+        -2,
+        4,
+        3,
+        2,
+        6,
+        1,
+        0,
+        0,
+        -1,
+        0,
+        1,
+        1,
+        2,
+        0,
+        3,
+        -1,
+        -1,
+        4,
+        3,
+        2,
+        3,
+        3,
+        1,
+        4,
+        4,
+        1,
+        3,
+        -1,
+        0,
+        2,
+        0,
+        3,
+        3,
+        2,
+        2,
+        0,
+        3,
+        0,
+        2,
+        1,
+        0,
+        3,
+        1,
+        0,
+        2,
+        2,
+        4,
+        2,
+        8,
+        8,
+        7,
+        4,
+        5,
+        7,
+        2,
+        3,
+        7,
+        1,
+        0,
+        0,
+        8,
+        6,
+        4,
+        6,
+        7,
+        7,
+        7,
+        8,
+        7,
+        6,
+        7,
+        6,
+        4,
+        7,
+        6,
+        4,
+        6,
+        7,
+        8,
+        7,
+        8,
+        4,
+        4,
+        8,
+        2,
+        3,
+        2,
+        3,
+        2,
+        0,
+        -1,
+        0,
+        5,
+        3,
+        4,
+        5,
+        3,
+        6,
+        7,
+        7,
+        4,
+        3,
+        1,
+        3
+      ]
+    },
+    "style": {
+      "ci": [
+        58.147,
+        69.308
+      ],
+      "delta_pp": 63.72767857142857,
+      "language_sensitivity": {
+        "ci": [
+          56.366,
+          71.059
+        ],
+        "template_size_and_gain": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            9
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            14
+          ],
+          [
+            2,
+            14
+          ],
+          [
+            2,
+            13
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            15
+          ],
+          [
+            2,
+            16
+          ],
+          [
+            2,
+            15
+          ],
+          [
+            2,
+            13
+          ],
+          [
+            2,
+            13
+          ],
+          [
+            2,
+            15
+          ],
+          [
+            2,
+            12
+          ],
+          [
+            2,
+            14
+          ],
+          [
+            2,
+            13
+          ],
+          [
+            2,
+            16
+          ],
+          [
+            2,
+            15
+          ],
+          [
+            2,
+            15
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            13
+          ],
+          [
+            2,
+            9
+          ],
+          [
+            2,
+            15
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            13
+          ],
+          [
+            2,
+            15
+          ],
+          [
+            2,
+            15
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            15
+          ],
+          [
+            2,
+            15
+          ],
+          [
+            2,
+            14
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            15
+          ],
+          [
+            2,
+            13
+          ],
+          [
+            2,
+            12
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            8
+          ]
+        ]
+      },
+      "models": {
+        "claude-haiku-5.5": {
+          "after": 105,
+          "b": 96,
+          "before": 9,
+          "c": 0,
+          "holm": 1.7670484276950664e-28,
+          "p": 2.524354896707238e-29
+        },
+        "deepseek-v4-pro-0813": {
+          "after": 107,
+          "b": 54,
+          "before": 54,
+          "c": 1,
+          "holm": 3.1086244689504383e-15,
+          "p": 3.1086244689504383e-15
+        },
+        "deepseek-v4-pro-think": {
+          "after": 107,
+          "b": 57,
+          "before": 50,
+          "c": 0,
+          "holm": 6.938893903907228e-17,
+          "p": 1.3877787807814457e-17
+        },
+        "deepseek-v4.1-flash-1017": {
+          "after": 108,
+          "b": 56,
+          "before": 52,
+          "c": 0,
+          "holm": 1.0928757898653885e-16,
+          "p": 2.7755575615628914e-17
+        },
+        "gpt-6-luna": {
+          "after": 111,
+          "b": 56,
+          "before": 55,
+          "c": 0,
+          "holm": 1.0928757898653885e-16,
+          "p": 2.7755575615628914e-17
+        },
+        "qwen3.8-flash": {
+          "after": 97,
+          "b": 61,
+          "before": 37,
+          "c": 1,
+          "holm": 1.0928757898653885e-16,
+          "p": 2.7321894746634712e-17
+        },
+        "qwen4-max": {
+          "after": 110,
+          "b": 84,
+          "before": 26,
+          "c": 0,
+          "holm": 6.203854594147708e-25,
+          "p": 1.0339757656912846e-25
+        },
+        "qwen4-max-think": {
+          "after": 110,
+          "b": 109,
+          "before": 1,
+          "c": 0,
+          "holm": 2.465190328815662e-32,
+          "p": 3.0814879110195774e-33
+        }
+      },
+      "net_by_family": [
+        2,
+        3,
+        2,
+        1,
+        5,
+        5,
+        3,
+        5,
+        2,
+        2,
+        3,
+        3,
+        7,
+        8,
+        8,
+        6,
+        2,
+        1,
+        1,
+        1,
+        1,
+        0,
+        4,
+        4,
+        5,
+        5,
+        4,
+        4,
+        3,
+        3,
+        1,
+        4,
+        4,
+        3,
+        3,
+        2,
+        2,
+        6,
+        6,
+        7,
+        3,
+        2,
+        2,
+        1,
+        3,
+        1,
+        2,
+        2,
+        4,
+        3,
+        3,
+        2,
+        3,
+        2,
+        4,
+        3,
+        8,
+        8,
+        8,
+        7,
+        8,
+        7,
+        7,
+        8,
+        7,
+        8,
+        8,
+        7,
+        8,
+        6,
+        4,
+        7,
+        8,
+        8,
+        8,
+        8,
+        7,
+        7,
+        7,
+        7,
+        5,
+        7,
+        7,
+        6,
+        5,
+        7,
+        8,
+        7,
+        8,
+        6,
+        5,
+        8,
+        5,
+        5,
+        6,
+        6,
+        8,
+        8,
+        7,
+        8,
+        7,
+        5,
+        8,
+        5,
+        7,
+        7,
+        8,
+        8,
+        7,
+        8,
+        6,
+        6
+      ]
+    },
+    "visibility": {
+      "checked": 1792,
+      "joint_despite_failure": 0,
+      "visibility_failures": 0
+    }
+  },
+  "replay": {
+    "ambiguous_joint": 0,
+    "ambiguous_style": 0,
+    "attempts": 558,
+    "by_arm": {
+      "E0V1": {
+        "all": {
+          "allocated": 192,
+          "blocked": 0,
+          "pass_max": 96,
+          "pass_min": 96,
+          "pending": 0,
+          "replayed": 192
+        },
+        "fat": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 0,
+          "pass_min": 0,
+          "pending": 0,
+          "replayed": 48
+        },
+        "mid": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 48,
+          "pass_min": 48,
+          "pending": 0,
+          "replayed": 48
+        },
+        "pin": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 6,
+          "pass_min": 6,
+          "pending": 0,
+          "replayed": 48
+        },
+        "sup": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 42,
+          "pass_min": 42,
+          "pending": 0,
+          "replayed": 48
+        }
+      },
+      "E1V1": {
+        "all": {
+          "allocated": 192,
+          "blocked": 0,
+          "pass_max": 178,
+          "pass_min": 178,
+          "pending": 0,
+          "replayed": 192
+        },
+        "fat": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 43,
+          "pass_min": 43,
+          "pending": 0,
+          "replayed": 48
+        },
+        "mid": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 48,
+          "pass_min": 48,
+          "pending": 0,
+          "replayed": 48
+        },
+        "pin": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 48,
+          "pass_min": 48,
+          "pending": 0,
+          "replayed": 48
+        },
+        "sup": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 39,
+          "pass_min": 39,
+          "pending": 0,
+          "replayed": 48
+        }
+      },
+      "Flat-Pinned": {
+        "all": {
+          "allocated": 192,
+          "blocked": 0,
+          "pass_max": 42,
+          "pass_min": 42,
+          "pending": 144,
+          "replayed": 48
+        },
+        "fat": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 0,
+          "pass_min": 0,
+          "pending": 48,
+          "replayed": 0
+        },
+        "mid": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 0,
+          "pass_min": 0,
+          "pending": 48,
+          "replayed": 0
+        },
+        "pin": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 0,
+          "pass_min": 0,
+          "pending": 48,
+          "replayed": 0
+        },
+        "sup": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 42,
+          "pass_min": 42,
+          "pending": 0,
+          "replayed": 48
+        }
+      },
+      "P_strong": {
+        "all": {
+          "allocated": 192,
+          "blocked": 0,
+          "pass_max": 91,
+          "pass_min": 91,
+          "pending": 0,
+          "replayed": 192
+        },
+        "fat": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 0,
+          "pass_min": 0,
+          "pending": 0,
+          "replayed": 48
+        },
+        "mid": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 44,
+          "pass_min": 44,
+          "pending": 0,
+          "replayed": 48
+        },
+        "pin": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 5,
+          "pass_min": 5,
+          "pending": 0,
+          "replayed": 48
+        },
+        "sup": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 42,
+          "pass_min": 42,
+          "pending": 0,
+          "replayed": 48
+        }
+      },
+      "Strict-E1V1": {
+        "all": {
+          "allocated": 192,
+          "blocked": 78,
+          "pass_max": 101,
+          "pass_min": 101,
+          "pending": 0,
+          "replayed": 114
+        },
+        "fat": {
+          "allocated": 48,
+          "blocked": 30,
+          "pass_max": 14,
+          "pass_min": 14,
+          "pending": 0,
+          "replayed": 18
+        },
+        "mid": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 48,
+          "pass_min": 48,
+          "pending": 0,
+          "replayed": 48
+        },
+        "pin": {
+          "allocated": 48,
+          "blocked": 48,
+          "pass_max": 0,
+          "pass_min": 0,
+          "pending": 0,
+          "replayed": 0
+        },
+        "sup": {
+          "allocated": 48,
+          "blocked": 0,
+          "pass_max": 39,
+          "pass_min": 39,
+          "pending": 0,
+          "replayed": 48
+        }
+      }
+    },
+    "conflicting_judge_slots": 5,
+    "input_lf_sha256": {
+      "allocations_v3.json": "774bd38303c75e0b488086ea67e66ce4d8977495d9f010bee0699bb0fdc4d250",
+      "attempts_v3.jsonl": "30eeea44f92f8a2c155cb07365adc55127a3efe29524d13e7488f31b534b1b0e",
+      "judge_committee_v3.jsonl": "1bba0269c95da2e0531c711909013f7784fe9c95830049b233bb15545131d289"
+    },
+    "judge_reply_binding": "allocation_id_only",
+    "matched_allocations": 528,
+    "models": [
+      "claude-opus-5-5-low",
+      "deepseek-v4-pro-0813",
+      "gemini-4-neon",
+      "gpt-6-luna",
+      "muse-wonder",
+      "qwen4-max"
+    ],
+    "usable_attempts": 544
+  },
+  "schema": "idiolect.reanalysis/1",
+  "selection": "last_usable_generation__last_role__two_equal_votes",
+  "selection_file_sha256": "be3f4dbe1446f4d4f7f95b253f8cba79b231d3352b62f3416f2ab094842a2431",
+  "triage_leave_out": {
+    "none": {
+      "captured": 233,
+      "defects": 249,
+      "mcc": 0.32181097974442874,
+      "scored": 1902,
+      "table": [
+        162,
+        558,
+        814,
+        16
+      ]
+    },
+    "p2_dual_audit": {
+      "captured": 230,
+      "defects": 242,
+      "mcc": 0.3142164845665365,
+      "scored": 1646,
+      "table": [
+        162,
+        541,
+        624,
+        12
+      ]
+    },
+    "p2_hard_stress": {
+      "captured": 210,
+      "defects": 225,
+      "mcc": 0.4705029501685021,
+      "scored": 1262,
+      "table": [
+        148,
+        242,
+        607,
+        15
+      ]
+    },
+    "v3_context_compile": {
+      "captured": 40,
+      "defects": 49,
+      "mcc": 0.06635422298250532,
+      "scored": 1374,
+      "table": [
+        19,
+        506,
+        577,
+        9
+      ]
+    },
+    "v3_hard_stress": {
+      "captured": 219,
+      "defects": 231,
+      "mcc": 0.3865469333116686,
+      "scored": 1424,
+      "table": [
+        157,
+        385,
+        634,
+        12
+      ]
+    }
+  },
+  "voice": {
+    "claude-opus-5-5-low/full_4layer/30": {
+      "full": {
+        "count": 1,
+        "fidelity": 71.96,
+        "margin": -5.26,
+        "matrix": [
+          [
+            71.0,
+            82.6,
+            85.9,
+            80.3,
+            85.1
+          ],
+          [
+            45.8,
+            77.4,
+            73.1,
+            63.6,
+            72.4
+          ],
+          [
+            45.0,
+            74.9,
+            71.7,
+            62.1,
+            70.7
+          ],
+          [
+            48.1,
+            80.5,
+            78.9,
+            72.6,
+            78.9
+          ],
+          [
+            43.2,
+            71.7,
+            67.9,
+            58.0,
+            67.1
+          ]
+        ],
+        "rank": 1
+      },
+      "n": 150,
+      "neither": {
+        "count": 2,
+        "fidelity": 91.52,
+        "margin": -1.66,
+        "matrix": [
+          [
+            94.9,
+            86.5,
+            91.5,
+            92.7,
+            92.0
+          ],
+          [
+            84.8,
+            88.6,
+            92.2,
+            90.6,
+            94.9
+          ],
+          [
+            90.2,
+            87.8,
+            92.9,
+            92.5,
+            94.8
+          ],
+          [
+            77.8,
+            90.6,
+            88.6,
+            86.4,
+            89.7
+          ],
+          [
+            89.7,
+            87.8,
+            92.9,
+            92.5,
+            94.8
+          ]
+        ],
+        "rank": 20
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 71.24,
+        "margin": -9.08,
+        "matrix": [
+          [
+            69.2,
+            88.7,
+            92.8,
+            89.4,
+            93.2
+          ],
+          [
+            36.8,
+            77.5,
+            71.1,
+            61.0,
+            70.6
+          ],
+          [
+            36.5,
+            76.5,
+            70.4,
+            60.5,
+            69.9
+          ],
+          [
+            41.3,
+            87.7,
+            81.8,
+            73.2,
+            81.1
+          ],
+          [
+            34.8,
+            73.1,
+            66.3,
+            55.7,
+            65.9
+          ]
+        ],
+        "rank": 3
+      },
+      "no_shape": {
+        "count": 1,
+        "fidelity": 80.24,
+        "margin": -1.06,
+        "matrix": [
+          [
+            82.1,
+            79.1,
+            82.7,
+            77.2,
+            81.7
+          ],
+          [
+            78.8,
+            81.9,
+            83.6,
+            77.7,
+            83.1
+          ],
+          [
+            78.2,
+            78.1,
+            81.3,
+            75.0,
+            80.2
+          ],
+          [
+            72.0,
+            78.0,
+            79.6,
+            77.5,
+            80.7
+          ],
+          [
+            76.3,
+            76.2,
+            79.3,
+            73.3,
+            78.4
+          ]
+        ],
+        "rank": 1
+      }
+    },
+    "claude-opus-5-5-low/full_4layer/60": {
+      "full": {
+        "count": 1,
+        "fidelity": 71.82,
+        "margin": -5.44,
+        "matrix": [
+          [
+            68.5,
+            82.4,
+            85.1,
+            78.9,
+            84.3
+          ],
+          [
+            45.4,
+            76.1,
+            71.8,
+            62.1,
+            71.1
+          ],
+          [
+            44.2,
+            74.3,
+            71.1,
+            61.5,
+            70.2
+          ],
+          [
+            47.6,
+            80.1,
+            78.5,
+            72.1,
+            78.6
+          ],
+          [
+            44.4,
+            75.0,
+            72.2,
+            62.7,
+            71.3
+          ]
+        ],
+        "rank": 2
+      },
+      "n": 300,
+      "neither": {
+        "count": 2,
+        "fidelity": 91.72,
+        "margin": -1.62,
+        "matrix": [
+          [
+            94.9,
+            86.8,
+            91.9,
+            93.0,
+            92.5
+          ],
+          [
+            84.3,
+            88.1,
+            91.6,
+            89.9,
+            94.2
+          ],
+          [
+            89.9,
+            88.2,
+            93.3,
+            92.8,
+            95.3
+          ],
+          [
+            79.1,
+            90.4,
+            89.8,
+            87.6,
+            91.5
+          ],
+          [
+            88.9,
+            87.7,
+            92.7,
+            92.2,
+            94.7
+          ]
+        ],
+        "rank": 15
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 71.42,
+        "margin": -9.34,
+        "matrix": [
+          [
+            66.2,
+            89.5,
+            92.3,
+            87.1,
+            92.5
+          ],
+          [
+            36.5,
+            76.3,
+            69.7,
+            59.4,
+            69.3
+          ],
+          [
+            35.6,
+            76.1,
+            70.0,
+            60.1,
+            69.5
+          ],
+          [
+            40.8,
+            87.2,
+            81.6,
+            72.7,
+            80.9
+          ],
+          [
+            36.3,
+            78.3,
+            72.4,
+            62.5,
+            71.9
+          ]
+        ],
+        "rank": 2
+      },
+      "no_shape": {
+        "count": 1,
+        "fidelity": 79.7,
+        "margin": -1.18,
+        "matrix": [
+          [
+            81.1,
+            78.5,
+            82.0,
+            76.5,
+            81.1
+          ],
+          [
+            77.9,
+            80.8,
+            82.6,
+            76.7,
+            82.1
+          ],
+          [
+            77.5,
+            77.7,
+            80.7,
+            74.5,
+            79.7
+          ],
+          [
+            72.2,
+            77.6,
+            79.6,
+            77.4,
+            80.8
+          ],
+          [
+            76.3,
+            76.3,
+            79.3,
+            73.4,
+            78.5
+          ]
+        ],
+        "rank": 1
+      }
+    },
+    "claude-opus-5-5-low/rp_template_strong/30": {
+      "full": {
+        "count": 1,
+        "fidelity": 59.98,
+        "margin": -9.8,
+        "matrix": [
+          [
+            48.6,
+            79.9,
+            77.6,
+            67.8,
+            76.8
+          ],
+          [
+            42.3,
+            69.5,
+            63.1,
+            52.4,
+            63.0
+          ],
+          [
+            44.0,
+            65.5,
+            60.1,
+            50.0,
+            59.6
+          ],
+          [
+            41.0,
+            70.8,
+            65.9,
+            56.9,
+            66.1
+          ],
+          [
+            41.8,
+            69.6,
+            65.3,
+            55.0,
+            64.8
+          ]
+        ],
+        "rank": 76
+      },
+      "n": 150,
+      "neither": {
+        "count": 1,
+        "fidelity": 84.62,
+        "margin": -3.66,
+        "matrix": [
+          [
+            80.4,
+            86.8,
+            89.0,
+            87.1,
+            91.7
+          ],
+          [
+            72.9,
+            85.2,
+            84.9,
+            82.8,
+            87.9
+          ],
+          [
+            81.9,
+            86.3,
+            89.4,
+            87.8,
+            92.1
+          ],
+          [
+            68.6,
+            83.5,
+            81.4,
+            79.0,
+            83.8
+          ],
+          [
+            76.0,
+            84.5,
+            85.9,
+            84.1,
+            89.1
+          ]
+        ],
+        "rank": 22
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 55.2,
+        "margin": -13.94,
+        "matrix": [
+          [
+            40.6,
+            84.4,
+            78.5,
+            68.2,
+            78.2
+          ],
+          [
+            32.6,
+            66.3,
+            57.8,
+            46.0,
+            57.9
+          ],
+          [
+            34.7,
+            61.8,
+            54.1,
+            43.4,
+            54.0
+          ],
+          [
+            32.8,
+            71.6,
+            63.4,
+            52.4,
+            63.5
+          ],
+          [
+            32.9,
+            70.0,
+            62.6,
+            51.7,
+            62.6
+          ]
+        ],
+        "rank": 101
+      },
+      "no_shape": {
+        "count": 1,
+        "fidelity": 78.16,
+        "margin": -1.86,
+        "matrix": [
+          [
+            76.3,
+            78.4,
+            81.1,
+            74.9,
+            80.6
+          ],
+          [
+            73.3,
+            81.0,
+            81.7,
+            75.9,
+            81.9
+          ],
+          [
+            77.5,
+            80.1,
+            82.8,
+            76.2,
+            82.0
+          ],
+          [
+            66.6,
+            75.1,
+            76.1,
+            73.3,
+            77.4
+          ],
+          [
+            71.9,
+            75.4,
+            77.7,
+            71.6,
+            77.4
+          ]
+        ],
+        "rank": 1
+      }
+    },
+    "deepseek-v4-pro-0813/full_4layer/30": {
+      "full": {
+        "count": 2,
+        "fidelity": 65.8,
+        "margin": -2.28,
+        "matrix": [
+          [
+            85.0,
+            74.7,
+            78.7,
+            78.5,
+            79.4
+          ],
+          [
+            36.9,
+            57.2,
+            49.6,
+            42.4,
+            49.4
+          ],
+          [
+            42.5,
+            66.3,
+            61.1,
+            50.4,
+            60.6
+          ],
+          [
+            40.7,
+            70.1,
+            64.4,
+            54.6,
+            64.7
+          ],
+          [
+            44.1,
+            75.0,
+            72.0,
+            62.1,
+            71.1
+          ]
+        ],
+        "rank": 5
+      },
+      "n": 150,
+      "neither": {
+        "count": 2,
+        "fidelity": 88.78,
+        "margin": -0.8,
+        "matrix": [
+          [
+            95.2,
+            85.2,
+            88.9,
+            90.8,
+            88.7
+          ],
+          [
+            68.2,
+            82.6,
+            81.2,
+            78.9,
+            84.1
+          ],
+          [
+            87.3,
+            88.4,
+            92.9,
+            91.8,
+            95.4
+          ],
+          [
+            68.6,
+            84.7,
+            81.2,
+            78.9,
+            82.6
+          ],
+          [
+            91.2,
+            87.6,
+            92.8,
+            92.9,
+            94.3
+          ]
+        ],
+        "rank": 11
+      },
+      "no_punctuation": {
+        "count": 2,
+        "fidelity": 65.18,
+        "margin": -3.58,
+        "matrix": [
+          [
+            95.7,
+            77.4,
+            81.8,
+            87.3,
+            83.7
+          ],
+          [
+            26.8,
+            52.3,
+            42.1,
+            34.7,
+            42.1
+          ],
+          [
+            33.9,
+            65.2,
+            57.1,
+            45.4,
+            56.9
+          ],
+          [
+            32.4,
+            71.0,
+            61.6,
+            49.4,
+            61.6
+          ],
+          [
+            35.8,
+            78.2,
+            71.9,
+            61.4,
+            71.4
+          ]
+        ],
+        "rank": 12
+      },
+      "no_shape": {
+        "count": 2,
+        "fidelity": 77.62,
+        "margin": -0.52,
+        "matrix": [
+          [
+            81.3,
+            76.2,
+            79.5,
+            75.4,
+            78.7
+          ],
+          [
+            68.0,
+            75.8,
+            76.1,
+            70.6,
+            76.4
+          ],
+          [
+            75.7,
+            76.3,
+            79.2,
+            73.2,
+            78.4
+          ],
+          [
+            66.7,
+            75.1,
+            75.7,
+            73.3,
+            76.9
+          ],
+          [
+            76.9,
+            76.4,
+            79.5,
+            73.6,
+            78.5
+          ]
+        ],
+        "rank": 3
+      }
+    },
+    "deepseek-v4-pro-0813/full_4layer/60": {
+      "full": {
+        "count": 2,
+        "fidelity": 65.66,
+        "margin": -2.62,
+        "matrix": [
+          [
+            84.5,
+            75.5,
+            79.4,
+            78.8,
+            80.0
+          ],
+          [
+            36.8,
+            56.3,
+            49.4,
+            42.3,
+            49.1
+          ],
+          [
+            42.7,
+            66.6,
+            61.5,
+            50.8,
+            61.0
+          ],
+          [
+            40.7,
+            69.4,
+            63.6,
+            53.6,
+            63.7
+          ],
+          [
+            45.8,
+            76.0,
+            73.4,
+            63.7,
+            72.4
+          ]
+        ],
+        "rank": 8
+      },
+      "n": 300,
+      "neither": {
+        "count": 1,
+        "fidelity": 89.48,
+        "margin": -1.28,
+        "matrix": [
+          [
+            94.5,
+            84.8,
+            88.4,
+            90.3,
+            88.1
+          ],
+          [
+            70.9,
+            84.3,
+            83.3,
+            81.1,
+            86.2
+          ],
+          [
+            90.7,
+            88.2,
+            93.5,
+            93.2,
+            95.2
+          ],
+          [
+            72.7,
+            87.6,
+            84.4,
+            82.2,
+            85.5
+          ],
+          [
+            94.5,
+            87.0,
+            92.2,
+            93.1,
+            92.9
+          ]
+        ],
+        "rank": 18
+      },
+      "no_punctuation": {
+        "count": 2,
+        "fidelity": 64.82,
+        "margin": -4.24,
+        "matrix": [
+          [
+            93.7,
+            78.4,
+            82.8,
+            87.9,
+            84.7
+          ],
+          [
+            26.7,
+            51.1,
+            41.8,
+            34.5,
+            41.6
+          ],
+          [
+            34.2,
+            65.6,
+            57.7,
+            46.1,
+            57.5
+          ],
+          [
+            32.5,
+            70.0,
+            60.6,
+            48.1,
+            60.4
+          ],
+          [
+            38.1,
+            80.0,
+            74.1,
+            63.8,
+            73.5
+          ]
+        ],
+        "rank": 14
+      },
+      "no_shape": {
+        "count": 2,
+        "fidelity": 77.86,
+        "margin": -0.54,
+        "matrix": [
+          [
+            81.2,
+            76.2,
+            79.5,
+            75.4,
+            78.7
+          ],
+          [
+            69.4,
+            76.3,
+            77.1,
+            71.3,
+            77.1
+          ],
+          [
+            76.5,
+            76.3,
+            79.3,
+            73.4,
+            78.4
+          ],
+          [
+            68.3,
+            75.8,
+            76.7,
+            74.2,
+            77.7
+          ],
+          [
+            77.3,
+            76.1,
+            79.3,
+            73.5,
+            78.3
+          ]
+        ],
+        "rank": 2
+      }
+    },
+    "deepseek-v4-pro-0813/rp_template_strong/30": {
+      "full": {
+        "count": 1,
+        "fidelity": 75.54,
+        "margin": -2.5,
+        "matrix": [
+          [
+            75.4,
+            79.0,
+            81.5,
+            77.2,
+            81.6
+          ],
+          [
+            44.3,
+            75.8,
+            71.7,
+            62.0,
+            71.0
+          ],
+          [
+            46.0,
+            77.2,
+            75.7,
+            67.1,
+            74.6
+          ],
+          [
+            47.7,
+            79.9,
+            78.6,
+            72.3,
+            78.7
+          ],
+          [
+            50.9,
+            79.8,
+            79.6,
+            71.2,
+            78.5
+          ]
+        ],
+        "rank": 2
+      },
+      "n": 150,
+      "neither": {
+        "count": 1,
+        "fidelity": 90.8,
+        "margin": -1.26,
+        "matrix": [
+          [
+            96.0,
+            90.2,
+            95.5,
+            96.6,
+            95.4
+          ],
+          [
+            73.3,
+            86.1,
+            84.9,
+            82.6,
+            87.1
+          ],
+          [
+            91.0,
+            87.7,
+            93.0,
+            92.7,
+            94.7
+          ],
+          [
+            75.6,
+            87.6,
+            86.8,
+            84.5,
+            88.8
+          ],
+          [
+            91.8,
+            87.7,
+            93.0,
+            93.1,
+            94.4
+          ]
+        ],
+        "rank": 23
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 77.46,
+        "margin": -5.28,
+        "matrix": [
+          [
+            76.0,
+            84.9,
+            86.8,
+            84.3,
+            88.2
+          ],
+          [
+            35.6,
+            77.3,
+            70.2,
+            60.2,
+            70.0
+          ],
+          [
+            38.2,
+            81.6,
+            77.3,
+            68.7,
+            76.5
+          ],
+          [
+            40.5,
+            86.1,
+            81.2,
+            73.0,
+            80.7
+          ],
+          [
+            44.7,
+            87.6,
+            84.4,
+            75.8,
+            83.7
+          ]
+        ],
+        "rank": 1
+      },
+      "no_shape": {
+        "count": 2,
+        "fidelity": 78.96,
+        "margin": -0.88,
+        "matrix": [
+          [
+            81.4,
+            77.6,
+            80.9,
+            76.2,
+            80.1
+          ],
+          [
+            71.9,
+            78.4,
+            79.3,
+            73.1,
+            78.9
+          ],
+          [
+            77.2,
+            76.8,
+            80.0,
+            73.9,
+            79.0
+          ],
+          [
+            71.6,
+            77.4,
+            79.3,
+            76.6,
+            80.5
+          ],
+          [
+            76.7,
+            76.4,
+            79.5,
+            73.4,
+            78.4
+          ]
+        ],
+        "rank": 4
+      }
+    },
+    "gemini-4-neon/full_4layer/30": {
+      "full": {
+        "count": 3,
+        "fidelity": 83.12,
+        "margin": 0.9,
+        "matrix": [
+          [
+            83.5,
+            75.2,
+            79.4,
+            78.4,
+            79.7
+          ],
+          [
+            64.8,
+            87.1,
+            84.7,
+            78.5,
+            84.3
+          ],
+          [
+            57.7,
+            79.1,
+            80.5,
+            74.1,
+            79.2
+          ],
+          [
+            68.9,
+            81.3,
+            84.1,
+            83.0,
+            85.1
+          ],
+          [
+            65.6,
+            79.9,
+            82.4,
+            76.5,
+            81.5
+          ]
+        ],
+        "rank": 1
+      },
+      "n": 150,
+      "neither": {
+        "count": 2,
+        "fidelity": 91.62,
+        "margin": -2.18,
+        "matrix": [
+          [
+            96.3,
+            85.6,
+            89.9,
+            91.6,
+            89.9
+          ],
+          [
+            97.3,
+            88.4,
+            93.1,
+            94.7,
+            93.0
+          ],
+          [
+            95.8,
+            86.3,
+            91.3,
+            92.5,
+            91.7
+          ],
+          [
+            79.3,
+            91.2,
+            89.9,
+            87.7,
+            91.1
+          ],
+          [
+            92.2,
+            87.6,
+            93.0,
+            93.1,
+            94.4
+          ]
+        ],
+        "rank": 31
+      },
+      "no_punctuation": {
+        "count": 3,
+        "fidelity": 89.7,
+        "margin": 0.94,
+        "matrix": [
+          [
+            93.5,
+            78.0,
+            82.8,
+            88.2,
+            84.4
+          ],
+          [
+            60.6,
+            90.0,
+            89.1,
+            81.7,
+            88.9
+          ],
+          [
+            53.1,
+            84.6,
+            84.9,
+            79.8,
+            83.8
+          ],
+          [
+            68.4,
+            88.2,
+            91.0,
+            89.7,
+            91.3
+          ],
+          [
+            64.3,
+            87.9,
+            90.6,
+            86.1,
+            90.4
+          ]
+        ],
+        "rank": 1
+      },
+      "no_shape": {
+        "count": 3,
+        "fidelity": 80.7,
+        "margin": -0.2,
+        "matrix": [
+          [
+            80.2,
+            76.5,
+            79.9,
+            75.0,
+            79.0
+          ],
+          [
+            82.9,
+            85.0,
+            83.7,
+            80.3,
+            83.1
+          ],
+          [
+            78.5,
+            77.0,
+            80.2,
+            74.4,
+            79.1
+          ],
+          [
+            74.2,
+            78.9,
+            80.9,
+            79.6,
+            82.3
+          ],
+          [
+            77.0,
+            76.3,
+            79.5,
+            73.6,
+            78.5
+          ]
+        ],
+        "rank": 1
+      }
+    },
+    "gemini-4-neon/full_4layer/60": {
+      "full": {
+        "count": 3,
+        "fidelity": 83.28,
+        "margin": 0.96,
+        "matrix": [
+          [
+            84.2,
+            75.5,
+            79.8,
+            78.9,
+            80.1
+          ],
+          [
+            64.4,
+            87.0,
+            84.8,
+            78.6,
+            84.4
+          ],
+          [
+            57.2,
+            79.1,
+            80.4,
+            73.8,
+            79.1
+          ],
+          [
+            69.4,
+            81.4,
+            84.4,
+            83.4,
+            85.3
+          ],
+          [
+            65.1,
+            79.9,
+            82.3,
+            76.4,
+            81.4
+          ]
+        ],
+        "rank": 1
+      },
+      "n": 300,
+      "neither": {
+        "count": 1,
+        "fidelity": 91.74,
+        "margin": -2.44,
+        "matrix": [
+          [
+            95.3,
+            84.8,
+            88.9,
+            90.7,
+            88.9
+          ],
+          [
+            96.8,
+            87.4,
+            92.3,
+            93.7,
+            92.5
+          ],
+          [
+            95.6,
+            86.6,
+            91.6,
+            92.8,
+            92.1
+          ],
+          [
+            83.1,
+            92.9,
+            93.0,
+            90.8,
+            93.9
+          ],
+          [
+            93.9,
+            87.3,
+            92.6,
+            93.2,
+            93.6
+          ]
+        ],
+        "rank": 44
+      },
+      "no_punctuation": {
+        "count": 3,
+        "fidelity": 89.96,
+        "margin": 0.94,
+        "matrix": [
+          [
+            93.6,
+            77.8,
+            82.7,
+            88.1,
+            84.3
+          ],
+          [
+            60.0,
+            89.9,
+            89.2,
+            81.7,
+            89.0
+          ],
+          [
+            52.6,
+            84.9,
+            85.0,
+            79.6,
+            84.0
+          ],
+          [
+            69.2,
+            88.9,
+            92.5,
+            91.3,
+            92.6
+          ],
+          [
+            63.5,
+            87.9,
+            90.3,
+            85.7,
+            90.0
+          ]
+        ],
+        "rank": 1
+      },
+      "no_shape": {
+        "count": 3,
+        "fidelity": 80.84,
+        "margin": -0.14,
+        "matrix": [
+          [
+            80.9,
+            76.9,
+            80.3,
+            75.5,
+            79.4
+          ],
+          [
+            83.1,
+            84.7,
+            83.6,
+            80.4,
+            83.1
+          ],
+          [
+            78.2,
+            76.8,
+            80.0,
+            74.2,
+            78.9
+          ],
+          [
+            75.4,
+            78.9,
+            81.3,
+            80.1,
+            82.6
+          ],
+          [
+            77.4,
+            76.3,
+            79.5,
+            73.7,
+            78.5
+          ]
+        ],
+        "rank": 1
+      }
+    },
+    "gemini-4-neon/rp_template_strong/30": {
+      "full": {
+        "count": 1,
+        "fidelity": 68.28,
+        "margin": -7.14,
+        "matrix": [
+          [
+            56.1,
+            80.4,
+            81.0,
+            73.0,
+            79.9
+          ],
+          [
+            46.5,
+            81.6,
+            75.3,
+            66.2,
+            74.7
+          ],
+          [
+            44.1,
+            70.8,
+            67.5,
+            58.4,
+            66.6
+          ],
+          [
+            45.8,
+            74.5,
+            71.5,
+            64.3,
+            71.3
+          ],
+          [
+            44.9,
+            75.5,
+            72.7,
+            63.1,
+            71.9
+          ]
+        ],
+        "rank": 6
+      },
+      "n": 150,
+      "neither": {
+        "count": 1,
+        "fidelity": 90.96,
+        "margin": -1.7,
+        "matrix": [
+          [
+            93.3,
+            87.4,
+            92.8,
+            93.2,
+            93.9
+          ],
+          [
+            82.5,
+            88.0,
+            90.8,
+            89.0,
+            93.5
+          ],
+          [
+            90.0,
+            87.7,
+            92.8,
+            92.6,
+            94.6
+          ],
+          [
+            79.8,
+            91.1,
+            90.1,
+            87.8,
+            91.1
+          ],
+          [
+            83.2,
+            86.8,
+            90.2,
+            88.7,
+            92.9
+          ]
+        ],
+        "rank": 13
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 66.9,
+        "margin": -11.86,
+        "matrix": [
+          [
+            51.5,
+            89.7,
+            87.5,
+            79.0,
+            86.9
+          ],
+          [
+            37.9,
+            81.9,
+            75.1,
+            64.2,
+            74.7
+          ],
+          [
+            35.7,
+            71.3,
+            65.4,
+            56.0,
+            64.8
+          ],
+          [
+            39.2,
+            78.3,
+            71.9,
+            62.8,
+            71.2
+          ],
+          [
+            36.9,
+            79.4,
+            73.2,
+            63.1,
+            72.9
+          ]
+        ],
+        "rank": 36
+      },
+      "no_shape": {
+        "count": 2,
+        "fidelity": 78.96,
+        "margin": -0.54,
+        "matrix": [
+          [
+            77.0,
+            76.1,
+            79.2,
+            73.4,
+            78.2
+          ],
+          [
+            77.2,
+            84.1,
+            81.7,
+            78.0,
+            81.4
+          ],
+          [
+            77.0,
+            76.8,
+            79.9,
+            73.9,
+            79.0
+          ],
+          [
+            70.8,
+            76.2,
+            78.0,
+            75.7,
+            78.9
+          ],
+          [
+            74.5,
+            75.9,
+            78.7,
+            72.7,
+            78.1
+          ]
+        ],
+        "rank": 1
+      }
+    },
+    "glm-5.4/full_4layer/60": {
+      "full": {
+        "count": 1,
+        "fidelity": 70.42,
+        "margin": -5.08,
+        "matrix": [
+          [
+            72.0,
+            82.0,
+            85.1,
+            79.6,
+            84.5
+          ],
+          [
+            44.3,
+            75.9,
+            69.9,
+            59.7,
+            69.4
+          ],
+          [
+            43.5,
+            74.0,
+            71.1,
+            61.6,
+            70.2
+          ],
+          [
+            46.0,
+            77.5,
+            74.5,
+            67.1,
+            74.7
+          ],
+          [
+            41.9,
+            71.0,
+            66.7,
+            56.1,
+            66.0
+          ]
+        ],
+        "rank": 1
+      },
+      "n": 300,
+      "neither": {
+        "count": 2,
+        "fidelity": 91.18,
+        "margin": -1.58,
+        "matrix": [
+          [
+            96.4,
+            86.6,
+            91.5,
+            92.8,
+            91.8
+          ],
+          [
+            85.9,
+            88.1,
+            92.1,
+            90.8,
+            94.7
+          ],
+          [
+            86.2,
+            87.8,
+            92.1,
+            90.8,
+            94.6
+          ],
+          [
+            74.7,
+            88.6,
+            86.2,
+            84.0,
+            87.6
+          ],
+          [
+            88.7,
+            88.2,
+            93.1,
+            92.4,
+            95.3
+          ]
+        ],
+        "rank": 15
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 69.48,
+        "margin": -9.0,
+        "matrix": [
+          [
+            71.0,
+            88.3,
+            92.0,
+            88.6,
+            92.7
+          ],
+          [
+            35.5,
+            75.3,
+            67.8,
+            56.3,
+            67.5
+          ],
+          [
+            35.0,
+            76.4,
+            70.5,
+            60.7,
+            70.0
+          ],
+          [
+            39.2,
+            83.4,
+            76.2,
+            66.3,
+            75.8
+          ],
+          [
+            33.1,
+            72.1,
+            64.7,
+            53.2,
+            64.3
+          ]
+        ],
+        "rank": 4
+      },
+      "no_shape": {
+        "count": 2,
+        "fidelity": 79.28,
+        "margin": -0.72,
+        "matrix": [
+          [
+            81.5,
+            78.6,
+            82.1,
+            76.6,
+            81.0
+          ],
+          [
+            77.4,
+            81.7,
+            81.4,
+            76.6,
+            81.1
+          ],
+          [
+            75.8,
+            76.7,
+            79.6,
+            73.4,
+            78.7
+          ],
+          [
+            69.4,
+            76.0,
+            77.4,
+            75.1,
+            78.5
+          ],
+          [
+            76.1,
+            76.3,
+            79.3,
+            73.3,
+            78.5
+          ]
+        ],
+        "rank": 1
+      }
+    },
+    "gpt-6-luna/full_4layer/30": {
+      "full": {
+        "count": 1,
+        "fidelity": 79.46,
+        "margin": -1.82,
+        "matrix": [
+          [
+            78.5,
+            79.0,
+            83.2,
+            80.1,
+            83.0
+          ],
+          [
+            49.8,
+            84.9,
+            81.4,
+            72.8,
+            80.4
+          ],
+          [
+            46.6,
+            77.8,
+            76.8,
+            68.6,
+            75.5
+          ],
+          [
+            55.6,
+            82.9,
+            84.1,
+            79.2,
+            84.4
+          ],
+          [
+            48.9,
+            79.6,
+            78.9,
+            70.5,
+            77.9
+          ]
+        ],
+        "rank": 1
+      },
+      "n": 150,
+      "neither": {
+        "count": 1,
+        "fidelity": 91.36,
+        "margin": -2.2,
+        "matrix": [
+          [
+            93.0,
+            87.5,
+            92.8,
+            93.3,
+            93.9
+          ],
+          [
+            90.5,
+            88.4,
+            93.6,
+            93.4,
+            95.2
+          ],
+          [
+            92.9,
+            87.4,
+            92.8,
+            93.3,
+            93.9
+          ],
+          [
+            80.1,
+            86.5,
+            88.9,
+            87.1,
+            91.8
+          ],
+          [
+            87.4,
+            88.4,
+            93.0,
+            91.9,
+            95.5
+          ]
+        ],
+        "rank": 35
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 81.86,
+        "margin": -4.2,
+        "matrix": [
+          [
+            82.2,
+            83.5,
+            89.1,
+            92.5,
+            90.4
+          ],
+          [
+            41.2,
+            85.6,
+            81.2,
+            72.2,
+            80.4
+          ],
+          [
+            38.6,
+            81.8,
+            78.3,
+            70.4,
+            77.3
+          ],
+          [
+            49.8,
+            88.6,
+            87.9,
+            81.4,
+            87.6
+          ],
+          [
+            41.7,
+            86.2,
+            82.4,
+            73.8,
+            81.8
+          ]
+        ],
+        "rank": 1
+      },
+      "no_shape": {
+        "count": 1,
+        "fidelity": 81.14,
+        "margin": -1.2,
+        "matrix": [
+          [
+            79.7,
+            78.0,
+            81.4,
+            75.6,
+            80.5
+          ],
+          [
+            83.1,
+            85.7,
+            86.4,
+            80.9,
+            85.6
+          ],
+          [
+            78.4,
+            77.6,
+            80.8,
+            74.8,
+            79.7
+          ],
+          [
+            75.7,
+            79.7,
+            82.6,
+            80.2,
+            84.1
+          ],
+          [
+            76.6,
+            77.2,
+            80.1,
+            74.0,
+            79.3
+          ]
+        ],
+        "rank": 2
+      }
+    },
+    "gpt-6-luna/full_4layer/60": {
+      "full": {
+        "count": 1,
+        "fidelity": 79.76,
+        "margin": -1.34,
+        "matrix": [
+          [
+            79.6,
+            78.7,
+            83.0,
+            80.2,
+            82.8
+          ],
+          [
+            48.5,
+            84.0,
+            80.1,
+            71.4,
+            79.0
+          ],
+          [
+            46.3,
+            77.6,
+            76.6,
+            68.2,
+            75.3
+          ],
+          [
+            58.1,
+            82.6,
+            84.4,
+            80.2,
+            84.9
+          ],
+          [
+            49.3,
+            79.9,
+            79.6,
+            71.3,
+            78.4
+          ]
+        ],
+        "rank": 1
+      },
+      "n": 300,
+      "neither": {
+        "count": 2,
+        "fidelity": 91.74,
+        "margin": -1.82,
+        "matrix": [
+          [
+            94.7,
+            87.0,
+            92.2,
+            93.1,
+            92.9
+          ],
+          [
+            90.9,
+            88.5,
+            93.7,
+            93.6,
+            95.4
+          ],
+          [
+            93.0,
+            87.5,
+            92.8,
+            93.3,
+            93.9
+          ],
+          [
+            80.9,
+            86.6,
+            89.2,
+            87.4,
+            92.0
+          ],
+          [
+            90.3,
+            88.2,
+            93.4,
+            93.0,
+            95.3
+          ]
+        ],
+        "rank": 22
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 82.48,
+        "margin": -3.6,
+        "matrix": [
+          [
+            83.8,
+            83.1,
+            88.7,
+            92.9,
+            90.0
+          ],
+          [
+            39.5,
+            84.2,
+            79.4,
+            70.3,
+            78.7
+          ],
+          [
+            38.5,
+            82.2,
+            78.4,
+            70.3,
+            77.5
+          ],
+          [
+            53.1,
+            88.8,
+            89.2,
+            83.3,
+            89.0
+          ],
+          [
+            42.2,
+            86.7,
+            83.5,
+            75.3,
+            82.7
+          ]
+        ],
+        "rank": 1
+      },
+      "no_shape": {
+        "count": 1,
+        "fidelity": 81.06,
+        "margin": -1.0,
+        "matrix": [
+          [
+            80.1,
+            77.8,
+            81.2,
+            75.6,
+            80.3
+          ],
+          [
+            82.9,
+            85.8,
+            86.2,
+            80.9,
+            85.4
+          ],
+          [
+            77.7,
+            77.0,
+            80.1,
+            74.1,
+            79.0
+          ],
+          [
+            75.8,
+            79.2,
+            82.2,
+            80.0,
+            83.7
+          ],
+          [
+            77.3,
+            77.1,
+            80.2,
+            74.2,
+            79.3
+          ]
+        ],
+        "rank": 2
+      }
+    },
+    "gpt-6-luna/rp_template_strong/30": {
+      "full": {
+        "count": 1,
+        "fidelity": 58.78,
+        "margin": -9.6,
+        "matrix": [
+          [
+            48.8,
+            79.0,
+            77.0,
+            67.7,
+            76.3
+          ],
+          [
+            41.9,
+            69.7,
+            63.1,
+            52.3,
+            62.8
+          ],
+          [
+            41.9,
+            66.5,
+            61.3,
+            50.8,
+            61.0
+          ],
+          [
+            42.7,
+            68.1,
+            63.5,
+            54.8,
+            63.7
+          ],
+          [
+            42.3,
+            65.2,
+            59.7,
+            48.8,
+            59.3
+          ]
+        ],
+        "rank": 78
+      },
+      "n": 150,
+      "neither": {
+        "count": 1,
+        "fidelity": 85.5,
+        "margin": -4.22,
+        "matrix": [
+          [
+            79.6,
+            85.9,
+            88.3,
+            86.7,
+            91.3
+          ],
+          [
+            78.3,
+            87.7,
+            88.6,
+            86.6,
+            91.4
+          ],
+          [
+            74.7,
+            83.8,
+            85.0,
+            83.1,
+            88.2
+          ],
+          [
+            71.7,
+            83.1,
+            83.3,
+            81.4,
+            86.7
+          ],
+          [
+            83.4,
+            87.7,
+            91.0,
+            89.6,
+            93.8
+          ]
+        ],
+        "rank": 42
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 53.92,
+        "margin": -13.6,
+        "matrix": [
+          [
+            41.3,
+            83.9,
+            78.6,
+            68.8,
+            78.5
+          ],
+          [
+            32.1,
+            66.8,
+            58.4,
+            46.4,
+            58.4
+          ],
+          [
+            33.0,
+            64.9,
+            57.0,
+            45.7,
+            57.1
+          ],
+          [
+            34.3,
+            66.9,
+            59.6,
+            49.3,
+            59.6
+          ],
+          [
+            33.7,
+            63.5,
+            55.2,
+            43.4,
+            55.2
+          ]
+        ],
+        "rank": 98
+      },
+      "no_shape": {
+        "count": 2,
+        "fidelity": 77.46,
+        "margin": -2.04,
+        "matrix": [
+          [
+            74.7,
+            77.2,
+            79.8,
+            73.7,
+            79.4
+          ],
+          [
+            75.3,
+            81.5,
+            81.4,
+            75.8,
+            81.3
+          ],
+          [
+            71.7,
+            75.8,
+            78.0,
+            71.8,
+            77.8
+          ],
+          [
+            69.4,
+            76.2,
+            78.1,
+            74.8,
+            79.5
+          ],
+          [
+            74.6,
+            76.3,
+            79.0,
+            72.9,
+            78.3
+          ]
+        ],
+        "rank": 9
+      }
+    },
+    "mimo-v2.6-pro/full_4layer/60": {
+      "full": {
+        "count": 1,
+        "fidelity": 70.64,
+        "margin": -5.9,
+        "matrix": [
+          [
+            71.1,
+            83.2,
+            86.3,
+            80.3,
+            85.6
+          ],
+          [
+            46.7,
+            80.7,
+            75.9,
+            66.4,
+            75.2
+          ],
+          [
+            43.3,
+            73.1,
+            69.5,
+            59.7,
+            68.7
+          ],
+          [
+            46.4,
+            77.9,
+            75.4,
+            67.8,
+            75.5
+          ],
+          [
+            41.7,
+            69.5,
+            64.7,
+            53.8,
+            64.1
+          ]
+        ],
+        "rank": 1
+      },
+      "n": 300,
+      "neither": {
+        "count": 2,
+        "fidelity": 91.64,
+        "margin": -1.96,
+        "matrix": [
+          [
+            94.6,
+            87.1,
+            92.3,
+            93.2,
+            93.1
+          ],
+          [
+            84.5,
+            87.8,
+            91.5,
+            89.9,
+            94.2
+          ],
+          [
+            86.6,
+            88.7,
+            93.0,
+            91.6,
+            95.6
+          ],
+          [
+            80.6,
+            88.8,
+            90.3,
+            88.2,
+            92.9
+          ],
+          [
+            86.8,
+            87.6,
+            92.1,
+            91.1,
+            94.6
+          ]
+        ],
+        "rank": 17
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 69.32,
+        "margin": -9.86,
+        "matrix": [
+          [
+            69.0,
+            89.3,
+            92.9,
+            88.4,
+            93.6
+          ],
+          [
+            37.9,
+            81.4,
+            75.1,
+            64.6,
+            74.6
+          ],
+          [
+            34.6,
+            74.5,
+            67.9,
+            57.6,
+            67.5
+          ],
+          [
+            39.2,
+            83.0,
+            76.6,
+            66.7,
+            76.3
+          ],
+          [
+            32.8,
+            69.7,
+            61.8,
+            49.9,
+            61.6
+          ]
+        ],
+        "rank": 16
+      },
+      "no_shape": {
+        "count": 1,
+        "fidelity": 80.38,
+        "margin": -0.84,
+        "matrix": [
+          [
+            82.6,
+            79.8,
+            83.4,
+            77.8,
+            82.4
+          ],
+          [
+            78.9,
+            83.0,
+            83.1,
+            78.0,
+            82.8
+          ],
+          [
+            76.4,
+            77.6,
+            80.4,
+            74.0,
+            79.4
+          ],
+          [
+            72.8,
+            77.0,
+            79.5,
+            77.3,
+            80.8
+          ],
+          [
+            75.8,
+            76.4,
+            79.4,
+            73.4,
+            78.6
+          ]
+        ],
+        "rank": 1
+      }
+    },
+    "minimax-m4/full_4layer/60": {
+      "full": {
+        "count": 1,
+        "fidelity": 79.74,
+        "margin": -1.42,
+        "matrix": [
+          [
+            81.7,
+            78.3,
+            82.1,
+            79.5,
+            82.4
+          ],
+          [
+            51.1,
+            83.4,
+            81.1,
+            72.6,
+            80.2
+          ],
+          [
+            47.8,
+            77.8,
+            76.3,
+            67.2,
+            75.3
+          ],
+          [
+            60.5,
+            83.2,
+            85.1,
+            80.2,
+            85.4
+          ],
+          [
+            49.1,
+            79.1,
+            78.1,
+            69.2,
+            77.1
+          ]
+        ],
+        "rank": 2
+      },
+      "n": 300,
+      "neither": {
+        "count": 2,
+        "fidelity": 92.0,
+        "margin": -1.52,
+        "matrix": [
+          [
+            96.4,
+            85.9,
+            90.5,
+            92.1,
+            90.6
+          ],
+          [
+            89.8,
+            88.1,
+            93.1,
+            92.9,
+            95.0
+          ],
+          [
+            88.1,
+            87.7,
+            92.5,
+            91.8,
+            94.8
+          ],
+          [
+            80.0,
+            88.2,
+            89.8,
+            87.8,
+            92.6
+          ],
+          [
+            89.0,
+            88.2,
+            93.1,
+            92.6,
+            95.2
+          ]
+        ],
+        "rank": 22
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 83.54,
+        "margin": -2.94,
+        "matrix": [
+          [
+            86.5,
+            82.2,
+            86.5,
+            89.1,
+            88.4
+          ],
+          [
+            43.5,
+            87.0,
+            82.9,
+            73.9,
+            82.3
+          ],
+          [
+            40.6,
+            83.3,
+            78.6,
+            69.2,
+            78.0
+          ],
+          [
+            56.4,
+            91.0,
+            91.2,
+            84.8,
+            91.3
+          ],
+          [
+            42.2,
+            85.8,
+            81.4,
+            72.2,
+            80.8
+          ]
+        ],
+        "rank": 6
+      },
+      "no_shape": {
+        "count": 2,
+        "fidelity": 80.1,
+        "margin": -1.06,
+        "matrix": [
+          [
+            81.5,
+            77.6,
+            81.1,
+            76.1,
+            80.2
+          ],
+          [
+            80.3,
+            82.0,
+            83.3,
+            77.9,
+            82.7
+          ],
+          [
+            76.1,
+            76.4,
+            79.4,
+            73.4,
+            78.6
+          ],
+          [
+            75.4,
+            79.3,
+            82.1,
+            78.8,
+            83.1
+          ],
+          [
+            76.5,
+            76.7,
+            79.7,
+            73.6,
+            78.8
+          ]
+        ],
+        "rank": 4
+      }
+    },
+    "muse-wonder/full_4layer/30": {
+      "full": {
+        "count": 2,
+        "fidelity": 84.06,
+        "margin": 1.34,
+        "matrix": [
+          [
+            93.5,
+            80.8,
+            84.9,
+            86.3,
+            85.4
+          ],
+          [
+            58.9,
+            87.4,
+            84.1,
+            77.0,
+            83.6
+          ],
+          [
+            51.8,
+            78.2,
+            78.2,
+            70.7,
+            77.0
+          ],
+          [
+            67.0,
+            81.9,
+            83.7,
+            81.6,
+            84.4
+          ],
+          [
+            60.6,
+            79.1,
+            80.6,
+            74.1,
+            79.6
+          ]
+        ],
+        "rank": 2
+      },
+      "n": 150,
+      "neither": {
+        "count": 1,
+        "fidelity": 92.18,
+        "margin": -2.46,
+        "matrix": [
+          [
+            96.7,
+            87.1,
+            92.0,
+            93.3,
+            92.3
+          ],
+          [
+            89.6,
+            88.6,
+            93.7,
+            93.0,
+            95.8
+          ],
+          [
+            91.0,
+            91.0,
+            96.5,
+            95.5,
+            98.5
+          ],
+          [
+            77.3,
+            91.6,
+            87.7,
+            85.8,
+            87.6
+          ],
+          [
+            94.0,
+            87.2,
+            92.4,
+            93.2,
+            93.3
+          ]
+        ],
+        "rank": 39
+      },
+      "no_punctuation": {
+        "count": 2,
+        "fidelity": 88.04,
+        "margin": -0.0,
+        "matrix": [
+          [
+            93.2,
+            78.8,
+            83.9,
+            89.4,
+            85.5
+          ],
+          [
+            53.1,
+            90.6,
+            88.1,
+            79.2,
+            87.8
+          ],
+          [
+            45.8,
+            84.6,
+            82.0,
+            74.9,
+            81.2
+          ],
+          [
+            66.4,
+            91.1,
+            91.4,
+            88.2,
+            91.3
+          ],
+          [
+            57.5,
+            86.4,
+            86.7,
+            81.1,
+            86.2
+          ]
+        ],
+        "rank": 4
+      },
+      "no_shape": {
+        "count": 3,
+        "fidelity": 83.16,
+        "margin": 0.9,
+        "matrix": [
+          [
+            95.1,
+            86.5,
+            89.5,
+            86.0,
+            88.1
+          ],
+          [
+            81.3,
+            85.1,
+            83.6,
+            80.1,
+            83.4
+          ],
+          [
+            76.6,
+            76.9,
+            79.7,
+            73.6,
+            78.6
+          ],
+          [
+            72.3,
+            78.3,
+            79.6,
+            77.8,
+            80.5
+          ],
+          [
+            77.0,
+            75.9,
+            79.1,
+            73.4,
+            78.1
+          ]
+        ],
+        "rank": 1
+      }
+    },
+    "muse-wonder/full_4layer/60": {
+      "full": {
+        "count": 3,
+        "fidelity": 84.26,
+        "margin": 1.5,
+        "matrix": [
+          [
+            93.5,
+            80.4,
+            84.6,
+            86.1,
+            85.0
+          ],
+          [
+            58.4,
+            87.1,
+            83.7,
+            76.4,
+            83.0
+          ],
+          [
+            51.7,
+            78.1,
+            78.2,
+            70.7,
+            77.1
+          ],
+          [
+            68.0,
+            82.0,
+            84.3,
+            82.4,
+            84.8
+          ],
+          [
+            61.2,
+            79.5,
+            81.1,
+            74.5,
+            80.1
+          ]
+        ],
+        "rank": 2
+      },
+      "n": 300,
+      "neither": {
+        "count": 2,
+        "fidelity": 92.82,
+        "margin": -1.9,
+        "matrix": [
+          [
+            96.4,
+            85.9,
+            90.4,
+            92.0,
+            90.6
+          ],
+          [
+            93.2,
+            88.3,
+            93.7,
+            94.1,
+            94.8
+          ],
+          [
+            89.3,
+            90.1,
+            95.1,
+            93.8,
+            97.5
+          ],
+          [
+            83.5,
+            95.8,
+            92.4,
+            90.7,
+            91.4
+          ],
+          [
+            93.5,
+            87.3,
+            92.6,
+            93.3,
+            93.6
+          ]
+        ],
+        "rank": 35
+      },
+      "no_punctuation": {
+        "count": 2,
+        "fidelity": 88.7,
+        "margin": 0.24,
+        "matrix": [
+          [
+            93.2,
+            78.4,
+            83.4,
+            88.9,
+            85.0
+          ],
+          [
+            52.6,
+            90.2,
+            87.4,
+            78.3,
+            86.9
+          ],
+          [
+            45.8,
+            84.3,
+            82.0,
+            74.9,
+            81.2
+          ],
+          [
+            68.0,
+            91.9,
+            94.1,
+            91.0,
+            93.2
+          ],
+          [
+            58.3,
+            87.1,
+            87.6,
+            81.8,
+            87.1
+          ]
+        ],
+        "rank": 2
+      },
+      "no_shape": {
+        "count": 3,
+        "fidelity": 83.34,
+        "margin": 1.08,
+        "matrix": [
+          [
+            95.1,
+            85.8,
+            88.8,
+            85.6,
+            87.5
+          ],
+          [
+            81.9,
+            84.9,
+            83.5,
+            80.1,
+            83.1
+          ],
+          [
+            76.2,
+            76.7,
+            79.5,
+            73.5,
+            78.6
+          ],
+          [
+            74.4,
+            78.6,
+            80.4,
+            78.9,
+            81.2
+          ],
+          [
+            77.1,
+            76.1,
+            79.2,
+            73.5,
+            78.3
+          ]
+        ],
+        "rank": 2
+      }
+    },
+    "muse-wonder/rp_template_strong/30": {
+      "full": {
+        "count": 1,
+        "fidelity": 70.48,
+        "margin": -5.44,
+        "matrix": [
+          [
+            66.6,
+            83.5,
+            85.1,
+            81.5,
+            85.4
+          ],
+          [
+            43.7,
+            78.8,
+            73.7,
+            65.4,
+            73.8
+          ],
+          [
+            40.9,
+            70.7,
+            68.0,
+            59.5,
+            67.5
+          ],
+          [
+            42.9,
+            75.7,
+            73.4,
+            67.3,
+            73.6
+          ],
+          [
+            41.8,
+            74.0,
+            72.0,
+            63.7,
+            71.7
+          ]
+        ],
+        "rank": 1
+      },
+      "n": 150,
+      "neither": {
+        "count": 1,
+        "fidelity": 74.42,
+        "margin": -4.52,
+        "matrix": [
+          [
+            67.5,
+            78.5,
+            78.5,
+            76.3,
+            81.4
+          ],
+          [
+            61.9,
+            75.1,
+            74.4,
+            72.2,
+            77.6
+          ],
+          [
+            65.3,
+            78.0,
+            77.3,
+            75.0,
+            80.2
+          ],
+          [
+            62.9,
+            79.9,
+            76.3,
+            74.0,
+            78.2
+          ],
+          [
+            62.4,
+            75.6,
+            74.9,
+            72.7,
+            78.2
+          ]
+        ],
+        "rank": 28
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 68.74,
+        "margin": -8.66,
+        "matrix": [
+          [
+            59.8,
+            82.6,
+            84.0,
+            81.7,
+            85.3
+          ],
+          [
+            34.3,
+            78.2,
+            72.5,
+            63.1,
+            73.1
+          ],
+          [
+            31.9,
+            71.7,
+            66.4,
+            57.9,
+            66.3
+          ],
+          [
+            35.2,
+            80.1,
+            74.4,
+            66.7,
+            74.3
+          ],
+          [
+            33.0,
+            76.8,
+            72.1,
+            64.0,
+            72.6
+          ]
+        ],
+        "rank": 2
+      },
+      "no_shape": {
+        "count": 2,
+        "fidelity": 74.72,
+        "margin": -1.8,
+        "matrix": [
+          [
+            76.9,
+            81.8,
+            82.6,
+            78.7,
+            83.4
+          ],
+          [
+            67.3,
+            77.6,
+            75.4,
+            71.5,
+            76.5
+          ],
+          [
+            66.8,
+            72.9,
+            74.3,
+            68.5,
+            74.5
+          ],
+          [
+            63.7,
+            73.4,
+            73.6,
+            71.1,
+            75.0
+          ],
+          [
+            65.2,
+            71.9,
+            73.2,
+            67.5,
+            73.7
+          ]
+        ],
+        "rank": 1
+      }
+    },
+    "qwen4-max/full_4layer/30": {
+      "full": {
+        "count": 1,
+        "fidelity": 72.66,
+        "margin": -2.94,
+        "matrix": [
+          [
+            80.9,
+            78.5,
+            82.7,
+            80.3,
+            82.6
+          ],
+          [
+            44.9,
+            75.6,
+            69.7,
+            59.5,
+            69.2
+          ],
+          [
+            43.2,
+            69.8,
+            65.4,
+            55.3,
+            64.7
+          ],
+          [
+            45.8,
+            77.9,
+            74.6,
+            66.6,
+            74.5
+          ],
+          [
+            47.4,
+            77.9,
+            75.8,
+            66.4,
+            74.8
+          ]
+        ],
+        "rank": 2
+      },
+      "n": 150,
+      "neither": {
+        "count": 2,
+        "fidelity": 91.26,
+        "margin": -1.48,
+        "matrix": [
+          [
+            94.7,
+            84.3,
+            88.4,
+            90.2,
+            88.5
+          ],
+          [
+            80.9,
+            86.6,
+            89.2,
+            87.4,
+            91.9
+          ],
+          [
+            90.4,
+            90.2,
+            95.5,
+            94.7,
+            97.6
+          ],
+          [
+            75.6,
+            90.0,
+            86.6,
+            84.5,
+            87.1
+          ],
+          [
+            93.0,
+            88.3,
+            93.8,
+            94.0,
+            95.0
+          ]
+        ],
+        "rank": 19
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 73.02,
+        "margin": -6.0,
+        "matrix": [
+          [
+            85.6,
+            82.3,
+            87.5,
+            91.8,
+            88.8
+          ],
+          [
+            35.7,
+            74.0,
+            66.5,
+            55.3,
+            66.4
+          ],
+          [
+            34.7,
+            70.2,
+            62.9,
+            52.0,
+            62.4
+          ],
+          [
+            38.8,
+            83.7,
+            75.9,
+            65.8,
+            75.3
+          ],
+          [
+            40.0,
+            82.9,
+            77.4,
+            67.6,
+            76.8
+          ]
+        ],
+        "rank": 9
+      },
+      "no_shape": {
+        "count": 2,
+        "fidelity": 79.46,
+        "margin": -0.66,
+        "matrix": [
+          [
+            80.8,
+            77.2,
+            80.6,
+            75.6,
+            79.7
+          ],
+          [
+            77.3,
+            82.6,
+            82.6,
+            77.2,
+            82.4
+          ],
+          [
+            76.5,
+            76.9,
+            79.7,
+            73.6,
+            78.7
+          ],
+          [
+            70.0,
+            76.8,
+            77.9,
+            75.1,
+            78.6
+          ],
+          [
+            77.5,
+            77.1,
+            80.1,
+            74.1,
+            79.1
+          ]
+        ],
+        "rank": 2
+      }
+    },
+    "qwen4-max/full_4layer/60": {
+      "full": {
+        "count": 1,
+        "fidelity": 71.56,
+        "margin": -3.86,
+        "matrix": [
+          [
+            79.9,
+            79.6,
+            83.7,
+            80.7,
+            83.6
+          ],
+          [
+            45.1,
+            77.0,
+            71.4,
+            61.2,
+            70.8
+          ],
+          [
+            43.2,
+            70.2,
+            66.0,
+            55.9,
+            65.2
+          ],
+          [
+            44.4,
+            73.9,
+            69.0,
+            59.8,
+            68.9
+          ],
+          [
+            47.9,
+            77.9,
+            76.1,
+            66.9,
+            75.1
+          ]
+        ],
+        "rank": 5
+      },
+      "n": 300,
+      "neither": {
+        "count": 2,
+        "fidelity": 92.02,
+        "margin": -1.72,
+        "matrix": [
+          [
+            95.9,
+            85.4,
+            89.9,
+            91.5,
+            90.2
+          ],
+          [
+            86.4,
+            88.5,
+            92.7,
+            91.3,
+            95.2
+          ],
+          [
+            91.0,
+            89.8,
+            95.2,
+            94.6,
+            97.1
+          ],
+          [
+            77.6,
+            91.2,
+            88.3,
+            86.2,
+            88.8
+          ],
+          [
+            93.4,
+            87.9,
+            93.2,
+            93.7,
+            94.3
+          ]
+        ],
+        "rank": 25
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 71.4,
+        "margin": -6.92,
+        "matrix": [
+          [
+            83.3,
+            83.9,
+            89.3,
+            92.7,
+            90.7
+          ],
+          [
+            36.2,
+            76.5,
+            69.1,
+            57.9,
+            68.8
+          ],
+          [
+            34.8,
+            70.8,
+            63.6,
+            52.9,
+            63.2
+          ],
+          [
+            36.7,
+            75.8,
+            67.3,
+            56.1,
+            66.9
+          ],
+          [
+            40.6,
+            83.2,
+            78.1,
+            68.4,
+            77.5
+          ]
+        ],
+        "rank": 14
+      },
+      "no_shape": {
+        "count": 1,
+        "fidelity": 79.64,
+        "margin": -0.84,
+        "matrix": [
+          [
+            81.3,
+            77.9,
+            81.4,
+            76.2,
+            80.4
+          ],
+          [
+            78.8,
+            82.6,
+            82.9,
+            77.6,
+            82.4
+          ],
+          [
+            76.6,
+            76.8,
+            79.7,
+            73.6,
+            78.7
+          ],
+          [
+            71.6,
+            77.9,
+            79.2,
+            75.9,
+            79.7
+          ],
+          [
+            77.3,
+            76.6,
+            79.7,
+            73.8,
+            78.7
+          ]
+        ],
+        "rank": 2
+      }
+    },
+    "qwen4-max/rp_template_strong/30": {
+      "full": {
+        "count": 1,
+        "fidelity": 55.72,
+        "margin": -4.62,
+        "matrix": [
+          [
+            36.6,
+            46.6,
+            43.2,
+            39.9,
+            42.3
+          ],
+          [
+            43.2,
+            73.6,
+            67.3,
+            56.9,
+            67.1
+          ],
+          [
+            43.2,
+            63.1,
+            57.2,
+            46.8,
+            56.8
+          ],
+          [
+            36.0,
+            50.6,
+            47.6,
+            41.3,
+            47.3
+          ],
+          [
+            45.5,
+            74.1,
+            70.8,
+            61.3,
+            69.9
+          ]
+        ],
+        "rank": 2
+      },
+      "n": 150,
+      "neither": {
+        "count": 0,
+        "fidelity": 90.7,
+        "margin": -2.7,
+        "matrix": [
+          [
+            94.2,
+            88.1,
+            93.5,
+            94.1,
+            94.4
+          ],
+          [
+            74.7,
+            84.8,
+            85.5,
+            83.5,
+            88.5
+          ],
+          [
+            83.7,
+            90.0,
+            92.7,
+            90.9,
+            95.4
+          ],
+          [
+            82.1,
+            87.4,
+            90.3,
+            88.7,
+            93.2
+          ],
+          [
+            95.5,
+            87.5,
+            92.6,
+            93.8,
+            93.1
+          ]
+        ],
+        "rank": 43
+      },
+      "no_punctuation": {
+        "count": 1,
+        "fidelity": 50.24,
+        "margin": -6.22,
+        "matrix": [
+          [
+            26.0,
+            38.6,
+            33.7,
+            31.3,
+            32.9
+          ],
+          [
+            34.1,
+            72.1,
+            64.0,
+            52.3,
+            64.1
+          ],
+          [
+            34.4,
+            60.0,
+            51.4,
+            40.2,
+            51.4
+          ],
+          [
+            25.4,
+            43.4,
+            39.0,
+            32.4,
+            38.7
+          ],
+          [
+            37.5,
+            76.2,
+            70.0,
+            60.0,
+            69.3
+          ]
+        ],
+        "rank": 5
+      },
+      "no_shape": {
+        "count": 2,
+        "fidelity": 78.84,
+        "margin": -1.44,
+        "matrix": [
+          [
+            78.4,
+            77.5,
+            80.6,
+            74.7,
+            79.6
+          ],
+          [
+            73.1,
+            80.6,
+            80.1,
+            75.0,
+            80.3
+          ],
+          [
+            75.8,
+            78.2,
+            80.6,
+            74.2,
+            79.7
+          ],
+          [
+            75.0,
+            78.1,
+            80.8,
+            75.8,
+            80.9
+          ],
+          [
+            77.9,
+            76.9,
+            79.9,
+            74.1,
+            78.8
+          ]
+        ],
+        "rank": 8
+      }
+    }
+  }
+}

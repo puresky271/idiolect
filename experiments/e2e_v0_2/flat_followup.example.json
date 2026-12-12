@@ -1,0 +1,86 @@
+{
+  "gpt-6-luna": {
+    "vendor": "openai",
+    "model": "REPLACE_GPT_6_LUNA",
+    "base_env": "IDIOLECT_GPT_6_LUNA_BASE_URL",
+    "key_env": "IDIOLECT_GPT_6_LUNA_API_KEY",
+    "generation": {
+      "max_tokens": 1024
+    },
+    "judging": {
+      "max_tokens": 512
+    }
+  },
+  "claude-opus-5-5-low": {
+    "vendor": "anthropic",
+    "model": "REPLACE_CLAUDE_OPUS_5_5_LOW",
+    "base_env": "IDIOLECT_CLAUDE_OPUS_5_5_LOW_BASE_URL",
+    "key_env": "IDIOLECT_CLAUDE_OPUS_5_5_LOW_API_KEY",
+    "generation": {
+      "max_tokens": 1024
+    },
+    "judging": {
+      "max_tokens": 512
+    }
+  },
+  "gemini-4-neon": {
+    "vendor": "google",
+    "model": "REPLACE_GEMINI_4_NEON",
+    "base_env": "IDIOLECT_GEMINI_4_NEON_BASE_URL",
+    "key_env": "IDIOLECT_GEMINI_4_NEON_API_KEY",
+    "generation": {
+      "max_tokens": 1024
+    },
+    "judging": {
+      "max_tokens": 512
+    }
+  },
+  "muse-wonder": {
+    "vendor": "meta",
+    "model": "REPLACE_MUSE_WONDER",
+    "base_env": "IDIOLECT_MUSE_WONDER_BASE_URL",
+    "key_env": "IDIOLECT_MUSE_WONDER_API_KEY",
+    "generation": {
+      "max_tokens": 1024
+    },
+    "judging": {
+      "max_tokens": 512
+    }
+  },
+  "qwen4-max": {
+    "vendor": "qwen",
+    "model": "REPLACE_QWEN4_MAX",
+    "base_env": "IDIOLECT_QWEN4_MAX_BASE_URL",
+    "key_env": "IDIOLECT_QWEN4_MAX_API_KEY",
+    "generation": {
+      "max_tokens": 1024
+    },
+    "judging": {
+      "max_tokens": 512
+    }
+  },
+  "deepseek-v4-pro-0813": {
+    "vendor": "deepseek",
+    "model": "REPLACE_DEEPSEEK_V4_PRO_0813",
+    "base_env": "IDIOLECT_DEEPSEEK_V4_PRO_0813_BASE_URL",
+    "key_env": "IDIOLECT_DEEPSEEK_V4_PRO_0813_API_KEY",
+    "generation": {
+      "max_tokens": 1024
+    },
+    "judging": {
+      "max_tokens": 512
+    }
+  },
+  "claude-haiku-5.5": {
+    "vendor": "anthropic",
+    "model": "REPLACE_CLAUDE_HAIKU_5_5",
+    "base_env": "IDIOLECT_CLAUDE_HAIKU_5_5_BASE_URL",
+    "key_env": "IDIOLECT_CLAUDE_HAIKU_5_5_API_KEY",
+    "generation": {
+      "max_tokens": 1024
+    },
+    "judging": {
+      "max_tokens": 512
+    }
+  }
+}

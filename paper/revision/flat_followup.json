@@ -1,0 +1,275 @@
+{
+  "groups": {
+    "all": {
+      "n": 144,
+      "joint": 117,
+      "semantic": 118,
+      "style": 142,
+      "disagreements": 31
+    },
+    "gpt-6-luna": {
+      "n": 24,
+      "joint": 23,
+      "semantic": 23,
+      "style": 24,
+      "disagreements": 3
+    },
+    "pin": {
+      "n": 48,
+      "joint": 43,
+      "semantic": 44,
+      "style": 47,
+      "disagreements": 6
+    },
+    "en": {
+      "n": 72,
+      "joint": 63,
+      "semantic": 63,
+      "style": 71,
+      "disagreements": 14
+    },
+    "claude-opus-5-5-low": {
+      "n": 24,
+      "joint": 15,
+      "semantic": 16,
+      "style": 23,
+      "disagreements": 6
+    },
+    "gemini-4-neon": {
+      "n": 24,
+      "joint": 22,
+      "semantic": 22,
+      "style": 24,
+      "disagreements": 2
+    },
+    "muse-wonder": {
+      "n": 24,
+      "joint": 19,
+      "semantic": 19,
+      "style": 24,
+      "disagreements": 6
+    },
+    "qwen4-max": {
+      "n": 24,
+      "joint": 17,
+      "semantic": 17,
+      "style": 24,
+      "disagreements": 10
+    },
+    "deepseek-v4-pro-0813": {
+      "n": 24,
+      "joint": 21,
+      "semantic": 21,
+      "style": 23,
+      "disagreements": 4
+    },
+    "zh": {
+      "n": 72,
+      "joint": 54,
+      "semantic": 55,
+      "style": 71,
+      "disagreements": 17
+    },
+    "mid": {
+      "n": 48,
+      "joint": 46,
+      "semantic": 46,
+      "style": 47,
+      "disagreements": 9
+    },
+    "fat": {
+      "n": 48,
+      "joint": 28,
+      "semantic": 28,
+      "style": 48,
+      "disagreements": 16
+    }
+  },
+  "primary_votes": {
+    "pass/pass": 106,
+    "pass/fail": 15,
+    "fail/pass": 16,
+    "fail/fail": 7
+  },
+  "joint_by_task": {
+    "ccs-pin-en-01": 6,
+    "ccs-pin-en-02": 6,
+    "ccs-pin-en-03": 6,
+    "ccs-pin-en-04": 6,
+    "ccs-pin-zh-01": 5,
+    "ccs-pin-zh-02": 5,
+    "ccs-pin-zh-03": 6,
+    "ccs-pin-zh-04": 3,
+    "ccs-mid-en-01": 6,
+    "ccs-mid-en-02": 5,
+    "ccs-mid-en-03": 6,
+    "ccs-mid-en-04": 6,
+    "ccs-mid-zh-01": 6,
+    "ccs-mid-zh-02": 5,
+    "ccs-mid-zh-03": 6,
+    "ccs-mid-zh-04": 6,
+    "ccs-fat-en-01": 5,
+    "ccs-fat-en-02": 3,
+    "ccs-fat-en-03": 4,
+    "ccs-fat-en-04": 4,
+    "ccs-fat-zh-01": 5,
+    "ccs-fat-zh-02": 2,
+    "ccs-fat-zh-03": 3,
+    "ccs-fat-zh-04": 2
+  },
+  "accepted_requests": 463,
+  "attempts": 480,
+  "failed_or_interrupted": 17,
+  "fence_sensitivity": {
+    "fenced_attempts": 15,
+    "affected_slots": 11,
+    "unavailable_ties": 1,
+    "joint_min": 119,
+    "joint_max": 120
+  },
+  "distractor_diagnostic": {
+    "total": 48,
+    "recap_missing_from_reference": 42,
+    "current_string": 47,
+    "stale_string": 18,
+    "semantic_fail": 20,
+    "failed_with_current": 19,
+    "failed_with_both": 14
+  },
+  "schema": "flat-pinned-followup-summary/v1",
+  "mode": "live",
+  "run_sha256": "8c71f501d53072516c9c0c2df539297fbdc9d533f7e9024c05dc84c76fb91eb3",
+  "rubric_sha256": "dab5bb5c2ef93982162aa89f1ed0f135c87e6748de3ad0100c76aab2d0f7b635",
+  "suite_sha256": "f48c1a8ab71a6bd589c6e47cfca162417d4aee2da1e7e3c8b0a64a97f34a652f",
+  "historical_sha256": "6b09ffb010f0cbc4b9373eb99b8e2eeea877e23663c9c5f85aa2122b8efc7945",
+  "seed": 20261210,
+  "draws": 10000,
+  "comparison": {
+    "P_strong": {
+      "historical_joint": {
+        "pin": 5,
+        "fat": 0,
+        "mid": 44
+      },
+      "n": 144,
+      "historical_total": 49,
+      "difference_pp": 47.222,
+      "task_percentiles_pp": [
+        39.583,
+        54.167
+      ]
+    },
+    "E0V1": {
+      "historical_joint": {
+        "pin": 6,
+        "fat": 0,
+        "mid": 48
+      },
+      "n": 144,
+      "historical_total": 54,
+      "difference_pp": 43.75,
+      "task_percentiles_pp": [
+        34.722,
+        51.389
+      ]
+    },
+    "E1V1": {
+      "historical_joint": {
+        "pin": 48,
+        "fat": 43,
+        "mid": 48
+      },
+      "n": 144,
+      "historical_total": 139,
+      "difference_pp": -15.278,
+      "task_percentiles_pp": [
+        -22.222,
+        -8.333
+      ]
+    },
+    "Strict-E1V1": {
+      "historical_joint": {
+        "pin": 0,
+        "fat": 14,
+        "mid": 48
+      },
+      "n": 144,
+      "historical_total": 62,
+      "difference_pp": 38.194,
+      "task_percentiles_pp": [
+        27.778,
+        47.917
+      ]
+    }
+  },
+  "parameters": {
+    "gpt-6-luna": {
+      "protocol": "chat",
+      "generation": {
+        "max_tokens": 1024
+      },
+      "judging": {
+        "max_tokens": 1024
+      }
+    },
+    "claude-opus-5-5-low": {
+      "protocol": "messages",
+      "generation": {
+        "max_tokens": 2048,
+        "reasoning_effort": "low"
+      },
+      "judging": {
+        "max_tokens": 1024
+      }
+    },
+    "gemini-4-neon": {
+      "protocol": "chat",
+      "generation": {
+        "max_tokens": 2048
+      },
+      "judging": {
+        "max_tokens": 1024
+      }
+    },
+    "muse-wonder": {
+      "protocol": "chat",
+      "generation": {
+        "max_tokens": 2048
+      },
+      "judging": {
+        "max_tokens": 1024
+      }
+    },
+    "qwen4-max": {
+      "protocol": "chat",
+      "generation": {
+        "max_tokens": 512,
+        "enable_thinking": false
+      },
+      "judging": {
+        "max_tokens": 1024,
+        "enable_thinking": false
+      }
+    },
+    "deepseek-v4-pro-0813": {
+      "protocol": "chat",
+      "generation": {
+        "max_tokens": 512,
+        "enable_thinking": false
+      },
+      "judging": {
+        "max_tokens": 1024,
+        "enable_thinking": false
+      }
+    },
+    "claude-haiku-5.5": {
+      "protocol": "chat",
+      "generation": {
+        "max_tokens": 1024
+      },
+      "judging": {
+        "max_tokens": 1024
+      }
+    }
+  }
+}

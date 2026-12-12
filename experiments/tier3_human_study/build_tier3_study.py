@@ -33,7 +33,7 @@ V2_OD_DIR = ROOT / "report" / "e2e_v0_2" / "v2_opendesign_20261210"
 V2_OP_DIR = ROOT / "report" / "e2e_v0_2" / "v2_opus55_20261210"
 OUT_DIR = ROOT / "report" / "tier3_human_study"
 
-# 预注册 4 名外部独立志愿者（主分析 N_ext=4）+ 作者预演/敏感性对照（R0，严格不进入主分析）
+# 主分析只纳入 4 名外部志愿者。R0 为作者预演，仅供敏感性分析。
 PARTICIPANT_PROFILES = [
     {
         "rater_id": "R1_student1",
