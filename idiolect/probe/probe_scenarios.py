@@ -178,10 +178,7 @@ for _c, _items in LIFE_AND_HOOK_SCENARIOS.items():
     SCENARIOS.setdefault(_c, []).extend(_items)
 
 
-# ── 2026-09-12 新增：素世 / 乐奈 **turn_logic 深模块**夹具 ─────────────
-# 动机：这两个角色此前只有薄薄的 scenes.py（每角色 3 个场景正文），
-# 本轮补上 6 个独立深模块（素世 home / wind_ensemble；乐奈 space / nap /
-# interesting / cat_talk）——每个模块配 3 条夹具验证「该说的说到了」。
+# 素世与乐奈的 6 个独立 turn_logic 模块各用 3 条夹具检查话题触发。
 #
 # 场景归属：
 #   · 猫的 3 条挂 `rana_cat`（26 场景体系里有对应 key）→ 用**原作同场景**基线评分

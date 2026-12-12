@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 from pathlib import Path
 from statistics import fmean
 
-from ..packs import resolve_actor
+from ..packs import active_packs_context, resolve_actor
 from . import voice_similarity as voice
 from .pipeline import evaluate_suite
 from .suites import load_responses, load_suite
@@ -30,30 +31,101 @@ def _reply(row):
     return row.get("reply_raw", row.get("raw", row.get("reply", row.get("text", ""))))
 
 
+def _record(row, n):
+    raw = _reply(row)
+    clean = row.get("reply", raw)
+    if not isinstance(raw, str) or not isinstance(clean, str):
+        raise ValueError(f"第 {n} 行的回复应为字符串")
+    return {"raw": raw, "clean": clean, "present": row.get("present", True), "error": row.get("error"),
+            "synthetic": "dry_run" if row.get("dry_run") else row.get("synthetic")}
+
+
+def _actor(row, n, default=""):
+    actor = row.get("char") or row.get("actor") or default
+    if not isinstance(actor, str) or not actor.strip():
+        raise ValueError(f"第 {n} 行缺少角色名")
+    return actor.strip()
+
+
+def _protect_inputs(output, *sources):
+    if output and output.exists() and any(src and output.samefile(src) for src in sources):
+        raise ValueError(f"输出路径不能覆盖输入文件：{output}")
+
+
+def _export_baselines(args):
+    """按原始角色名蒸馏，导出可直接用作套件 voice_baselines 的聚合映射。"""
+    _protect_inputs(args.baseline_out, args.input)
+    grouped = defaultdict(list)
+    selected = args.actor.strip()
+    for n, row in _jsonl(args.input):
+        actor = _actor(row, n, selected)
+        if selected and actor != selected:
+            continue
+        record = _record(row, n)
+        status = voice.record_status(record)
+        if status != "pass":
+            raise ValueError(f"第 {n} 行不能用作基线（{status}），请检查空白、报错或干跑标记")
+        grouped[actor].append(record["raw"])
+    if not grouped:
+        raise ValueError("没有可蒸馏的角色样本，请检查 JSONL 和 --actor")
+
+    entries = {}
+    for actor, texts in grouped.items():
+        # 自有语料不加载同名角色包的词表、语用规则或别名。
+        profile = voice.build_voice_profile(texts)
+        if not profile["n"]:
+            raise ValueError(f"{actor} 只有沉默回合，无法蒸馏")
+        ref = args.anchor_ref if args.anchor_ref is not None else profile["anchor_density"]
+        if args.anchor_ref is None and not ref:
+            raise ValueError(f"{actor} 未命中锚点，无法推导 anchor_ref，请补充语料或指定 --anchor-ref")
+        entry = {"schema_version": voice.VOICE_BASELINE_SCHEMA, "profile": profile, "anchor_ref": ref}
+        voice.validate_baseline(entry, actor)
+        entries[actor] = entry
+
+    content = json.dumps(entries, ensure_ascii=False, indent=2, allow_nan=False)
+    args.baseline_out.parent.mkdir(parents=True, exist_ok=True)
+    args.baseline_out.write_text(content + "\n", encoding="utf-8")
+    print(content if args.json else f"已导出 {len(entries)} 个角色的语型基线到 {args.baseline_out}")
+    return 0
+
+
 def _probe(args):
+    _protect_inputs(args.output, args.probe_jsonl, args.baseline)
+    if not args.baseline:
+        return _evaluate_probe(args.probe_jsonl)
+    custom = json.loads(args.baseline.read_text(encoding="utf-8-sig"))
+    if not isinstance(custom, dict) or not custom or not all(isinstance(v, dict) for v in custom.values()):
+        raise ValueError("--baseline 需要非空的角色基线映射或场景基线表")
+    if any("profile" in v or v.get("schema_version") == voice.VOICE_BASELINE_SCHEMA for v in custom.values()):
+        for actor, entry in custom.items():
+            voice.validate_baseline(entry, actor)
+        # 覆盖字段仍可能继承包内别名和场景。完整的外部画像使用独立的注册表。
+        with active_packs_context([]):
+            return _evaluate_probe(args.probe_jsonl, baselines=custom)
+    return _evaluate_probe(args.probe_jsonl, scene_table=custom)
+
+
+def _evaluate_probe(path, *, baselines=None, scene_table=None):
     tasks, records, arms, overrides = [], [], set(), {}
-    custom = json.loads(args.baseline.read_text(encoding="utf-8")) if args.baseline else None
-    if args.baseline and not isinstance(custom, dict):
-        raise ValueError("--baseline 需要场景基线对象")
-    for n, row in _jsonl(args.probe_jsonl):
-        actor = row.get("char") or row.get("actor")
-        if not isinstance(actor, str) or not actor.strip():
-            raise ValueError(f"第 {n} 行缺少角色名")
+    for n, row in _jsonl(path):
+        actor = _actor(row, n)
+        if isinstance(row.get("arm"), (dict, list)):
+            raise ValueError(f"第 {n} 行的 arm 应为单个实验臂标识")
         arms.add(row.get("arm"))
-        _, name = resolve_actor(actor) or (None, actor)
-        if custom is not None and name not in overrides:
-            scenes = voice.actor_scenes(custom, name)
-            overrides[name] = {"scene_baselines": scenes, "anchor_ref": voice.derive_anchor_ref_from_scenes(scenes)}
+        if baselines is not None:
+            if actor not in baselines:
+                raise ValueError(f"第 {n} 行的角色 {actor} 缺少对应的语型基线")
+            overrides[actor] = baselines[actor]
+        elif scene_table is not None:
+            _, name = resolve_actor(actor) or (None, actor)
+            if name not in overrides:
+                scenes = voice.actor_scenes(scene_table, name)
+                overrides[name] = {"scene_baselines": scenes, "anchor_ref": voice.derive_anchor_ref_from_scenes(scenes)}
         tid = f"probe-{n}"
         tasks.append({"task_id": tid, "family_id": str(row.get("scenario") or tid), "actor": actor,
                       "kind": "voice_similarity", "expect": {"policy": "voice_similarity"},
                       "scene": row.get("scene") or "", "user": row.get("user_text") or "(probe)"})
-        reply = _reply(row)
-        clean = row.get("reply", reply)
-        if not isinstance(reply, str) or not isinstance(clean, str):
-            raise ValueError(f"第 {n} 行的回复应为字符串")
-        records.append({"task_id": tid, "record": {"raw": reply, "clean": clean, "present": True,
-                        "error": row.get("error"), "synthetic": row.get("synthetic")}})
+        records.append({"task_id": tid, "record": _record(row, n)})
     if len(arms) > 1:
         raise ValueError("探针文件包含多个实验臂，请按 arm 分开评分")
     suite = parse_suite({"schema_version": "benchmark-suite/v1", "suite_id": "probe", "suite_version": "1",
@@ -92,6 +164,10 @@ def cmd_voice(args):
     from .cli import _emit_report
 
     if args.action == "profile":
+        if args.baseline_out:
+            return _export_baselines(args)
+        if args.anchor_ref is not None:
+            raise ValueError("--anchor-ref 仅用于 --baseline-out")
         actor, _, entry = voice.baseline_for_actor(args.actor)
         if args.input.suffix.lower() == ".jsonl":
             texts = []
@@ -130,12 +206,14 @@ def register_voice(sub, format_options):
     actions = sub.add_parser("voice", help="语型画像与角色区分度").add_subparsers(dest="action", required=True)
     profile = actions.add_parser("profile")
     profile.add_argument("--input", type=Path, required=True)
-    profile.add_argument("--actor", default="")
+    profile.add_argument("--actor", default="", help="仅提取指定角色，或为未标名的样本指定角色")
+    profile.add_argument("--baseline-out", type=Path, help="按 JSONL 的 actor / char 导出角色基线映射")
+    profile.add_argument("--anchor-ref", type=float, help="导出时指定每百字锚点数，默认按各角色语料计算")
     profile.add_argument("--json", action="store_true")
     score = actions.add_parser("score")
     source = score.add_mutually_exclusive_group(required=True)
     source.add_argument("--suite")
     source.add_argument("--probe-jsonl", type=Path)
     score.add_argument("--responses")
-    score.add_argument("--baseline", type=Path)
+    score.add_argument("--baseline", type=Path, help="配合 --probe-jsonl 读取导出的角色基线映射或领域包场景表")
     format_options(score)

@@ -53,7 +53,7 @@ GENERAL_FLAGS = (
     "GENERAL_SCENE_TURN_LOGIC_THIRD_PARTY_ENABLED",
 )
 
-# 场景层（既有模块）+ 本轮新增深模块的触发场景
+# 同时检查通用场景层与各角色的独立模块。
 # (user_text, 期望触发?, 归属标记) —— 归属标记用于判断该块应不应该出现
 CASES = {
     "素世": [

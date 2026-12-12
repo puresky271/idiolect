@@ -88,11 +88,6 @@ def render_supplemental_blocks(
 def get_voice_manifest() -> str:
     return VOICE_MANIFEST
 
-    # TODO[afterglow_fan]: 蘭/巴 出现时切狂热粉行为（害羞 / 紧张 / 踢翻凳子）
-    # TODO[family_school_anchor]: 姐姐 / 真希 / 祥子 / 花咲川转校 canon 触发硬约束
-    # TODO[nickname_lock]: 称呼系统注入（灯 = 本名零修饰、其他人正常名字）
-    # TODO[topic_tomori_soften]: 聊到灯相关话题时语气放软
-
 
 def post_reply_voice_check(
     *,

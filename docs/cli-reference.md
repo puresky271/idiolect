@@ -41,8 +41,11 @@
 | `idiolect run --suite S [--dry-run \| --yes --max-calls N]` | 干跑估算调用量，或显式确认上限后调用 OpenAI 兼容端点生成回复集 | `0` / `2` 拒绝 |
 | `idiolect compare <exp_a> <exp_b> [--html F]` | 执行 fail-closed manifest 可比性锁与 family 配对统计 | `0` 可比 / `1` 阻断 |
 | `idiolect report <exp_dir…> [--selftest] [--out F]` | 生成离线单文件 inspect HTML 报告 | `0` |
-| `idiolect voice profile --input <path>` | 从回复集提取 `voice-baseline/v1` 分布画像 | `0` |
-| `idiolect voice score --suite S --responses R` / `--probe-jsonl <path>` | 评测角色语型相似度、必填 `anchor_ref` 复合分与 N x N 区分矩阵 | `0` PASS / `1` FAIL |
+| `idiolect voice profile --input <path> [--actor NAME] [--json]` | 从文本或 JSONL 提取单份分布画像 | `0` |
+| `idiolect voice profile --input <jsonl> --baseline-out <json> [--anchor-ref N]` | 按角色导出 `voice-baseline/v1` 映射，默认按各角色语料计算每百字锚点数 | `0` / `2` 输入无效 |
+| `idiolect voice score --suite S --responses R` / `--probe-jsonl <path> [--baseline <json>]` | 评测语型、复合分与 N × N 区分矩阵。探针支持自有角色基线映射或领域包场景表 | `0` PASS / `1` FAIL / `2` 输入无效 |
+
+用自己的角色做离线评测时，参照和待测 JSONL 都可使用 `{"actor":"巡灯员","text":"起风了。"}` 的格式。评分时加 `--json --output report/voice-score.json`，即可在 Studio 导入评分报告。详见[自有语料示例与锚点设置](voice-evaluation.md#11-用自己的语料生成基线在-studio-看区分矩阵)。
 
 ---
 

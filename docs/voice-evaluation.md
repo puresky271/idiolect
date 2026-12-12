@@ -10,7 +10,49 @@
 
 ## 1. 评测架构：统一语型引擎与传统探针
 
-`v0.2.1` 将语型评测统一收口至零依赖引擎 `idiolect/evals/voice_similarity.py`（对应能力 `voice-similarity`，Schema 为 `voice-baseline.v1.schema.json`），支持两种运行方式：
+语型评测使用零依赖引擎 `idiolect/evals/voice_similarity.py`（对应能力 `voice-similarity`，单角色基线的 Schema 为 `voice-baseline.v1.schema.json`）。
+
+### 1.1 用自己的语料生成基线，在 Studio 看区分矩阵
+
+准备两份 UTF-8 JSONL，每行一条发言。以下是两位原创角色的小样本，适合检查流程。正式评测时请使用有权处理的语料，提前留出独立的待测回复。
+
+参照语料保存在 `report/reference.jsonl`。
+
+```jsonl
+{"actor":"巡灯员","text":"起风了。"}
+{"actor":"巡灯员","text":"下雨了。"}
+{"actor":"巡灯员","text":"起雾了。"}
+{"actor":"信使","text":"我带着信，你去车站等我好吗？"}
+{"actor":"信使","text":"我拿着伞，你能替我拎袋子吗？"}
+{"actor":"信使","text":"我找到了猫，你要来看一眼吗？"}
+```
+
+待测回复保存在 `report/replies.jsonl`。
+
+```jsonl
+{"actor":"巡灯员","text":"落雪了。"}
+{"actor":"巡灯员","text":"雨停了。"}
+{"actor":"巡灯员","text":"起浪了。"}
+{"actor":"信使","text":"我带了伞，你在车站等我好吗？"}
+{"actor":"信使","text":"我牵着狗，你能帮我开门吗？"}
+{"actor":"信使","text":"我带了面包，你来窗边吃点吗？"}
+```
+
+在仓库根目录运行以下命令，无需角色包或模型密钥。
+
+```powershell
+py -X utf8 -m idiolect voice profile --input report/reference.jsonl --baseline-out report/voices.json
+py -X utf8 -m idiolect voice score --probe-jsonl report/replies.jsonl --baseline report/voices.json --json --output report/voice-score.json
+py -X utf8 -m idiolect serve --port 8787
+```
+
+打开 [本地 Studio](http://127.0.0.1:8787/)，在语型工作台点击「导入评分 JSON」，选择 **`report/voice-score.json`**。示例应显示 2 × 2 矩阵，两行的最高分都在对角线上。交换待测文件中的两位角色名再评分，区分检查会失败，仍可导入新报告查看偏差。
+
+- **输入文件**也支持探针字段 `char` 和 `reply`，优先读取 `reply_raw`、`raw`。导出时可用 `--actor` 筛选单个角色或为未标名的行指定角色。空回复、报错、干跑或整组只有沉默回合都会阻止导出。
+- **基线文件** `voices.json` 按角色名映射到各自的 `voice-baseline/v1`，只含角色名、版本、聚合画像和 `anchor_ref`。评分按名字匹配，不合并领域包别名，不继承包内场景或词表。只有待测文件中出现且有有效回复的角色参与矩阵，缺测或错误记录会令评分失败。
+- **锚点参照值**默认取每个角色在参照语料中每百字的锚点命中数。内置词表偏中文，若角色零命中，请补充代表性样本，或有独立测量依据时在导出命令中指定 `--anchor-ref 2.5`（示例值，必须为有限正数，适用于本次导出的所有角色）。指定参照值不会增加实际命中数。
+
+### 1.2 使用已有角色包或查看单份画像
 
 ```bash
 # 1. 评测离线合成回放或 response-set/v1（需挂载含 voice_baselines 的领域包）
@@ -20,8 +62,8 @@ py -X utf8 -m idiolect --pack-dir packs/mygo voice score \
 # 2. 直接对真实模型探针 JSONL 输出打分
 py -X utf8 -m idiolect --pack-dir packs/mygo voice score --probe-jsonl report/probe_run1.jsonl
 
-# 3. 从任意文本集合提取分布画像（voice-baseline/v1）
-py -X utf8 -m idiolect voice profile --input report/my_actor_samples.jsonl
+# 3. 单独查看合并后的分布画像
+py -X utf8 -m idiolect voice profile --input report/my_actor_samples.jsonl --json
 ```
 
 该引擎完全不依赖第三方包，既可对接自定义领域包的 `voice_baseline`，也可直接读取 `packs/mygo/data/` 随库发布的 5 角色聚合统计画像与 130 格场景基线。
@@ -39,8 +81,9 @@ py -X utf8 -m idiolect voice profile --input report/my_actor_samples.jsonl
 ### 2.2 `composite`（风格轴内复合诊断分，0–100）
 
 ```text
-composite = 0.65 × fidelity + 0.35 × anchor_score
+composite = max(0, 0.65 × fidelity + 0.35 × anchor_score − assistant_penalty)
 anchor_score = min(输出锚点密度 / anchor_ref, 1.0) × 100
+assistant_penalty = min(40, 40 × assistant_ese_rate)
 ```
 
 - **`anchor_ref` 强制必填**：`style_features.composite_score` 与 `voice_similarity.score_voice_profile` 均要求显式传入正数 `anchor_ref`，缺省直接抛出 `ValueError`，拒绝静默退回 `1.0`。在 `packs/mygo` 中，唯一权威口径是由 `scene_char_baseline.json` 按样本数加权派生的角色锚点参照线。
